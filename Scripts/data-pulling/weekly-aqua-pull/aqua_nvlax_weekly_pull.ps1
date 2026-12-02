@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
 Orchestrate weekly UPSVF AQUA pull, clean data, trigger ILAS analysis, and merge ILAS columns back into UPSVF.
 
@@ -65,7 +65,13 @@ param(
     [switch]$SkipIlasStep,
     [switch]$KeepCleanCsvArtifact,
     [string]$RawInputFile = "",
-    [string]$LotsOverride = ""
+    [string]$LotsOverride = "",
+    # Optional AQUA -ReportConfig file (exported-format config). When set it replaces -reportpath. Use a config whose FilterSet
+    # requires only operation 6248: the saved report also requires later operations and therefore returns only Bin 100 units.
+    [string]$ReportConfigPath = "",
+    # Keep full data for Bin 100 (good) and Bin 14 (FUNCTIONAL_BIN_CLASSHOT 14*) units only; every other bin is reduced to a count.
+    # Per-program/lot unit counts (all bins) are upserted into Unit_counts_by_lot.csv in the output directory.
+    [switch]$KeepBin14
 )
 
 Set-StrictMode -Version Latest
@@ -776,7 +782,13 @@ try {
         # Build AQUA args array conditionally so callers can clear individual filters
         # by passing empty string (ProgramPattern/Operations) or 0 (LastNDaysTestEnd/LastNDaysTestStart).
         $aquaCallArgs = [System.Collections.Generic.List[string]]::new()
-        $aquaCallArgs.AddRange([string[]]@("-aquaserver", $AquaServer, "-reportpath", $ReportPath, "-outputfilename", $tempRawFile))
+        if (-not [string]::IsNullOrWhiteSpace($ReportConfigPath)) {
+            if (-not (Test-Path -LiteralPath $ReportConfigPath)) { throw "ReportConfigPath does not exist: $ReportConfigPath" }
+            $aquaCallArgs.AddRange([string[]]@("-aquaserver", $AquaServer, "-ReportConfig", $ReportConfigPath, "-outputfilename", $tempRawFile))
+        }
+        else {
+            $aquaCallArgs.AddRange([string[]]@("-aquaserver", $AquaServer, "-reportpath", $ReportPath, "-outputfilename", $tempRawFile))
+        }
         if (-not [string]::IsNullOrWhiteSpace($ProgramPattern)) {
             $aquaCallArgs.AddRange([string[]]@("-programNames", $ProgramPattern))
         }
@@ -815,6 +827,12 @@ try {
             Set-Content -LiteralPath $aquaStdOutPath -Value '' -Encoding UTF8 -Force
         }
         Set-Content -LiteralPath $aquaStdErrPath -Value '' -Encoding UTF8 -Force
+
+        # AQUA can print an error (and exit 0) without creating the output file; fail fast instead of waiting for the timeout.
+        if ($aquaLogText -match '\*+ ERROR \*+') {
+            $errIdx = $aquaLogText.IndexOf('ERROR')
+            throw ("AQUA reported an error: " + $aquaLogText.Substring($errIdx).Trim())
+        }
 
         if ($LASTEXITCODE -ne 0) {
             $stderrText = $aquaLogText
@@ -877,7 +895,7 @@ try {
         $stepColumn = Get-FirstExistingColumnName -CandidateNames @("DevRevStep_CLASSHOT", "DEVREVSTEP_CLASSHOT") -AvailableNames $columns
         $stepFilterMode = "NotEmpty"
     }
-    $programColumn = Get-FirstExistingColumnName -CandidateNames @("Program Name", "Program Name_RCS", "PROGRAM_NAME", "PROGRAM", "Program", "ProgramName") -AvailableNames $columns
+    $programColumn = Get-FirstExistingColumnName -CandidateNames @("Program Name", "Program Name_RCS", "Program Name_CLASSHOT", "PROGRAM_NAME", "PROGRAM", "Program", "ProgramName") -AvailableNames $columns
     $visualIdColumn = Get-FirstExistingColumnName -CandidateNames @("Visual ID", "VISUAL_ID", "VisualId", "VISUALID", "VID") -AvailableNames $columns
 
     if (-not $lotColumn) {
@@ -917,6 +935,74 @@ try {
 
     if (-not $filteredRows -or $filteredRows.Count -eq 0) {
         throw "No rows left after filters (exclude *MV and keep Classhot)."
+    }
+
+    if ($KeepBin14) {
+        $binIfaceCol = Get-FirstExistingColumnName -CandidateNames @("INTERFACE_BIN_CLASSHOT") -AvailableNames $columns
+        $binFuncCol = Get-FirstExistingColumnName -CandidateNames @("FUNCTIONAL_BIN_CLASSHOT") -AvailableNames $columns
+        $facilityColumn = Get-FirstExistingColumnName -CandidateNames @("Facility_CLASSHOT", "Facility") -AvailableNames $columns
+        $countProgramCol = Get-FirstExistingColumnName -CandidateNames @("Program Name_CLASSHOT", "Program Name", "Program Name_RCS", "PROGRAM_NAME", "PROGRAM", "Program", "ProgramName") -AvailableNames $columns
+        if (-not $binIfaceCol -or -not $binFuncCol) {
+            throw "KeepBin14 needs INTERFACE_BIN_CLASSHOT and FUNCTIONAL_BIN_CLASSHOT in the AQUA output."
+        }
+
+        $binClass = {
+            param($r)
+            $f = ([string]$r.$binFuncCol).Trim()
+            if ($f -like "14*") { return "Bin14" }
+            if (([string]$r.$binIfaceCol).Trim() -eq "1") { return "Bin100" }
+            return "Other"
+        }
+
+        # Unit counts per program+lot over ALL bins (after the *MV and CLASSHOT filters), before any row is dropped.
+        $countRows = New-Object System.Collections.Generic.List[object]
+        $lotGroups = $filteredRows | Group-Object -Property @{ Expression = { "{0}|{1}" -f $(if ($countProgramCol) { [string]$_.$countProgramCol } else { "" }), [string]$_.$lotColumn } }
+        $asOf = (Get-Date).ToString("yyyy-MM-dd HH:mm")
+        foreach ($g in $lotGroups) {
+            $units = @{}
+            foreach ($r in $g.Group) {
+                $vid = [string]$r.$visualIdColumn
+                if ([string]::IsNullOrWhiteSpace($vid)) { continue }
+                $units[$vid] = [pscustomobject]@{ Class = (& $binClass $r); Bin = ([string]$r.$binFuncCol).Trim() }
+            }
+            $first = $g.Group[0]
+            $otherBins = @($units.Values | Where-Object { $_.Class -eq "Other" } | Group-Object Bin | Sort-Object Count -Descending |
+                ForEach-Object { "{0}:{1}" -f $_.Name, $_.Count }) -join ";"
+            $countRows.Add([pscustomobject]@{
+                Program    = $(if ($countProgramCol) { [string]$first.$countProgramCol } else { "" })
+                Lot        = [string]$first.$lotColumn
+                Facility   = $(if ($facilityColumn) { [string]$first.$facilityColumn } else { "" })
+                TotalUnits = $units.Count
+                Bin100     = @($units.Values | Where-Object { $_.Class -eq "Bin100" }).Count
+                Bin14      = @($units.Values | Where-Object { $_.Class -eq "Bin14" }).Count
+                OtherBins  = @($units.Values | Where-Object { $_.Class -eq "Other" }).Count
+                OtherBinDetail = $otherBins
+                AsOf       = $asOf
+            })
+        }
+
+        $unitCountsPath = Join-Path $OutputDirectory "Unit_counts_by_lot.csv"
+        # A lot whose units span the AQUA lookback window is only partly returned by a daily pull: never replace an existing
+        # (larger) lot count with a smaller one.
+        $countsByKey = @{}
+        if (Test-Path -LiteralPath $unitCountsPath) {
+            foreach ($old in @(Import-Csv -LiteralPath $unitCountsPath)) { $countsByKey[("{0}|{1}" -f $old.Program, $old.Lot)] = $old }
+        }
+        foreach ($c in $countRows) {
+            $k = "{0}|{1}" -f $c.Program, $c.Lot
+            if (-not $countsByKey.ContainsKey($k) -or ([int]$c.TotalUnits -ge [int]$countsByKey[$k].TotalUnits)) { $countsByKey[$k] = $c }
+        }
+        $mergedCounts = @($countsByKey.Values)
+        $mergedCounts | Sort-Object Program, Lot | Export-Csv -LiteralPath $unitCountsPath -NoTypeInformation
+        Write-Host ("Unit counts: {0} lot(s) written to {1} (units total={2}, Bin100={3}, Bin14={4}, other={5})" -f `
+            $countRows.Count, $unitCountsPath, ($countRows | Measure-Object TotalUnits -Sum).Sum, ($countRows | Measure-Object Bin100 -Sum).Sum, `
+            ($countRows | Measure-Object Bin14 -Sum).Sum, ($countRows | Measure-Object OtherBins -Sum).Sum)
+
+        # Keep full data for Bin 100 and Bin 14 units only.
+        $filteredRows = @($filteredRows | Where-Object { (& $binClass $_) -ne "Other" })
+        if ($filteredRows.Count -eq 0) {
+            throw "No Bin 100 / Bin 14 rows left after the KeepBin14 filter."
+        }
     }
 
     $limitedResult = Limit-RowsByVisualUnits -InputRows $filteredRows -VisualIdColumn $visualIdColumn -Limit $MaxVisualUnits

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NVLAX site access</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:1.5em;color:#222}
+table{border-collapse:collapse;font-size:.9em}td,th{border:1px solid #ddd;padding:3px 8px;text-align:left}th{background:#f5f5f5}
+.card{border:1px solid #e0e0e0;border-radius:6px;padding:.8em 1em;margin-bottom:1em}
+.muted{color:#777;font-size:.9em}button,textarea{font:inherit}
+</style></head>
+<body>
+<h2>Site access</h2>
+<p class="muted"><a href="/">Back to the site</a> | signed in as {{ user }} | owners are set in the server configuration</p>
+
+<div class="card"><b>Pending requests</b>
+<div id="requests"></div></div>
+
+<div class="card"><b>Add engineers</b> (Intel emails or IDSIDs, comma or line separated)<br>
+<textarea id="entries" rows="4" cols="70" placeholder="first.last@intel.com, idsid2"></textarea><br>
+<button id="add">Add as viewers</button> <span id="addmsg" class="muted"></span></div>
+
+<div class="card"><b>Allowed viewers</b>
+<div id="allowed"></div></div>
+<script src="/static/portal/access.js"></script>
+</body></html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NVLAX Parametric Tracking</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:1.5em;color:#222}
+header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #ddd;margin-bottom:1em}
+select,input,button,textarea{font:inherit;margin:0 .4em .4em 0}
+table{border-collapse:collapse;font-size:.9em}td,th{border:1px solid #ddd;padding:3px 8px;text-align:right}th{background:#f5f5f5}
+.card{border:1px solid #e0e0e0;border-radius:6px;padding:.8em 1em;margin-bottom:1em}
+.muted{color:#777;font-size:.9em}
+</style></head>
+<body data-role="{{ role }}">
+<header><h2>NVLAX Parametric Tracking</h2>
+<span class="muted">Data release {{ release_id }}{% if published %} (published {{ published }}){% endif %} | {{ user }} ({{ role }})
+{% if role == "owner" %} | <a href="/access/">Manage access{% if pending %} ({{ pending }} pending){% endif %}</a>{% endif %}</span></header>
+
+<div class="card">
+  <a href="/report/latest/" target="_blank">Open latest published report</a>
+  {% if role == "owner" %} | <a href="/report/latest-ppt/" target="_blank">PPT-enabled variant</a>{% endif %}
+</div>
+
+<div class="card">
+  <b>Explore</b><br>
+  TP <select id="tp"></select>
+  Metric <select id="metric"></select>
+  Lot <input id="lot" size="12" placeholder="all lots">
+  <button id="go">Load</button>
+  <div id="status" class="muted"></div>
+  <div id="summary"></div>
+  <canvas id="hist" width="640" height="180" style="max-width:100%"></canvas>
+</div>
+
+<div class="card">
+  <b>Units</b> (server-side paging)
+  <button id="prev">&lt;</button><span id="pageinfo"></span><button id="next">&gt;</button>
+  <div style="overflow:auto"><table id="units"></table></div>
+</div>
+
+<div class="card">
+  <b>Comments</b>
+  <div id="comments"></div>
+  {% if role == "owner" %}
+  <textarea id="ctext" rows="2" cols="60" placeholder="Comment for the selected TP / metric / lot"></textarea>
+  <button id="cadd">Add comment</button>
+  {% endif %}
+</div>
+<script src="/static/portal/app.js"></script>
+</body></html>

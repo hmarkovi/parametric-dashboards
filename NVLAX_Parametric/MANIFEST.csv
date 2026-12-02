@@ -1,0 +1,73 @@
+Stage,Source,Package,Status,Role
+01 Daily pull (UPSVF + ILAS),Scripts\data-pulling\weekly-aqua-pull\register_nvlax62a0h25_daily_5am_task.ps1,01_daily_pull_ups_ilas\register_nvlax62a0h25_daily_5am_task.ps1,Packaged,Registers the 05:00 scheduled task 'NVLAX62A0H25 Daily Full Analysis 5AM'
+01 Daily pull (UPSVF + ILAS),Scripts\data-pulling\weekly-aqua-pull\run_nvlax62a0h25_daily_full_analysis.ps1,01_daily_pull_ups_ilas\run_nvlax62a0h25_daily_full_analysis.ps1,Packaged,Daily wrapper: runs the pull then rebuilds and publishes the report
+01 Daily pull (UPSVF + ILAS),Scripts\data-pulling\weekly-aqua-pull\aqua_nvlax_weekly_pull.ps1,01_daily_pull_ups_ilas\aqua_nvlax_weekly_pull.ps1,Packaged,UPSVF Aqua pull; cleaning; calls ILAS; merges to Vmin_YYYYMMDD.csv
+01 Daily pull (UPSVF + ILAS),Scripts\data-pulling\weekly-aqua-pull\config\NVLAX_6248only_AllBins_ReportConfig.txt,01_daily_pull_ups_ilas\config\NVLAX_6248only_AllBins_ReportConfig.txt,Packaged,AQUA report config requiring only operation 6248 (returns units of every bin; the pull keeps Bin 100 + Bin 14 and counts the rest in Unit_counts_by_lot.csv)
+01 Daily pull (UPSVF + ILAS),Scripts\data-pulling\weekly-aqua-pull\nvlax_atref_helpers.ps1,01_daily_pull_ups_ilas\nvlax_atref_helpers.ps1,Packaged,Collapses the '~'-joined AT_REF (SICC/CDYN) values to one number
+01 Daily pull (UPSVF + ILAS),Scripts\parametric-analysis\ilas\aqua_nvlax_ilas_vmin_analysis.ps1,01_daily_pull_ups_ilas\aqua_nvlax_ilas_vmin_analysis.ps1,Packaged,ILAS pull and parser: Vmin / Setter / MaxDTS_C / LP per domain-corner-flow-frequency-core
+01 Daily pull (UPSVF + ILAS),Scripts\utility\merge-ilas-into-upsvf.ps1,01_daily_pull_ups_ilas\merge-ilas-into-upsvf.ps1,Packaged,Merges the ILAS columns into the UPSVF rows (key VISUAL_ID + LOTFROMFS)
+01 Daily pull (UPSVF + ILAS),Scripts\data-pulling\weekly-aqua-pull\normalize_daily_atref.py,01_daily_pull_ups_ilas\normalize_daily_atref.py,Packaged,Retrofits the AT_REF collapse onto existing daily files (with backups)
+01 Daily pull (UPSVF + ILAS),Scripts\data-pulling\weekly-aqua-pull\backfill_nvlax_atref_cdyn.py,01_daily_pull_ups_ilas\backfill_nvlax_atref_cdyn.py,Packaged,One-off SICC/CDYN at-ref backfill from Aqua
+01 Daily pull (UPSVF + ILAS),Scripts\data-pulling\weekly-aqua-pull\pull_nvlax_hw_attributes.py,01_daily_pull_ups_ilas\pull_nvlax_hw_attributes.py,Packaged,Tester / interface-unit / socket attributes for the SAAT shift analysis
+02 Daily watchdog,Scripts\data-pulling\weekly-aqua-pull\watch_nvlax62a0h25_daily_health.ps1,02_daily_watchdog\watch_nvlax62a0h25_daily_health.ps1,Packaged,13:00 freshness check of the 05:00 run with recovery (KNOWN BUG: recovery splat fails with an Int32 binding error)
+02 Daily watchdog,Scripts\data-pulling\weekly-aqua-pull\register_nvlax62a0h25_daily_1300_watchdog_task.ps1,02_daily_watchdog\register_nvlax62a0h25_daily_1300_watchdog_task.ps1,Packaged,Registers the 13:00 watchdog task
+02 Daily watchdog,Scripts\data-pulling\weekly-aqua-pull\cleanup_legacy_nvlax_tasks.ps1,02_daily_watchdog\cleanup_legacy_nvlax_tasks.ps1,Packaged,Removes legacy NVLAX scheduled tasks
+02 Daily watchdog,Scripts\data-pulling\weekly-aqua-pull\invoke_nvlax_validation_probe.ps1,02_daily_watchdog\invoke_nvlax_validation_probe.ps1,Packaged,Probe run of the daily wrapper (KNOWN ISSUE: default points at the older NVLH copy of the wrapper)
+03 Weekly cleanup (per Class TP),Scripts\data-pulling\weekly-aqua-pull\register_nvlax_weekly_thursday_cleanup_task.ps1,03_weekly_cleanup_per_class_tp\register_nvlax_weekly_thursday_cleanup_task.ps1,Packaged,Registers the Thursday 05:00 task 'NVLAX_Weekly_Cleanup_Thu_0500'
+03 Weekly cleanup (per Class TP),Scripts\data-pulling\weekly-aqua-pull\run_nvlax_weekly_cleanup_scheduled.ps1,03_weekly_cleanup_per_class_tp\run_nvlax_weekly_cleanup_scheduled.ps1,Packaged,Thursday entry point: current + 2 previous ISO weeks; exit 1 when a validation fails
+03 Weekly cleanup (per Class TP),Scripts\data-pulling\weekly-aqua-pull\start_nvlax_weekly_pilot_cleanup.ps1,03_weekly_cleanup_per_class_tp\start_nvlax_weekly_pilot_cleanup.ps1,Packaged,NVLAX wrapper around the per-TP merge engine
+03 Weekly cleanup (per Class TP),Scripts\data-pulling\weekly-aqua-pull\start_nvlh_weekly_pilot_cleanup.ps1,03_weekly_cleanup_per_class_tp\start_nvlh_weekly_pilot_cleanup.ps1,Packaged,Per-Class-TP merge engine used by NVLAX (the NVLH in its name is historical)
+03 Weekly cleanup (per Class TP),Scripts\data-pulling\weekly-aqua-pull\validate_weekly_cleanup.py,03_weekly_cleanup_per_class_tp\validate_weekly_cleanup.py,Packaged,Independent integrity validator (no unit lost; per-TP/lot unit-count gate; no '~' in AT_REF)
+03 Weekly cleanup (per Class TP),Scripts\utility\merge-nvlax-weekly-sources-and-ilas.ps1,03_weekly_cleanup_per_class_tp\merge-nvlax-weekly-sources-and-ilas.ps1,Packaged,Merges two weekly sources plus ILAS
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\build_daily_report.py,04_report_build_and_publish\build_daily_report.py,Packaged,Daily orchestrator: merges all sources without double counting; builds and publishes the report (general + PPT-enabled)
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\build_parametric_tabs.py,04_report_build_and_publish\build_parametric_tabs.py,Packaged,Data engine: reads the merged CSV and embeds the data in the template
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\report_template.html,04_report_build_and_publish\report_template.html,Packaged,The whole report UI (HTML/CSS/JS)
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\issue_detectors.py,04_report_build_and_publish\issue_detectors.py,Packaged,Flags of the Tracking Table
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\release_flow_matrix.py,04_report_build_and_publish\release_flow_matrix.py,Packaged,Flow matrix read from the TP release files
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\weekly_parquet_store.py,04_report_build_and_publish\weekly_parquet_store.py,Packaged,Keyed upsert/normalisation used by the merge; opt-in Parquet store
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\build_tp_characterization.py,04_report_build_and_publish\build_tp_characterization.py,Packaged,TP_characterization table (release mails; fuse folders; Atlas milestones)
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\build_cross_tp_characterization.py,04_report_build_and_publish\build_cross_tp_characterization.py,Packaged,TP characterization rows for the cross products
+04 Report build and publish,Scripts\data-pulling\run_tp_characterization_daily.ps1,04_report_build_and_publish\run_tp_characterization_daily.ps1,Packaged,06:30 task 'NVLAX_TP_Characterization_Daily'
+04 Report build and publish,Scripts\parametric-analysis\ilas\build-nvlax-dts-matplotlib.py,04_report_build_and_publish\build-nvlax-dts-matplotlib.py,Packaged,DTS plotting helper (also imported by build_parametric_tabs.py)
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\ppt_export_service.py,04_report_build_and_publish\ppt_export_service.py,Packaged,Local service behind 'Export to PPT'; checks membership of mpe.cdg.idc.pbs@intel.com
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\ppt_builder.py,04_report_build_and_publish\ppt_builder.py,Packaged,Fills the rollup PowerPoint template from the posted report state
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\start_ppt_export_service.ps1,04_report_build_and_publish\start_ppt_export_service.ps1,Packaged,Starts the local PPT export service
+05 Cross-product pull (on request),Scripts\data-pulling\nvl_family\run_nvl_family_pull.py,05_cross_product_pull\run_nvl_family_pull.py,Packaged,Per product: Aqua UPS pull; clean; ILAS; merge; CSV + Parquet + manifest
+05 Cross-product pull (on request),Scripts\data-pulling\nvl_family\products.json,05_cross_product_pull\products.json,Packaged,The chosen released TP of each NVL product
+05 Cross-product pull (on request),Scripts\data-pulling\nvl_family\count_tp_units.py,05_cross_product_pull\count_tp_units.py,Packaged,Counts Class units per TP to choose the latest TP
+05 Cross-product pull (on request),Scripts\data-pulling\nvl_family\ups_column_map.json,05_cross_product_pull\ups_column_map.json,Packaged,Lean UPS report definition
+05 Cross-product pull (on request),Scripts\data-pulling\nvl_family\build_ups_reportconfig.py,05_cross_product_pull\build_ups_reportconfig.py,Packaged,Builds the Aqua -ReportConfig
+05 Cross-product pull (on request),Scripts\data-pulling\nvl_family\import_aqua_config.py,05_cross_product_pull\import_aqua_config.py,Packaged,Imports an exported Aqua config
+05 Cross-product pull (on request),Scripts\data-pulling\nvl_family\ilas_py.py,05_cross_product_pull\ilas_py.py,Packaged,Python port of the ILAS parser
+05 Cross-product pull (on request),Scripts\data-pulling\nvl_family\rebuild_ilas_from_raw.py,05_cross_product_pull\rebuild_ilas_from_raw.py,Packaged,Rebuilds ILAS columns from cached raw pulls
+06 Supporting analysis tools,Scripts\parametric-analysis\ilas\build-nvlax-dts-weekly-html.ps1,06_supporting_analysis_tools\build-nvlax-dts-weekly-html.ps1,Packaged,Standalone DTS HTML per released Class TP
+06 Supporting analysis tools,Scripts\parametric-analysis\ilas\trace_classhot_parametric_bridge.ps1,06_supporting_analysis_tools\trace_classhot_parametric_bridge.ps1,Packaged,TRACE bridge table (VMIN / SICC / DTS / Sort geometry)
+06 Supporting analysis tools,Scripts\parametric-analysis\saat-shift\build_nvlax_saat_shift_report.py,06_supporting_analysis_tools\build_nvlax_saat_shift_report.py,Packaged,SAAT shift report
+06 Supporting analysis tools,Scripts\parametric-analysis\saat-shift\saat_shift_template.html,06_supporting_analysis_tools\saat_shift_template.html,Packaged,Template of the SAAT shift report
+06 Supporting analysis tools,Scripts\parametric-analysis\pet-sicc\build_pet_sicc_html.py,06_supporting_analysis_tools\build_pet_sicc_html.py,Packaged,Cross-product SICC vs UPM report with the PET model
+06 Supporting analysis tools,Scripts\parametric-analysis\pet-sicc\export_pet_sicc_csv.py,06_supporting_analysis_tools\export_pet_sicc_csv.py,Packaged,Per-unit CSV of the PET SICC analysis
+06 Supporting analysis tools,Scripts\parametric-analysis\pet-sicc\pet_sicc_template.html,06_supporting_analysis_tools\pet_sicc_template.html,Packaged,Template of the PET SICC report
+06 Supporting analysis tools,Scripts\parametric-analysis\pet-sicc\pet_sicc_doc.html,06_supporting_analysis_tools\pet_sicc_doc.html,Packaged,Documentation of the PET SICC report
+06 Supporting analysis tools,Scripts\parametric-analysis\correlation-tool\archive\cart-v1\cart_engine.py,06_supporting_analysis_tools\archive\cart-v1\cart_engine.py,Packaged,Archived CART v1 correlation engine
+06 Supporting analysis tools,Scripts\parametric-analysis\correlation-tool\archive\cart-v1\cart_gui.py,06_supporting_analysis_tools\archive\cart-v1\cart_gui.py,Packaged,Archived CART v1 GUI
+06 Supporting analysis tools,Scripts\parametric-analysis\correlation-tool\archive\cart-v1\cart_report.py,06_supporting_analysis_tools\archive\cart-v1\cart_report.py,Packaged,Archived CART v1 report writer
+06 Supporting analysis tools,Scripts\parametric-analysis\correlation-tool\archive\cart-v1\cart_template.html,06_supporting_analysis_tools\archive\cart-v1\cart_template.html,Packaged,Archived CART v1 report template
+06 Supporting analysis tools,Scripts\parametric-analysis\correlation-tool\correlation_engine.py,06_supporting_analysis_tools\correlation_engine.py,Packaged,Pass-1 Yield/Vmin/SICC correlation engine
+06 Supporting analysis tools,Scripts\parametric-analysis\correlation-tool\correlation_report.py,06_supporting_analysis_tools\correlation_report.py,Packaged,Pass-1 standalone correlation HTML report builder
+06 Supporting analysis tools,Scripts\parametric-analysis\correlation-tool\correlation_template.html,06_supporting_analysis_tools\correlation_template.html,Packaged,Pass-1 correlation HTML template
+06 Supporting analysis tools,Scripts\parametric-analysis\correlation-tool\run_nvlax_correlation_pass1.ps1,06_supporting_analysis_tools\run_nvlax_correlation_pass1.ps1,Packaged,Pass-1 correlation automation wrapper
+07 Skills,.github\skills\nvlax-weekly-cleanup-and-report\SKILL.md,07_skills\nvlax-weekly-cleanup-and-report\SKILL.md,Packaged,Thursday cleanup + validation + report rebuild (supersedes nvlax-weekly-pilot-cleanup)
+07 Skills,.github\skills\nvlax-daily-watchdog\SKILL.md,07_skills\nvlax-daily-watchdog\SKILL.md,Packaged,Validate the 05:00 run and trigger recovery
+07 Skills,.github\skills\nvlax-dts-weekly-analysis\SKILL.md,07_skills\nvlax-dts-weekly-analysis\SKILL.md,Packaged,DTS HTML per released Class TP
+07 Skills,.github\skills\trace-parametric-data-tool\SKILL.md,07_skills\trace-parametric-data-tool\SKILL.md,Packaged,TRACE bridge table
+07 Skills,.github\skills\vf-curve-optimization\SKILL.md,07_skills\vf-curve-optimization\SKILL.md,Packaged,VF curve testing-point selection
+07 Skills,Scripts\utility\unit-selection-pvt\SKILL.md,07_skills\unit-selection-pvt\SKILL.md,Packaged,Tail-unit and SICC/CDYN unit selection
+Not packaged,Scripts\data-pulling\schedule-daily-5am-automation.ps1,,Excluded,NVLH task (NVLH-Parametric-Daily-5am); not part of NVLAX
+Not packaged,Scripts\data-pulling\weekly-aqua-pull\aqua_nvlh_weekly_pull.ps1,,Excluded,NVLH-only (also run_upsvf_ilas_parallel / validate_parallel_architecture / schedule-weekly-run / register_aqua_nvlh_weekly_task / register_nvlh_weekly_thursday_cleanup_task / discover_nvlh_vpos)
+Not packaged,Scripts\parametric-analysis\ilas\aqua_nvlh_ilas_vmin_analysis.ps1,,Excluded,NVLH-only ILAS (also aqua_nvlh_ilas_vmin_analysis_sa_atom.ps1)
+Not packaged,Scripts\utility\nvlax-weekly-pilot-cleanup\SKILL.md,,Excluded,Superseded by nvlax-weekly-cleanup-and-report (duplicate also in 'To order')
+Not packaged,.github\skills\nvlh-weekly-upsvf-ilas-merge\SKILL.md,,Excluded,NVLH-only skill
+Not packaged,.github\skills\repo-clean-commit-push\SKILL.md,,Excluded,Generic git hygiene; not NVLAX-specific
+Not packaged,Tracking table dashboard\,,Excluded,Older offline SharePoint mock; not part of the pipeline
+Not packaged,To order\,,Excluded,Staging area (NVLH rollup plan skills; older SICC deliverable scripts)
+Not packaged,..\NVLH_Parametric-main\,,Excluded,Stale older copy of the scripts; parametric-dashboards is canonical

@@ -39,4 +39,8 @@ New-Item -ItemType Directory -Force $logDir | Out-Null
 $log = Join-Path $logDir ("tp_characterization_{0:yyyyMMdd}.log" -f (Get-Date))
 # --refresh re-parses every TP so Atlas dates and fuse folder dates stay current.
 & $Python $script --refresh --out-dir $OutDir *>&1 | Tee-Object -FilePath $log
-exit $LASTEXITCODE
+$rc = $LASTEXITCODE
+# NVLHX / NVLP / NVLS partial rows (fuse folders + Atlas)
+$cross = Join-Path $PSScriptRoot '..\parametric-analysis\parametric-tabs\build_cross_tp_characterization.py'
+& $Python $cross --out-dir $OutDir *>&1 | Tee-Object -FilePath $log -Append
+exit $rc

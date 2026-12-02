@@ -1,0 +1,15 @@
+{
+  "_comment": "Latest released Class TP per NVL product. Rule: newest released TP (19 chars, ending S6##) with >1000 CLASSHOT units in the last 30 days; otherwise the newest released TP with units. Selected from TRACE find_jobs (type Class, *_CLASSHOT jobs), window starting 2026-10-08.",
+  "selected_on": "2026-11-08",
+  "products": {
+    "H":         {"prefix": "NVLHM6", "tp": "NVLHM66B0H31H10S644", "devrevstep": "B0", "units_30d": 15173, "last_end": "2026-11-06", "rule": ">1000 units (newer J10S645 has 974)"},
+    "HX":        {"prefix": "NVLHX6", "tp": "NVLHX66C0H13J10S645", "devrevstep": "C0", "units_30d": 2147, "last_end": "2026-11-07", "rule": ">1000 units"},
+    "P":         {"prefix": "NVLPM6", "tp": "NVLPM69B0H37B00S645", "devrevstep": "B0", "units_30d": 955, "last_end": "2026-11-06", "rule": "newest with units (none >1000)"},
+    "S8C":       {"prefix": "NVLS33", "tp": "NVLS336A0H55F20S644", "devrevstep": "A0", "units_30d": 10275, "last_end": "2026-11-07", "rule": ">1000 units"},
+    "S16C":      {"prefix": "NVLS56", "tp": "NVLS567B0H16J00S643", "devrevstep": "B0", "units_30d": 1738, "last_end": "2026-11-05", "rule": ">1000 units"},
+    "S28C":      {"prefix": "NVLS76", "tp": "NVLS763C0H03U20S643", "devrevstep": "C0", "units_30d": 22812, "last_end": "2026-11-06", "rule": ">1000 units (newer T00S636 has 912)"},
+    "S28C_bLLC": {"prefix": "NVLSB6", "tp": "NVLSB63A0H54V00S641", "devrevstep": "A0", "units_30d": 30543, "last_end": "2026-10-31", "rule": ">1000 units (newer TPs <=481)"},
+    "S52C_bLLC": {"prefix": "NVLSB7", "tp": "NVLSB76B0H06K1AS644", "devrevstep": "B0", "units_30d": 1959, "last_end": "2026-11-07", "rule": ">1000 units"},
+    "U":         {"prefix": "NVLUM6", "tp": "NVLUM68A0H20N10S644", "devrevstep": "A0", "units_30d": 9389, "last_end": "2026-11-07", "rule": ">1000 units"}
+  }
+}

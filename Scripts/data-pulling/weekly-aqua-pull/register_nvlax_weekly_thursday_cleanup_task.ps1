@@ -2,8 +2,8 @@
 
 [CmdletBinding()]
 param(
-    [string]$TaskName = "NVLAX Weekly Cleanup Thu 05:00",
-    [string]$TaskDescription = "Thursday cleanup and Class-TP segregation for NVLAX weekly data",
+    [string]$TaskName = "NVLAX_Weekly_Cleanup_Thu_0500",
+    [string]$TaskDescription = "Thursday cleanup and Class-TP segregation for NVLAX weekly data (validated, originals kept)",
     [string]$RunScriptPath = "",
     [string]$WeeklyRunsDir = "R:\Products\NVL\NVL-AX\Weekly data pull",
     [string[]]$WorkWeeks = @("WW33_2026", "WW34_2026", "WW35_2026"),
@@ -12,7 +12,7 @@ param(
     [string]$ManifestFolderName = "pilot_cleanup_manifests",
     [string]$RunTime = "05:00",
     [ValidateSet("Interactive", "S4U")]
-    [string]$LogonType = "S4U"
+    [string]$LogonType = "Interactive"
 )
 
 Set-StrictMode -Version Latest
@@ -20,7 +20,7 @@ $ErrorActionPreference = "Stop"
 
 $scriptDir = Split-Path -Parent $PSCommandPath
 if ([string]::IsNullOrWhiteSpace($RunScriptPath)) {
-    $RunScriptPath = Join-Path $scriptDir "start_nvlax_weekly_pilot_cleanup.ps1"
+    $RunScriptPath = Join-Path $scriptDir "run_nvlax_weekly_cleanup_scheduled.ps1"
 }
 
 if (-not (Test-Path -LiteralPath $RunScriptPath -PathType Leaf)) {
@@ -43,9 +43,7 @@ foreach ($legacyTaskName in $legacyTaskNames) {
     }
 }
 
-$argumentString = @"
--NoProfile -ExecutionPolicy Bypass -Command "& '$RunScriptPath' -WeeklyRunsDir '$WeeklyRunsDir' -MaxWorkWeeks $MaxWorkWeeks -RetainedFolderName '$RetainedFolderName' -ManifestFolderName '$ManifestFolderName'"
-"@
+$argumentString = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -WeeklyRunsDir "{1}"' -f $RunScriptPath, $WeeklyRunsDir
 
 $action = New-ScheduledTaskAction `
     -Execute "powershell.exe" `

@@ -1,0 +1,433 @@
+@ Report : PROBE_6248
+
+####################
+@ FilterSet : PROBE_6248
+####################
+
+@ Domain : PostAssembly
+@ Apply all to Parameter : NO
+@ Attributes : 
+	@@ Operation :
+		 = 6248, = CLASSHOT
+	;
+
+####################
+@ Parameters : PROBE_6248
+####################
+
+@ Operations :
+
+	@@ 6248| : Data Domain = CLASS; Show Latest = Yes; Lots From Filterset = Yes; Display Index = 1;
+
+	@@ 119325| : Alias = SORT; Data Domain = SORT; Show Latest = Yes; Display Index = 4;
+
+	@@ 6248|CLASSHOT : Alias = CLASSHOT; Data Domain = CLASS; SubFlow Step = CLASSHOT; Show Latest = Yes; Lots From Filterset = Yes; Display Index = 6;
+
+	@@ 7820|CLASSHOT : Alias = CLASSHOT; Data Domain = CLASS; SubFlow Step = CLASSHOT; Show Latest = Yes; Lots From Filterset = Yes; Display Index = 5;
+
+	@@ 6197|FUSE : Alias = fuse; Data Domain = CLASS; SubFlow Step = FUSE; Show Latest = Yes; Display Index = 3;
+
+	@@ 9910| : Data Domain = SORT; Show Latest = Yes; Display Index = 2;
+
+@ Sorting Direction : NONE
+
+@ Parameters Group : Bin
+	@@ "0|FUNCTIONAL_BIN" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "1|DATA_BIN" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "2|INTERFACE_BIN" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "3|FUNCTIONAL_TOTAL_BIN" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "4|DATA_TOTAL_BIN" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "5|INTERFACE_TOTAL_BIN" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+
+@ Parameters Group : Parametric
+# Group Settings :  [ Data Type Position = None;  ]
+	@@ "0|UPM_*_CORE*_MED" : Operations = 6248, 119325;
+	@@ "1|*UPM_0065_HPAULVT3FIN4LEGINV8DG_FULLDIE_*950_MED" : Operations = 6248, 119325;
+	@@ "2|*UPM_0067_HPAULVT3FIN2LEGINV8DG_FULLDIE_*950_MED" : Operations = 6248, 119325;
+	@@ "3|*UPM_0073_HPAULVT3FIN2LEGNAN8DG_FULLDIE_*950_MED" : Operations = 6248, 119325;
+	@@ "4|*UPM_0076_HPAULVT3FIN2LEGNOR8DG_FULLDIE_*950_MED" : Operations = 6248, 119325;
+	@@ "5|*UPM_0265_HPALVT3FIN4LEGINV8DG_FULLDIE_*950_MED" : Operations = 6248, 119325;
+	@@ "6|*UPM_0267_HPALVT3FIN2LEGINV8DG_FULLDIE_*950_MED" : Operations = 6248, 119325;
+	@@ "7|*UPM_0273_HPALVT3FIN2LEGNAN8DG_FULLDIE_*950_MED" : Operations = 6248, 119325;
+	@@ "8|*UPM_0276_HPALVT3FIN2LEGNOR8DG_FULLDIE_*950_MED" : Operations = 6248, 119325;
+	@@ "9|*UPM_0465_HPASVT3FIN4LEGINV8DG_FULLDIE_*950_MED" : Operations = 6248, 119325;
+	@@ "10|*UPM_0467_HPASVT3FIN2LEGINV8DG_FULLDIE_*950_MED" : Operations = 6248, 119325;
+	@@ "11|*UPM_0473_HPASVT3FIN2LEGNAN8DG_FULLDIE_*950_MED" : Operations = 6248, 119325;
+	@@ "12|*UPM_0476_HPASVT3FIN2LEGNOR8DG_FULLDIE_*950_MED" : Operations = 6248, 119325;
+	@@ "13|TPI_UPM::UPM_X_SCREEN_K_START_X_X_X_X_FEM_CALC_UPM_FEM_LVT_FULLDIE_PDK1P0_0950MV" : Operations = 6248, 119325;
+	@@ "14|TPI_UPM::UPM_X_SCREEN_K_START_X_X_X_X_FEM_CALC_UPM_FEM_LVT_FULLDIE_PDK0P9GA_0950MV" : Operations = 6248, 119325;
+	@@ "15|TPI_UPM::UPM_X_SCREEN_K_START_X_X_X_X_FEM_CALC_UPM_FEM_LVT_ATOMALL_PDK0P9GA_0950MV" : Operations = 6248, 119325;
+	@@ "16|*UPM_0311_DPMH156P48LVTND2D2_FULLDIE_*650_MED" : Operations = 6248, 119325;
+	@@ "17|*UPM_0314_DPMH156P48LVTNR2D2_FULLDIE_*650_MED" : Operations = 6248, 119325;
+	@@ "18|*UPM_0114_DPMH156P48ULVTNR2D2_FULLDIE_*650_MED" : Operations = 6248, 119325;
+	@@ "19|*UPM_0111_DPMH156P48ULVTND2D2_FULLDIE_*650_MED" : Operations = 6248, 119325;
+	@@ "20|*UPM_0107_DPMH156P48ULVTINVD4_ATOM1ASR_*950_MED" : Operations = 6248, 119325;
+	@@ "21|*UPM_0107_DPMH156P48ULVTINVD4_ATOM1ASL_*950_MED" : Operations = 6248, 119325;
+	@@ "22|*UPM_0107_DPMH156P48ULVTINVD4_ATOM0ASR_*950_MED" : Operations = 6248, 119325;
+	@@ "23|*UPM_0107_DPMH156P48ULVTINVD4_ATOM0ASL_*950_MED" : Operations = 6248, 119325;
+	@@ "24|*UPM_0107_DPMH156P48ULVTINVD4_COREBCSLICE1BSR_*950_MED" : Operations = 6248, 119325;
+	@@ "25|*UPM_0107_DPMH156P48ULVTINVD4_COREBCSLICE1BSL_*950_MED" : Operations = 6248, 119325;
+	@@ "26|*UPM_0107_DPMH156P48ULVTINVD4_COREBCSLICE0BSR_*950_MED" : Operations = 6248, 119325;
+	@@ "27|*UPM_0107_DPMH156P48ULVTINVD4_COREBCSLICE0BSL_*950_MED" : Operations = 6248, 119325;
+	@@ "28|*UPM_0107_DPMH156P48ULVTINVD4_UNCOREBCSLICE0BSL_*950_MED" : Operations = 6248, 119325;
+	@@ "29|*UPM_0107_DPMH156P48ULVTINVD4_FULLDIE_*950_MED" : Operations = 6248, 119325;
+	@@ "30|MIO_FBIST_HXX::FBIST_D2D_SCREEN_K_END_X_X_MIN_X_TXRX_MAXFREQ" : Operations = 6248, 119325;
+	@@ "31|PTH_POWER*SICC*" : Operations = 6248, 119325;
+	@@ "32|PTH_POWER*CDYN*" : Operations = 6248, 119325;
+	@@ "33|*UPM_0204_HPALVT3FIN2LEGNES8DG_FULLDIE_*950_MED" : Operations = 6248, 119325;
+	@@ "34|PTH_POWER*SOC*" : Operations = 6248, 119325;
+	@@ "35|TPI*FEM_CALC_*" : Operations = 6248, 119325;
+	@@ "36|PTH_POWER::POWER_X_CUSTOM_E_BEGIN_X_X_X_X_SICC*" : Operations = 6248, 119325;
+	@@ "37|UPM_2007_DPMH130P48ULVTINVD4_FULLDIE_0950_MED*" : Operations = 119325;
+	@@ "38|UPM_2007_DPMH130P48ULVTINVD4_FULLDIE_0950_MED" : Operations = 119325;
+
+@ Parameters Group : Raw Data
+# Group Settings :  [ Data Type Position = Suffix;  ]
+	@@ "0|DLCP_CATEGORY" : Retest Format = HEX; Operations = 6248, 9910;
+	@@ "1|DFF_UPMLVT" : Retest Format = HEX; Operations = 119325;
+	@@ "2|DFF_UPMNLKG" : Retest Format = HEX; Operations = 119325;
+	@@ "3|DFF_UPMPLKG" : Retest Format = HEX; Operations = 119325;
+
+@ Parameters Group : Session Data
+	@@ "0|Entity Slot" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "1|Lot" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "2|LOTS End Date Time" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "3|LOTS End WW" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "4|Facility" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "5|Operation" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "6|Package" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "7|Product" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "8|Program Name" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "9|S Spec" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "10|LATO Start WW" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "11|DevRevStep" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+
+@ Parameters Group : String
+# Group Settings :  [ Data Type Position = None; Spm Option = False;  ]
+	@@ "0|PTH_POWER_HXXX::POWER_X_SCREEN_E_BEGIN_X_X_X_X_GT_ICC_CALCPP_ARW_V1_CDYN" : Operations = 6248, 119325;
+	@@ "1|PTH_POWER_HXXX::POWER_X_SCREEN_E_BEGIN_X_X_X_X_GT_ICC_CALCPP_ARW_V2_CDYN" : Operations = 6248, 119325;
+	@@ "2|IPG::ARR_GT_GXX::ARR_GT_AUX_E_BEGINGCD_X_X_X_X_SETVMAXGSDS_1P0V_EDC_GTVMAXVOLT" : Operations = 6248, 6248|CLASSHOT;
+	@@ "3|IPG::ARR_GT_GXX::ARR_GT_AUX_E_BEGINGCD_X_X_X_X_SETVMAXGSDS_1P2V_EDC_GTVMAXVOLT" : Operations = 6248, 6248|CLASSHOT;
+	@@ "4|IPG::ARR_GT_GXX::ARR_GT_AUX_E_BEGINGCD_X_X_X_X_SETVMAXGSDS_1P1V_EDC_GTVMAXVOLT" : Operations = 6248, 6248|CLASSHOT;
+	@@ "5|DS-OUT-NA-DFF_U1.U4::CF1GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "6|DS-OUT-NA-DFF_U1.U4::CF2GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "7|DS-OUT-NA-DFF_U1.U4::CF3GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "8|DS-OUT-NA-DFF_U1.U4::CF4GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "9|DS-OUT-NA-DFF_U1.U4::CF6GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "10|DS-OUT-NA-DFF_U1.U4::CF7GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "11|DS-OUT-NA-DFF_U1.U4::HF1GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "12|DS-OUT-NA-DFF_U1.U4::HF2GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "13|DS-OUT-NA-DFF_U1.U4::HF3GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "14|DS-OUT-NA-DFF_U1.U4::HF4GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "15|DS-OUT-NA-DFF_U1.U4::HF6GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "16|DS-OUT-NA-DFF_U1.U4::HF7GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "17|DS-OUT-NA-DFF_U1.U4::RF1GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "18|DS-OUT-NA-DFF_U1.U4::RF2GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "19|DS-OUT-NA-DFF_U1.U4::RF3GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "20|DS-OUT-NA-DFF_U1.U4::RF4GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "21|DS-OUT-NA-DFF_U1.U4::RF6GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "22|DS-OUT-NA-DFF_U1.U4::RF7GTVPG" : Operations = 6248, 6248|CLASSHOT;
+	@@ "23|VA-NA-GT-FV_MODEL_FINAL[GTVPG]" : Operations = 6248, 6248|CLASSHOT;
+	@@ "24|VA-NA-GT-FV_MODEL_FINAL_MAX_FREQS[GTVPG]" : Operations = 6248, 6248|CLASSHOT;
+	@@ "25|VA-NA-GT-FV_MODEL_FINAL_MAX_VALID_FREQS[GTVPG]" : Operations = 6248, 6248|CLASSHOT;
+	@@ "26|YBS_UPSS_XXX::UPSS_X_VMINFWDEXP_K_ENDPREPRL0_X_X_X_X_INTERPOST_PKG_CORE_FLOW" : Operations = 6248, 6248|CLASSHOT;
+	@@ "27|YBS_UPSS_XXX::UPSS_X_VMINFWDEXP_K_ENDPREPRL0_X_X_X_X_INTERPOST_PKG_ATOM_FLOW" : Operations = 6248, 6248|CLASSHOT;
+	@@ "28|YBS_UPSS_XXX::UPSS_X_VMINFWDEXP_K_ENDPREPRL0_X_X_X_X_INTERPOST_PKG_GT_FLOW" : Operations = 6248, 6248|CLASSHOT;
+	@@ "29|YBS_UPSS_XXX::UPSS_X_VMINFWDEXP_K_ENDPREPRL0_X_X_X_X_INTERPOST_PKG_HUB_FLOW" : Operations = 6248, 6248|CLASSHOT;
+	@@ "30|YBS_UPSS_XXX::UPSS_X_VMINFWDEXP_K_ENDPREPRL0_X_X_X_X_INTERPOST_PKG_RING_FLOW" : Operations = 6248, 6248|CLASSHOT;
+	@@ "31|VA-NA-RECLOGIN*" : Operations = 6248, 6248|CLASSHOT, 7820|CLASSHOT;
+	@@ "32|VA-NA-SUMMARY-RESULTS[*OUT]" : Operations = 6248, 6248|CLASSHOT, 7820|CLASSHOT;
+	@@ "33|VA-IN*UPSVFPASSFLOW*" : ParsingSchema = "/{*}_:/{*}%^/[:@1]V/"; Operations = 6248, 6248|CLASSHOT, 7820|CLASSHOT;
+	@@ "34|VA-IN-NA-GSDS_D_S::PP_SICC*" : ParsingSchema = "/{*}^:/[1::Value,2::Voltage,3::Temperature@1]%/"; Operations = 6248, 6248|CLASSHOT, 7820|CLASSHOT;
+	@@ "35|VA-IN-NA-GSDS_D_S::PP_CDYN*" : ParsingSchema = "/{*}^:/[1::Value,2::Voltage,3::Temperature@1]%/"; Operations = 6248, 6248|CLASSHOT, 7820|CLASSHOT;
+	@@ "36|PTH_POWER::POWER_X_CUSTOM_E_BEGIN_X_X_X_X_SICC*" : Alias = PTH_POWER::POWER_X_CUSTOM_E_BEGIN_X_X_X_X_SICC*_STR; Operations = 6248, 119325;
+	@@ "37|VA-NA-SUMMARY-RESULTS*CDYN*" : Operations = 6248, 6248|CLASSHOT, 7820|CLASSHOT;
+	@@ "38|VA-IN-NA-GSDS_D_S::SICC" : ParsingSchema = "/{*}^:/[1::Value,2::Voltage,3::Temperature@1]%/"; Operations = 6248, 6248|CLASSHOT, 7820|CLASSHOT;
+	@@ "39|PTH_POWER_PKG::SICC_PKG_X_X_PREPKG_X_X_X_X_SICCPOSTPROCESSING_PTH_POWER*" : ParsingSchema = "/{*}^:/[1::Value,2::Voltage,3::Temperature@1]%/"; Operations = 6248, 6248|CLASSHOT, 7820|CLASSHOT;
+	@@ "40|DS-IN-NA-GSDS_D_S::UPSVFPASSFLOW*" : ParsingSchema = "/{*}_:/{*}%^/[:@1]V/"; Operations = 6248, 6248|CLASSHOT, 7820|CLASSHOT;
+	@@ "41|VA-NA-SUMMARY-RESULTS*SICC*" : Operations = 6248, 6248|CLASSHOT, 7820|CLASSHOT;
+	@@ "42|*IN-NA-GSDS_D_S::FAST_STC_V*" : ParsingSchema = "/{*}_=/:/[:@1]V/"; Operations = 6248;
+	@@ "43|DS-IN-NA-GSDS_D_S::UPS_ITD_MODEL" : ParsingSchema = "/{*}_:/"; Operations = 6248;
+	@@ "44|VA-NA-*-SICC_SYSTEM_AT_REF" : Operations = 6248|CLASSHOT;
+	@@ "45|VA-NA-*-SICC_TESTER_AT_REF" : Operations = 6248|CLASSHOT;
+	@@ "46|VA-NA-*-CDYN_TESTER_AT_REF" : Operations = 6248|CLASSHOT;
+
+####################
+@ Report Format
+####################
+
+@ Data Tracking Level : Units
+@ Format : Split
+@ Report Output Format : Csv
+@ Naming Convention : Test Name, Operation
+
+####################
+@ Post Processing Definition - Please IGNORE
+####################
+
+@ "33|VA-IN*UPSVFPASSFLOW*" : 
+<?xml version="1.0" encoding="utf-16"?>
+<ParseDefinition xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Preset>
+    <Delimiter>95</Delimiter>
+    <Action>List</Action>
+    <Children>
+      <DelimiterWithActionElement>
+        <Delimiter>58</Delimiter>
+        <Action>KeyValue</Action>
+        <Children>
+          <DelimiterWithActionElement>
+            <Delimiter>37</Delimiter>
+            <Action>List</Action>
+            <Children>
+              <DelimiterWithActionElement>
+                <Delimiter>94</Delimiter>
+                <Action>KeyValue</Action>
+                <Children>
+                  <DelimiterWithActionElement>
+                    <Delimiter>86</Delimiter>
+                    <Action>List</Action>
+                    <Children />
+                  </DelimiterWithActionElement>
+                </Children>
+              </DelimiterWithActionElement>
+            </Children>
+          </DelimiterWithActionElement>
+        </Children>
+      </DelimiterWithActionElement>
+    </Children>
+  </Preset>
+  <ExplicitFields />
+  <IsDropOriginalValues>false</IsDropOriginalValues>
+</ParseDefinition>
+
+@ "34|VA-IN-NA-GSDS_D_S::PP_SICC*" : 
+<?xml version="1.0" encoding="utf-16"?>
+<ParseDefinition xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Preset>
+    <Delimiter>94</Delimiter>
+    <Action>List</Action>
+    <Children>
+      <DelimiterWithActionElement>
+        <Delimiter>58</Delimiter>
+        <Action>KeyValue</Action>
+        <Children>
+          <DelimiterWithActionElement>
+            <Delimiter>37</Delimiter>
+            <Action>List</Action>
+            <Children />
+          </DelimiterWithActionElement>
+        </Children>
+      </DelimiterWithActionElement>
+    </Children>
+  </Preset>
+  <ExplicitFields>
+    <IndexnAndAlias>
+      <Index>1</Index>
+      <Alias>Value</Alias>
+    </IndexnAndAlias>
+    <IndexnAndAlias>
+      <Index>2</Index>
+      <Alias>Voltage</Alias>
+    </IndexnAndAlias>
+    <IndexnAndAlias>
+      <Index>3</Index>
+      <Alias>Temperature</Alias>
+    </IndexnAndAlias>
+  </ExplicitFields>
+  <IsDropOriginalValues>false</IsDropOriginalValues>
+</ParseDefinition>
+
+@ "35|VA-IN-NA-GSDS_D_S::PP_CDYN*" : 
+<?xml version="1.0" encoding="utf-16"?>
+<ParseDefinition xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Preset>
+    <Delimiter>94</Delimiter>
+    <Action>List</Action>
+    <Children>
+      <DelimiterWithActionElement>
+        <Delimiter>58</Delimiter>
+        <Action>KeyValue</Action>
+        <Children>
+          <DelimiterWithActionElement>
+            <Delimiter>37</Delimiter>
+            <Action>List</Action>
+            <Children />
+          </DelimiterWithActionElement>
+        </Children>
+      </DelimiterWithActionElement>
+    </Children>
+  </Preset>
+  <ExplicitFields>
+    <IndexnAndAlias>
+      <Index>1</Index>
+      <Alias>Value</Alias>
+    </IndexnAndAlias>
+    <IndexnAndAlias>
+      <Index>2</Index>
+      <Alias>Voltage</Alias>
+    </IndexnAndAlias>
+    <IndexnAndAlias>
+      <Index>3</Index>
+      <Alias>Temperature</Alias>
+    </IndexnAndAlias>
+  </ExplicitFields>
+  <IsDropOriginalValues>false</IsDropOriginalValues>
+</ParseDefinition>
+
+@ "38|VA-IN-NA-GSDS_D_S::SICC" : 
+<?xml version="1.0" encoding="utf-16"?>
+<ParseDefinition xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Preset>
+    <Delimiter>94</Delimiter>
+    <Action>List</Action>
+    <Children>
+      <DelimiterWithActionElement>
+        <Delimiter>58</Delimiter>
+        <Action>KeyValue</Action>
+        <Children>
+          <DelimiterWithActionElement>
+            <Delimiter>37</Delimiter>
+            <Action>List</Action>
+            <Children />
+          </DelimiterWithActionElement>
+        </Children>
+      </DelimiterWithActionElement>
+    </Children>
+  </Preset>
+  <ExplicitFields>
+    <IndexnAndAlias>
+      <Index>1</Index>
+      <Alias>Value</Alias>
+    </IndexnAndAlias>
+    <IndexnAndAlias>
+      <Index>2</Index>
+      <Alias>Voltage</Alias>
+    </IndexnAndAlias>
+    <IndexnAndAlias>
+      <Index>3</Index>
+      <Alias>Temperature</Alias>
+    </IndexnAndAlias>
+  </ExplicitFields>
+  <IsDropOriginalValues>false</IsDropOriginalValues>
+</ParseDefinition>
+
+@ "39|PTH_POWER_PKG::SICC_PKG_X_X_PREPKG_X_X_X_X_SICCPOSTPROCESSING_PTH_POWER*" : 
+<?xml version="1.0" encoding="utf-16"?>
+<ParseDefinition xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Preset>
+    <Delimiter>94</Delimiter>
+    <Action>List</Action>
+    <Children>
+      <DelimiterWithActionElement>
+        <Delimiter>58</Delimiter>
+        <Action>KeyValue</Action>
+        <Children>
+          <DelimiterWithActionElement>
+            <Delimiter>37</Delimiter>
+            <Action>List</Action>
+            <Children />
+          </DelimiterWithActionElement>
+        </Children>
+      </DelimiterWithActionElement>
+    </Children>
+  </Preset>
+  <ExplicitFields>
+    <IndexnAndAlias>
+      <Index>1</Index>
+      <Alias>Value</Alias>
+    </IndexnAndAlias>
+    <IndexnAndAlias>
+      <Index>2</Index>
+      <Alias>Voltage</Alias>
+    </IndexnAndAlias>
+    <IndexnAndAlias>
+      <Index>3</Index>
+      <Alias>Temperature</Alias>
+    </IndexnAndAlias>
+  </ExplicitFields>
+  <IsDropOriginalValues>false</IsDropOriginalValues>
+</ParseDefinition>
+
+@ "40|DS-IN-NA-GSDS_D_S::UPSVFPASSFLOW*" : 
+<?xml version="1.0" encoding="utf-16"?>
+<ParseDefinition xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Preset>
+    <Delimiter>95</Delimiter>
+    <Action>List</Action>
+    <Children>
+      <DelimiterWithActionElement>
+        <Delimiter>58</Delimiter>
+        <Action>KeyValue</Action>
+        <Children>
+          <DelimiterWithActionElement>
+            <Delimiter>37</Delimiter>
+            <Action>List</Action>
+            <Children>
+              <DelimiterWithActionElement>
+                <Delimiter>94</Delimiter>
+                <Action>KeyValue</Action>
+                <Children>
+                  <DelimiterWithActionElement>
+                    <Delimiter>86</Delimiter>
+                    <Action>List</Action>
+                  </DelimiterWithActionElement>
+                </Children>
+              </DelimiterWithActionElement>
+            </Children>
+          </DelimiterWithActionElement>
+        </Children>
+      </DelimiterWithActionElement>
+    </Children>
+  </Preset>
+  <ExplicitFields />
+  <IsDropOriginalValues>false</IsDropOriginalValues>
+</ParseDefinition>
+
+@ "42|*IN-NA-GSDS_D_S::FAST_STC_V*" : 
+<?xml version="1.0" encoding="utf-16"?>
+<ParseDefinition xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Preset>
+    <Delimiter>95</Delimiter>
+    <Action>List</Action>
+    <Children>
+      <DelimiterWithActionElement>
+        <Delimiter>61</Delimiter>
+        <Action>KeyValue</Action>
+        <Children>
+          <DelimiterWithActionElement>
+            <Delimiter>58</Delimiter>
+            <Action>KeyValue</Action>
+            <Children>
+              <DelimiterWithActionElement>
+                <Delimiter>86</Delimiter>
+                <Action>List</Action>
+              </DelimiterWithActionElement>
+            </Children>
+          </DelimiterWithActionElement>
+        </Children>
+      </DelimiterWithActionElement>
+    </Children>
+  </Preset>
+  <ExplicitFields />
+  <PreviewText>AT=F7:1.060V1.070_AT=F4:0.850V0.870_AT=F3:0.760V0.770_AT=F2:0.680V0.690_AT=F1:0.460V0.470_CR=F7:1.140V1.150_CR=F4:0.950V0.970_CR=F3:0.870V0.870_CR=F2:0.690V0.700_CR=F1:0.470V0.470_CCF=F7:1.180_CCF=F4:0.870_CCF=F3:0.750_CCF=F2:0.680_CCF=F1:0.500</PreviewText>
+  <IsDropOriginalValues>false</IsDropOriginalValues>
+</ParseDefinition>
+
+@ "43|DS-IN-NA-GSDS_D_S::UPS_ITD_MODEL" : 
+<?xml version="1.0" encoding="utf-16"?>
+<ParseDefinition xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Preset>
+    <Delimiter>95</Delimiter>
+    <Action>List</Action>
+    <Children>
+      <DelimiterWithActionElement>
+        <Delimiter>58</Delimiter>
+        <Action>KeyValue</Action>
+      </DelimiterWithActionElement>
+    </Children>
+  </Preset>
+  <ExplicitFields />
+  <PreviewText>IA:0^0.002^1.35^100^FALSE_AT:0^0.0027^1.148^100^FALSE_HUB:0^0.0033^1.1212121^100^FALSE_GT:0^0.0032^1.125^100^FALSE_CCF:0^0.003^0.9666667^100^FALSE_LPATOM:0^0.0027^1.148^100^FALSE</PreviewText>
+  <IsDropOriginalValues>false</IsDropOriginalValues>
+</ParseDefinition>

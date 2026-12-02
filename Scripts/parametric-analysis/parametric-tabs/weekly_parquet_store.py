@@ -131,6 +131,8 @@ def upsert(old: pd.DataFrame | None, new: pd.DataFrame) -> pd.DataFrame:
         merged = pd.concat([old, new], ignore_index=True)
     merged = merged.assign(_key=make_key(merged))
     merged = merged[merged["VISUAL_ID"].notna()]
+    if not merged["_key"].duplicated().any():  # disjoint keys: nothing to coalesce, skip the wide groupby
+        return merged.drop(columns="_key").reset_index(drop=True)
     merged = merged.groupby("_key", sort=False).last()  # last() skips empty cells: newest non-empty wins
     return merged.reset_index(drop=True)
 
@@ -290,6 +292,10 @@ def refresh_tp_characterization(timeout_s: int = 900) -> None:
         rc = subprocess.call(cmd, timeout=timeout_s)
         if rc:
             print(f"WARNING: TP characterization refresh exited {rc}; the report uses the previous table.", file=sys.stderr)
+        # NVLHX / NVLP / NVLS partial rows (fuse folders + Atlas; no release mails exist for them)
+        rc = subprocess.call([sys.executable, str(HERE / "build_cross_tp_characterization.py")], timeout=timeout_s)
+        if rc:
+            print(f"WARNING: cross-product TP characterization exited {rc}.", file=sys.stderr)
     except Exception as exc:  # noqa: BLE001 - never block the report on the TP table
         print(f"WARNING: TP characterization refresh failed ({exc}); the report uses the previous table.", file=sys.stderr)
 

@@ -1,0 +1,239 @@
+<h2>Documentation: NVL family SICC vs FEM (PET)</h2>
+<div class="note" id="doc_gen"></div>
+<div class="toc"><b>Contents</b>
+ <a href="#" data-go="d_purpose">1 Purpose</a>
+ <a href="#" data-go="d_data">2 Data scope</a>
+ <a href="#" data-go="d_calc">3 How the numbers are calculated</a>
+ <a href="#" data-go="d_menu">4 Menu reference (every tick and list)</a>
+ <a href="#" data-go="d_tabs">5 Tab reference</a>
+ <a href="#" data-go="d_recipes">6 Typical questions and how to answer them</a>
+ <a href="#" data-go="d_caveats">7 Assumptions and caveats</a>
+ <a href="#" data-go="d_regen">8 Regenerating the file</a>
+</div>
+
+<h3 id="d_purpose">1 Purpose</h3>
+<p>The file compares <b>SICC (static leakage current)</b> across the NVL product family and the NVLAX Class test programs (TPs).
+It answers two questions:</p>
+<ul>
+ <li><b>SICC vs FEM</b> (tabs V1 and V2): how Class SICC of a domain (Core, Atom, Ring, GT, ...) moves with the unit's UPM FEM (process speed) at 0.70 V (V1) or 0.95 V (V2), per product.</li>
+ <li><b>Sort to Class</b>: how well the Sort SICC of the same domain predicts the Class SICC, per product.</li>
+</ul>
+<p>Everything is computed in the browser from the data embedded in this file. Nothing is read from disk when it is opened, and changes made in the menu or in the PET and S2T tabs are not saved (reload resets them).</p>
+{{img:ui_overview|Default view. The red numbers mark every control of the left menu; section 4 explains each number. Tabs are at the top (marker 19).}}
+
+<h3 id="d_data">2 Data scope</h3>
+<h4>2.1 What is in the file</h4>
+<table class="dt">
+ <tr><th class="l">Item</th><th class="l">Scope</th></tr>
+ <tr><td class="l">Measurement</td><td class="l">SICC only (Class hot, operation 6248). No Vmin, DTS or Cdyn.</td></tr>
+ <tr><td class="l">Family products</td><td class="l">H, HX, P, U, S8C, S16C, S28C, S28C_bLLC, S52C_bLLC. One released Class TP per product: the newest TP with more than 1000 CLASSHOT units in the last 30 days, otherwise the newest TP with units (selection rule stored in <code>products.json</code>). Source: per-product UPS+ILAS parquet in <code>R:\Products\NVL\NVL-AX\Cross product comper</code>, written by <code>run_nvl_family_pull.py</code>.</td></tr>
+ <tr><td class="l">NVLAX</td><td class="l">Every Class TP found in <code>R:\Products\NVL\NVL-AX\Weekly data pull\By-Class-TP-final</code> (one CSV per TP). Each TP is its own series and can be shown separately or pooled (marker 3). The default is the newest TP with more than 1000 units.</td></tr>
+ <tr><td class="l">NVLAM</td><td class="l">Placeholder only (no PostSi data). It uses the AX column of the S2T table.</td></tr>
+ <tr><td class="l">Units</td><td class="l">At most 3000 randomly chosen units per product or TP (fixed seed), and at most 6000 points per product, domain and measure. The number in the product list (<i>used/total</i>) shows how many units are plotted out of how many exist in the pulled file.</td></tr>
+ <tr><td class="l">Points</td><td class="l">One point is one <b>unit and Class token</b> (for example one core of one unit), not a per-unit average. The X value of a point is that unit's FEM (V tabs) or Sort SICC (Sort tab).</td></tr>
+ <tr><td class="l">Units dropped</td><td class="l">Units with a missing or non-positive SICC token, a missing FEM (V tabs) or a missing Sort rail (Sort tab). Sort: units with any CAL 500MA rail clamped at exactly 25.0 are excluded (see 2.4).</td></tr>
+ <tr><td class="l">Voltages</td><td class="l">V1 = 0.70 V and V2 = 0.95 V at 100 C. Mobile products (AX, AM, H, P, U) are fused at V1 for System at ref; all other products at V2.</td></tr>
+</table>
+
+<h4>2.2 Products and test programs in this file</h4>
+<div id="doc_scope"></div>
+<div class="note">Generated from the data embedded in this file. "Tester native" empty means the product has no usable Tester at ref token; the Tester at ref measure and the calculated NVLAX System at ref (marker 9) show nothing for it.</div>
+
+<h4>2.3 Columns used and how they map to the plotted domains</h4>
+<table class="dt">
+ <tr><th class="l">Data</th><th class="l">Column pattern</th><th class="l">Used for</th></tr>
+ <tr><td class="l">System at ref</td><td class="l"><code>VA-NA-&lt;tok&gt;-SICC_SYSTEM_AT_REF_CLASSHOT</code></td><td class="l">Y of the V1, V2 and Sort tabs, measure "System at ref"</td></tr>
+ <tr><td class="l">Tester at ref</td><td class="l"><code>VA-NA-&lt;tok&gt;-SICC_TESTER_AT_REF_CLASSHOT</code></td><td class="l">Y, measure "Tester at ref"; also the source of the calculated NVLAX System at ref</td></tr>
+ <tr><td class="l">Raw (GSDS)</td><td class="l"><code>VA-IN-NA-GSDS_D_S::PP_SICC_U1PU*_CLASSHOT_&lt;tok&gt;-V1|V2_Value</code> plus <code>_Voltage</code> and <code>_Temperature</code></td><td class="l">Y, measure "Raw"; the V1 columns feed the V1 tab and the V2 columns the V2 tab</td></tr>
+ <tr><td class="l">FEM (X of V tabs)</td><td class="l"><code>UPM_..._FULLDIE_0950_MED_SORT_U1.U&lt;n&gt;</code> and the <code>TPI_UPM::...FEM_CALC...</code> columns</td><td class="l">X axis of V1 and V2</td></tr>
+ <tr><td class="l">Sort SICC (X of Sort tab)</td><td class="l"><code>PTH_POWER_*::POWER_X_...SICC..._SORT_U1.U&lt;n&gt;</code></td><td class="l">X axis of the Sort to Class tab (see 3.6)</td></tr>
+ <tr><td class="l">S2T multipliers</td><td class="l"><code>WW46 S2T multipliers.xlsx</code>, first sheet</td><td class="l">Tester to system scaling (see 3.4)</td></tr>
+ <tr><td class="l">PET parameters</td><td class="l"><code>2026_43_NVLAX_PET_parameters.xlsx</code></td><td class="l">Voltage and temperature conversion (see 3.3)</td></tr>
+</table>
+<p>The token <code>&lt;tok&gt;</code> decides the plotted domain. SRAM rails are not plotted.</p>
+<table class="dt">
+ <tr><th class="l">Plotted domain</th><th class="l">At-ref token</th><th class="l">Raw token</th><th class="l">PET component</th><th class="l">S2T row</th></tr>
+ <tr><td class="l">Core</td><td class="l">IAA#, IAB#</td><td class="l">IA#</td><td>IA</td><td>IA</td></tr>
+ <tr><td class="l">Atom</td><td class="l">ATA#, ATB#</td><td class="l">AT#</td><td>AT</td><td>AT</td></tr>
+ <tr><td class="l">Ring</td><td class="l">CCFA, CCFB</td><td class="l">CCF</td><td>CCF</td><td>CCF</td></tr>
+ <tr><td class="l">GT</td><td class="l">GT</td><td class="l">GT</td><td>GT</td><td>GT</td></tr>
+ <tr><td class="l">SAAT</td><td class="l">-</td><td class="l">SAAT</td><td>SAREST</td><td>LPATOM</td></tr>
+ <tr><td class="l">LP Atom</td><td class="l">LPATOM, LPATOMB</td><td class="l">-</td><td>AT</td><td>LPATOM</td></tr>
+ <tr><td class="l">NPU, DE, Media, IPU, SA Rest</td><td class="l">NPU, DE, MEDIA, IPU, SAREST</td><td class="l">-</td><td>SAREST</td><td>NPU, DE, MEDIA, IPU, SAREST</td></tr>
+</table>
+
+<h4>2.4 Sort data scope</h4>
+<table class="dt">
+ <tr><th class="l">Domain</th><th class="l">Sort variant (menu marker 11)</th><th class="l">Rails summed per unit</th></tr>
+ <tr><td class="l">Core</td><td class="l">CAL 500MA K_BEGIN</td><td class="l">CORE0..CORE<i>n</i> (<code>SCREEN_K_BEGIN ... CAL_500MA_V1|V2_PP_SICC_CORE#</code>)</td></tr>
+ <tr><td class="l">Atom</td><td class="l">CAL 500MA K_BEGIN</td><td class="l">ATOM#</td></tr>
+ <tr><td class="l">Ring</td><td class="l">CAL 500MA K_BEGIN</td><td class="l">RING</td></tr>
+ <tr><td class="l">GT</td><td class="l">CALCPP K_BEGIN, ANADC E_BEGIN 24A</td><td class="l">GT_ICC_CALCPP_SICC_GT; VCCGT_HC (24 A)</td></tr>
+ <tr><td class="l">SA Rest</td><td class="l">K_BEGIN PGOFF, K_SDTBEGIN PGOFF</td><td class="l">VCCSA_HC</td></tr>
+ <tr><td class="l">NPU</td><td class="l">K_BEGIN PGOFF, K_SDTBEGIN PGOFF</td><td class="l">VCCNPU_HC</td></tr>
+ <tr><td class="l">LP Atom, SAAT</td><td class="l">K_BEGIN PGOFF, K_SDTBEGIN PGOFF</td><td class="l">VCCLPATOM_HC (assumption: the SAAT raw token is the LP Atom rail)</td></tr>
+ <tr><td class="l">Media, IPU</td><td class="l">CALCPP PGTON</td><td class="l">MEDIAPGTON_HUB, IPUPGTON_HUB</td></tr>
+ <tr><td class="l">DE</td><td class="l">none</td><td class="l">no Sort SICC mapped; the Sort tab shows "No Sort SICC"</td></tr>
+</table>
+<p><b>Clamp exclusion.</b> The only saturation value found in the Sort data is exactly 25.0 in the CAL 500MA Core, Atom and Ring rails. A unit with any such rail at 25.0 is removed from the Sort tab, for V1 and V2, for all products and all NVLAX TPs. GT, hub rails, Media and IPU have no clamp and are not filtered. Result: the V2 Core, Atom and Ring Sort graphs of S28C_bLLC and S52C_bLLC are essentially empty (99 to 100 percent of their units are clamped); V1 still has data.</p>
+
+<h3 id="d_calc">3 How the numbers are calculated</h3>
+<h4>3.1 The Y value (SICC) of a point</h4>
+<p>For the chosen product, domain, measure (marker 6) and target voltage V (tab V1 or V2) every unit and Class token goes through the steps below, in this order:</p>
+<ol>
+ <li><b>Pick the token values</b> of the measure: System at ref, Tester at ref or Raw (V1 or V2 columns of the target tab).</li>
+ <li><b>Apply S2T</b> (multiply by the S2T value of the domain row and product group) when it is allowed for the measure, see 3.4.</li>
+ <li><b>Convert the voltage with PET</b> when the native voltage of the measure differs from the target tab, see 3.3. Raw is only normalised in temperature.</li>
+ <li>Drop units without an FEM or Sort X value and plot the rest.</li>
+</ol>
+<table class="dt">
+ <tr><th class="l">Measure</th><th class="l">S2T multiplication</th><th class="l">Voltage / temperature step</th><th class="l">Dashed line?</th></tr>
+ <tr><td class="l"><b>System at ref</b> (printed token)</td><td class="l">never; the token is already at system level</td><td class="l">Native voltage = V1 for mobile products, V2 for desktop products. On the other tab PET converts it from the native voltage (100 C to 100 C).</td><td class="l">dashed on the non-native tab</td></tr>
+ <tr><td class="l"><b>Tester at ref</b></td><td class="l">when marker 8 is ticked (default on)</td><td class="l">Native voltage is detected per product (the one closest to the raw V1 or V2 median). PET converts to the other tab.</td><td class="l">dashed on the non-native tab</td></tr>
+ <tr><td class="l"><b>Raw (GSDS)</b></td><td class="l">when marker 8 is ticked</td><td class="l">Raw exists at both V1 and V2, so there is no voltage conversion. When marker 7 is ticked, each value is moved to 100 C at its own measured voltage with PET, using the unit's measured temperature.</td><td class="l">never</td></tr>
+ <tr><td class="l"><b>NVLAX System at ref, "use printed tokens" unticked</b></td><td class="l">always: Tester at ref multiplied by the AX column of the S2T tab</td><td class="l">Same as Tester at ref: PET from the tester native voltage to the tab voltage.</td><td class="l">dashed on the non-native tab</td></tr>
+</table>
+<p>For the two-voltage PET conversion the voltage of each side is the median measured <code>_Voltage</code> of the raw columns of that component (fallback: the IA value, then 0.70 V / 0.95 V).</p>
+
+<h4>3.2 The X value of a point</h4>
+<p><b>V1 and V2 tabs: FEM.</b> The FEM is a UPM speed column of the unit. With "Auto" (menu marker 10) the column depends on the domain group:</p>
+<table class="dt">
+ <tr><th class="l">Domain group</th><th class="l">Auto column (first available)</th><th class="l">Divisor</th></tr>
+ <tr><td class="l">Core, Atom, Ring (U5)</td><td class="l"><code>UPM_0107_DPMH156P48ULVTINVD4_FULLDIE_0950_MED</code>, else <code>LVT_FULLDIE_PDK0P9GA_0950MV</code></td><td>9154 for the UPM column; none for the other</td></tr>
+ <tr><td class="l">GT (U4)</td><td class="l"><code>UPM_2007_DPMH130P48ULVTINVD4_FULLDIE_0950_MED</code> (TSMC GT), else <code>ULVT_FULLDIE_PDK0P9_0950MV</code> (Intel GT)</td><td>7694 for the UPM column; none for the other</td></tr>
+ <tr><td class="l">all other domains (U2)</td><td class="l"><code>LVT_ATOMALL_PDK0P9_0950MV</code></td><td>none</td></tr>
+</table>
+<p>The divisor turns the raw UPM speed into FEM units; it is applied to the two UPM columns above only. A manual column choice is tried first for each product and falls back to Auto when the product does not have it; the note under the list names the products that fell back.</p>
+<p><b>Sort to Class tab: Sort SICC.</b> See 3.6.</p>
+
+<h4>3.3 PET (voltage and temperature conversion)</h4>
+<p>A value <i>S</i> measured at (<i>Va</i>, <i>Ta</i>) is moved to (<i>Vb</i>, <i>Tb</i>) with</p>
+<p class="eq">S' = S_ref &times; exp( PETV&middot;dv + PETT&middot;dt + PETVT&middot;dt&middot;dv )</p>
+<p>with <code>PETV = SV + SRV&middot;ln(S_ref)</code>, <code>PETT = ST + SRT&middot;ln(S_ref)</code>, <code>PETVT = SVT</code>, <code>dv = V - Vref</code>, <code>dt = T - Tref</code>. <i>S_ref</i> is first solved from the measured value (15 fixed-point iterations at (<i>Va</i>, <i>Ta</i>)) and then evaluated at (<i>Vb</i>, <i>Tb</i>).</p>
+<p>Parameters come from <code>2026_43_NVLAX_PET_parameters.xlsx</code> and are <b>shared by all products</b>. Vref / Tref: IA 0.95 V / 100 C; AT, CCF, GT and SAREST 0.70 V / 100 C. All values can be edited in the PET model tab; plots update immediately. The validation table of that tab converts Core IA00 raw V1 to V2 and back; 1.0 means the conversion reproduces the measured value at 100 C.</p>
+
+<h4>3.4 S2T (tester to system level)</h4>
+<p><b>System at ref = Tester at ref x S2T multiplier.</b> The multiplier is read from the S2T multipliers tab: row from the plotted domain (table in 2.3), column from the product (AX, AM uses AX, P, H, HX, U; S8C, S16C, S28C, S28C_bLLC and S52C_bLLC use the S column). A missing value counts as 1.</p>
+<ul>
+ <li>The S2T table affects <b>Tester at ref</b> and <b>Raw</b> (only while marker 8 is ticked).</li>
+ <li>The S2T table affects <b>System at ref</b> only for NVLAX and only when marker 9 is unticked. For every other product System at ref is always the printed token.</li>
+ <li>Editing a cell of the S2T tab redraws all plots at once.</li>
+</ul>
+<p><b>Why marker 9 exists.</b> For NVLAX the printed System at ref token carries the multiplier that was fused when the unit was tested. When the S2T table is updated (for example the WW46 multipliers), the printed value no longer matches the table. Unticking marker 9 recomputes NVLAX System at ref from Tester at ref and the current S2T values, so the printed and the recalculated result can be compared on the same plot.</p>
+
+<h4>3.5 Fit, ellipse and summary statistics</h4>
+<ul>
+ <li><b>V1 and V2 tabs, fit line:</b> least squares on <code>ln(SICC) = a + b&middot;FEM</code> (SICC on a log axis, FEM linear). <b>Slope %/0.01</b> = <code>100&middot;(exp(0.01&middot;b) - 1)</code>, the SICC change for +0.01 FEM. R2 is that of the regression.</li>
+ <li><b>Sort to Class tab, fit line:</b> log-log, <code>ln(Class) = a + b&middot;ln(Sort)</code>, like the JMP "Transformed Fit Log to Log". <code>b</code> is the power-law exponent. The line is drawn 15 percent beyond the data range on each side.</li>
+ <li><b>Ellipse:</b> bivariate normal ellipse of (X, ln SICC) for the probability of marker 17 (default 90 percent), from the covariance of the plotted points. On the Sort tab it is computed in log-log space.</li>
+ <li>Dashed fit lines and ellipses mean the series was converted with PET.</li>
+ <li><b>Aggregated NVLAX</b> (marker 3): all selected NVLAX TPs are pooled into one series with one fit and one ellipse.</li>
+</ul>
+
+<h4>3.6 Sort to Class</h4>
+<ul>
+ <li><b>Y</b> = the Class SICC of 3.1 for the same domain and voltage tab (same measure, S2T and PET settings).</li>
+ <li><b>X</b> = the unit's Sort SICC of the chosen variant (marker 11): the sum of the rails listed in 2.4, divided by the number of rails when marker 12 is "Mean per rail" (default) or left as the sum with "Sum of the domain rails". A unit is dropped when any rail of the variant is missing.</li>
+ <li>The Sort value is the same for every Class token of the unit, so the points of a unit sit on one vertical line.</li>
+</ul>
+
+<h3 id="d_menu">4 Menu reference (every tick and list)</h3>
+<p>All controls are in the left menu and apply to every tab. The numbers are the red markers of the overview screenshot.</p>
+
+<h4>4.1 Selection</h4>
+<table class="dt">
+ <tr><th>#</th><th class="l">Control</th><th class="l">What it does</th></tr>
+ <tr><td><span class="bd">1</span></td><td class="l">Products (checkbox per product)</td><td class="l">Shows or hides the product's series on all graphs and tables. The value <i>used/total</i> is units plotted / units in the pulled file. Products without data are greyed out.</td></tr>
+ <tr><td><span class="bd">2</span></td><td class="l">NVLAX by Class TP</td><td class="l">Master switch for all NVLAX series. Off hides every NVLAX TP regardless of marker 4.</td></tr>
+ <tr><td><span class="bd">3</span></td><td class="l">Aggregate selected TPs</td><td class="l">Pools all TPs selected in marker 4 into one NVLAX series with one fit and one ellipse instead of one series per TP.</td></tr>
+ <tr><td><span class="bd">4</span></td><td class="l">NVLAX TP list</td><td class="l">Multi-select (Ctrl or Shift) of the NVLAX Class TPs, with units used/total. The coloured bar at the left of each entry is its colour on the graph.</td></tr>
+ <tr><td><span class="bd">5</span></td><td class="l">Domain</td><td class="l">The silicon domain on Y (Core, Atom, Ring, GT, SAAT, NPU, LP Atom, DE, Media, IPU, SA Rest). It also decides the Auto FEM column, the Sort variants and the S2T row.</td></tr>
+</table>
+
+<h4>4.2 SICC measure and scaling</h4>
+<table class="dt">
+ <tr><th>#</th><th class="l">Control</th><th class="l">What it does</th></tr>
+ <tr><td><span class="bd">6</span></td><td class="l">System at ref / Tester at ref / Raw (GSDS)</td><td class="l">Selects which SICC token family is plotted on Y (see 3.1). System is the default.</td></tr>
+ <tr><td><span class="bd">7</span></td><td class="l">Raw: normalise to 100 C</td><td class="l">Only for Raw. Ticked: each raw value is moved to 100 C at its own voltage with PET using the unit's measured temperature. Unticked: raw values as measured.</td></tr>
+ <tr><td><span class="bd">8</span></td><td class="l">Tester/Raw: x S2T</td><td class="l">Ticked (default): Tester and Raw values are multiplied by the S2T table to reach system level. Unticked: tester or raw level values. No effect on System at ref.</td></tr>
+ <tr><td><span class="bd">9</span></td><td class="l">NVLAX System at ref: use printed tokens</td><td class="l">Ticked (default): NVLAX System at ref is the printed token. Unticked: NVLAX System at ref is Tester at ref x the AX column of the S2T tab (then PET to V1 or V2). Other products are not affected. Only NVLAX TPs that have a Tester at ref token show data in that mode; the Y-axis title shows "NVLAX = Tester x S2T".</td></tr>
+</table>
+{{img:m_tester|Measure = Tester at ref (marker 6) with S2T ticked (marker 8): tester values moved to system level, dashed where PET converted the voltage.}}
+{{img:m_raw|Measure = Raw (GSDS) with "normalise to 100 C" ticked (marker 7): no voltage conversion, so no dashed lines.}}
+{{img:ax_printed|Only NVLAX selected, System at ref with printed tokens (marker 9 ticked): the default.}}
+{{img:ax_calc|Same selection with marker 9 unticked: NVLAX System at ref = Tester at ref x S2T tab. The Y-axis title says so. Edit the AX column in the S2T tab and this plot follows; the printed one does not.}}
+
+<h4>4.3 X axis and Sort inputs</h4>
+<table class="dt">
+ <tr><th>#</th><th class="l">Control</th><th class="l">What it does</th></tr>
+ <tr><td><span class="bd">10</span></td><td class="l">X axis (UPM FEM) list</td><td class="l">"Auto" uses the per-product default of 3.2. Choosing a column forces it for the domain group of the selected domain (core group, GT, or other); products that lack the column fall back to Auto and are named under the list. The label under the graph lists the column(s) actually used.</td></tr>
+ <tr><td><span class="bd">11</span></td><td class="l">Sort SICC list</td><td class="l">The Sort variant used as X on the Sort to Class tab (2.4). The list depends on the domain.</td></tr>
+ <tr><td><span class="bd">12</span></td><td class="l">Mean per rail / Sum of the domain rails</td><td class="l">How the Sort rails of a unit are combined: average (default, comparable between domains with different rail counts) or sum.</td></tr>
+</table>
+{{img:dom_gt|Domain = GT: Y becomes GT SICC, the Auto X axis switches to the GT UPM column and the Sort variants change.}}
+
+<h4>4.4 Display</h4>
+<table class="dt">
+ <tr><th>#</th><th class="l">Control</th><th class="l">What it does</th></tr>
+ <tr><td><span class="bd">13</span></td><td class="l">Log SICC axis (Class Y)</td><td class="l">Y axis logarithmic with 1..9 x 10^k ticks (default) or linear. Does not change any value or fit; the fit is always made on ln(SICC).</td></tr>
+ <tr><td><span class="bd">14</span></td><td class="l">Log Sort SICC axis (Sort tab X)</td><td class="l">Same for the X axis of the Sort to Class tab.</td></tr>
+ <tr><td><span class="bd">15</span></td><td class="l">Fit line</td><td class="l">Shows or hides the regression line (3.5).</td></tr>
+ <tr><td><span class="bd">16</span></td><td class="l">Ellipse</td><td class="l">Shows or hides the probability ellipse.</td></tr>
+ <tr><td><span class="bd">17</span></td><td class="l">Ellipse probability %</td><td class="l">Probability content of the ellipse, 50 to 99 (default 90).</td></tr>
+ <tr><td><span class="bd">18</span></td><td class="l">Points</td><td class="l">Shows or hides the scatter points. When the points are hidden the legend entry moves to the fit line.</td></tr>
+</table>
+{{img:disp_points|Fit line and Ellipse unticked (markers 15, 16): points only.}}
+{{img:disp_fit|Points and Ellipse unticked (markers 18, 16): fit lines only, easiest way to compare slopes between products.}}
+{{img:disp_linear|Log SICC axis unticked (marker 13): the same data on a linear Y axis.}}
+{{img:ax_agg|Several NVLAX TPs selected (marker 4) with "Aggregate selected TPs" ticked (marker 3): one pooled series, one fit, one ellipse.}}
+
+<h3 id="d_tabs">5 Tab reference</h3>
+<table class="dt">
+ <tr><th class="l">Tab</th><th class="l">Content</th><th class="l">Data and menu items used</th></tr>
+ <tr><td class="l">V1 (0.70 V)</td><td class="l">Scatter of Class SICC (Y) vs FEM (X) at 0.70 V, 100 C, one colour per product or NVLAX TP.</td><td class="l">markers 1 to 10, 13, 15 to 18</td></tr>
+ <tr><td class="l">V2 (0.95 V)</td><td class="l">The same at 0.95 V.</td><td class="l">same</td></tr>
+ <tr><td class="l">Sort to Class</td><td class="l">Two graphs (V1 left, V2 right): Class SICC (Y) vs Sort SICC (X), log-log fit. A note under the Sort list names the products without Sort SICC for the domain.</td><td class="l">markers 1 to 9, 11 to 18</td></tr>
+ <tr><td class="l">Fit summary</td><td class="l">Per voltage: product, source (native or "PET from Vx"), number of points, median FEM, median SICC, slope %/0.01 and R2. Below: the log-log Sort to Class table (n, intercept a, slope b, R2). All values follow the current menu.</td><td class="l">same as the graphs</td></tr>
+ <tr><td class="l">Products &amp; dies</td><td class="l">Die composition per product (CPU, CPU2, GT, GT EU, PCD, HUB) and the voltage rules: System at ref native voltage, detected Tester native voltage, units used/total.</td><td class="l">embedded product metadata</td></tr>
+ <tr><td class="l">PET model</td><td class="l">Editable PET parameters and Vref / Tref per component, plus the Core IA00 round-trip validation.</td><td class="l">3.3</td></tr>
+ <tr><td class="l">S2T multipliers</td><td class="l">Editable S2T matrix (rows = domains, columns = product groups).</td><td class="l">3.4</td></tr>
+ <tr><td class="l">Documentation</td><td class="l">This page.</td><td class="l"></td></tr>
+</table>
+{{img:sort_tab|Sort to Class tab: Class SICC vs Sort SICC at V1 (left) and V2 (right), log-log fit and ellipse. Markers 11, 12 and 14 control this tab.}}
+{{img:fit_tab|Fit summary tab.}}
+{{img:dies_tab|Products &amp; dies tab.}}
+{{img:pet_tab|PET model tab. Edit a value and all plots update.}}
+{{img:s2t_tab|S2T multipliers tab. Edit a value and all plots that use S2T update.}}
+
+<h3 id="d_recipes">6 Typical questions and how to answer them</h3>
+<table class="dt">
+ <tr><th class="l">Question</th><th class="l">Do this</th></tr>
+ <tr><td class="l">Is a product leakier than another at the same FEM?</td><td class="l">Tab V1 or V2, choose the domain, keep System at ref, untick Points (marker 18) and compare the fit lines. Use the Fit summary for the numbers (median SICC and slope).</td></tr>
+ <tr><td class="l">Do the new S2T multipliers change the NVLAX result?</td><td class="l">Untick marker 9, edit the AX column in the S2T tab, compare with the ticked state. Tick and untick marker 9 to flip between printed and recalculated.</td></tr>
+ <tr><td class="l">How big is the voltage conversion error?</td><td class="l">PET model tab, validation table; or switch the measure to Raw (both voltages measured) and compare with the System plot of the same domain.</td></tr>
+ <tr><td class="l">Does Sort predict Class for a domain?</td><td class="l">Tab Sort to Class, choose the domain and the Sort variant, read R2 and slope b in the Fit summary (log-log table).</td></tr>
+ <tr><td class="l">Is one NVLAX TP different from the others?</td><td class="l">Untick "Aggregate", select the TPs in marker 4, compare their colours and fits. Pool them with marker 3 for one NVLAX line against the other products.</td></tr>
+ <tr><td class="l">Why is a product missing from a graph?</td><td class="l">It may be unticked (marker 1), have no token for the domain or measure (for example no Tester at ref), have no FEM column, or have no Sort variant for the domain. See 2.2 and the notes under the lists.</td></tr>
+</table>
+
+<h3 id="d_caveats">7 Assumptions and caveats</h3>
+<ul>
+ <li>One TP per family product (the latest with enough units); older TPs are not included. NVLAX covers every TP in the By-Class-TP-final folder.</li>
+ <li>Sampling: at most 3000 units per product and 6000 points per domain and measure, so counts in the Fit summary are smaller than the unit totals. The sample is the same on every rebuild (fixed seed).</li>
+ <li>PET parameters are shared by all products. The routes (Raw, Tester x S2T, System token) can differ by several percent; this is a model limit, not a plotting issue.</li>
+ <li>Tester at ref exists only for products and TPs whose files carry the token. Tester native is empty for S8C to S52C_bLLC and for the NVLAX TPs without tester data, so the Tester measure and the calculated NVLAX System at ref show nothing for them.</li>
+ <li>Product U is declared mobile (System at ref at V1) but its median System value matches V2 more closely in the current data; the plots follow the declared rule.</li>
+ <li>The NVLAM S2T column is taken from AX. The SAAT Sort rail is assumed to be the LP Atom rail. The SAAT S2T row is LPATOM.</li>
+ <li>Sort clamp exclusion (2.4) removes the V2 CPU Sort data of S28C_bLLC and S52C_bLLC almost completely.</li>
+ <li>Sort GT, LP Atom and SA Rest (mainly S28C, S28C_bLLC, S52C_bLLC) show two groups on the X axis. These follow Sort lot, wafer and Sort program and Class moves with them, so they are real population differences and are not removed.</li>
+ <li>Edits in the PET and S2T tabs and every menu state exist only in the open page.</li>
+</ul>
+
+<h3 id="d_regen">8 Regenerating the file</h3>
+<p>Files are in <code>Scripts\parametric-analysis\pet-sicc</code>:</p>
+<ul>
+ <li><code>build_pet_sicc_html.py</code>: reads the data, writes this HTML (<code>--data-dir</code>, <code>--out</code>, optional <code>--max-units</code>, <code>--max-points</code>, <code>--seed</code>, <code>--ax-dir</code>).</li>
+ <li><code>pet_sicc_template.html</code>: the page logic; <code>pet_sicc_doc.html</code>: this documentation; <code>doc_images</code>: the screenshots embedded here.</li>
+ <li><code>doc_shots.py</code>: retakes the screenshots from a built HTML (<code>python doc_shots.py --html &lt;built file&gt;</code>), then rebuild to embed them.</li>
+ <li><code>export_pet_sicc_csv.py</code>: exports the plotted data as CSV.</li>
+</ul>

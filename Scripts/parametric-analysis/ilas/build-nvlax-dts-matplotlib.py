@@ -119,6 +119,19 @@ def module_token_from_text(setter: object, limiter_pattern: object) -> str:
         if not upper:
             continue
 
+        # Test-name prefixes whose TP module is not ARR/FUN/SCN (PAS 'Module' column).
+        tail = upper.split("::")[-1]
+        if tail.startswith("MTG_DDR5"):
+            return "MIO_DDR5AC"
+        if tail.startswith("MTG_LP5"):
+            return "MIO_LP5AC"
+        if tail.startswith("MTG_"):
+            return "MIO_AC"
+        if tail.startswith("ACM_") and "_VPG_" in tail:
+            return "PTH_ACM"
+        if tail.startswith(("XSA_", "SSA_")):
+            return "ARR"
+
         exact = re.search(r"(?P<module>(ARR|FUN|SCN)_[A-Z0-9]+(?:_[A-Z0-9]+)?)", upper)
         if exact:
             return exact.group("module")

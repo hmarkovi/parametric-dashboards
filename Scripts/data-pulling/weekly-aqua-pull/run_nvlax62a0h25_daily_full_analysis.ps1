@@ -22,9 +22,18 @@ param(
     [string]$WeeklyScriptPath = "",
     [string]$IlasScriptPath = "",
     [string]$MergeScriptPath = "",
+    # Optional: reuse an already-pulled raw AQUA CSV (used by the 13:00 watchdog coverage recovery) instead of pulling again.
+    [string]$RawInputFile = "",
     [switch]$KeepCleanCsvArtifact,
+    # All-bin pull (default): AQUA report config requiring only operation 6248, so units of every bin are returned. Bin 100 and
+    # Bin 14 units keep full data; other bins are only counted (Unit_counts_by_lot.csv). Use -LegacyBin100Only for the old saved report.
+    [string]$ReportConfigPath = "",
+    [switch]$LegacyBin100Only,
     # After a successful pull, rebuild the aggregate parametric HTML from By-Class-TP-final + the daily Vmin_YYYYMMDD.csv files.
     [switch]$SkipReport,
+    # Optional: after a successful report build, push the report + Parquet store to the Django site data folder as a new release
+    # (NVLAX_Parametric\08_django_site\tools\publish_to_site.py). Empty = do not publish. A publish failure never fails the pull.
+    [string]$SiteDataDir = "",
     [string]$Python = "C:\Users\hmarkovi\AppData\Local\Programs\Python\Python312\python.exe"
 )
 
@@ -54,7 +63,19 @@ if (-not (Test-Path -LiteralPath $MergeScriptPath)) {
     throw "Merge script not found: $MergeScriptPath"
 }
 
+if ([string]::IsNullOrWhiteSpace($ReportConfigPath)) {
+    $ReportConfigPath = Join-Path $scriptDir "config\NVLAX_6248only_AllBins_ReportConfig.txt"
+}
+$allBinArgs = @{}
+if (-not $LegacyBin100Only) {
+    if (-not (Test-Path -LiteralPath $ReportConfigPath)) {
+        throw "All-bin report config not found: $ReportConfigPath"
+    }
+    $allBinArgs = @{ ReportConfigPath = $ReportConfigPath; KeepBin14 = $true }
+}
+
 & $WeeklyScriptPath `
+    @allBinArgs `
     -ProgramPattern $ProgramPattern `
     -LastNDaysTestStart $LastNDaysTestStart `
     -LastNDaysTestEnd $LastNDaysTestEnd `
@@ -63,6 +84,7 @@ if (-not (Test-Path -LiteralPath $MergeScriptPath)) {
     -AquaPullPollSeconds $AquaPullPollSeconds `
     -IlasScriptPath $IlasScriptPath `
     -MergeScriptPath $MergeScriptPath `
+    -RawInputFile $RawInputFile `
     -KeepCleanCsvArtifact:$KeepCleanCsvArtifact
 
 # The pull succeeded (a failure above throws and skips this step). A report failure never fails the pull.
@@ -81,6 +103,11 @@ if (-not $SkipReport) {
         $env:PYTHONIOENCODING = "utf-8"
         & $Python $reportScript --root $OutputDirectory 2>&1 | Tee-Object -FilePath $log -Append | Out-Host
         if ($LASTEXITCODE -ne 0) { Write-Warning "Daily parametric report failed (exit $LASTEXITCODE); see $log" }
+        elseif (-not [string]::IsNullOrWhiteSpace($SiteDataDir)) {
+            $publishScript = Join-Path (Split-Path $scriptsRoot -Parent) "NVLAX_Parametric\08_django_site\tools\publish_to_site.py"
+            & $Python $publishScript --site-data $SiteDataDir 2>&1 | Tee-Object -FilePath $log -Append | Out-Host
+            if ($LASTEXITCODE -ne 0) { Write-Warning "Site publish did not complete (exit $LASTEXITCODE); the site keeps serving the previous release. See $log" }
+        }
         Get-ChildItem -LiteralPath $logDir -Filter "daily_report_*.log" |
             Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item -Force -ErrorAction SilentlyContinue
     }

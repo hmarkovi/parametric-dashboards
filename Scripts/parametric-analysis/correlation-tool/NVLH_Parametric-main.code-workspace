@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": "../../../../NVLH_Parametric-main"
+		},
+		{
+			"path": "../../.."
+		}
+	],
+	"settings": {
+		"python-envs.defaultEnvManager": "ms-python.python:system",
+		"powershell.cwd": "parametric-dashboards"
+	}
+}

@@ -4,3 +4,8 @@ __pycache__/
 development/validation/
 
 .env
+
+# Generated reports and analysis output
+**/atom_dts_output/
+**/atom_dts_compare_output/
+**/output/
