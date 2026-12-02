@@ -9,3 +9,7 @@ development/validation/
 **/atom_dts_output/
 **/atom_dts_compare_output/
 **/output/
+db.sqlite3
+*.log
+*.bak
+*.tmp
