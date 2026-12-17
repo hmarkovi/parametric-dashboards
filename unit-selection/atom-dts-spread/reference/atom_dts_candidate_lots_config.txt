@@ -1,0 +1,64 @@
+@ Report : ATOM_DTS_CANDIDATE_LOTS
+
+####################
+@ FilterSet : ATOM_DTS_CANDIDATE_LOTS
+####################
+
+@ Domain : PostAssembly
+@ Apply all to Parameter : NO
+@ Attributes : 
+	@@ Operation :
+		 = 6248, = CLASSHOT
+	;
+	@@ Lot :
+                 = P6461500,
+                 = P6461520,
+                 = P6461720,
+                 = P6461810,
+                 = P6471570,
+                 = P6471580,
+                 = P6471590,
+                 = P6481930,
+                 = P6481940,
+                 = P6490140,
+                 = P6490150,
+                 = P6490160,
+                 = P6491570RG,
+                 = P6491580RG,
+                 = P6491590RG,
+                 = P6492260,
+                 = P6500960RR,
+                 = P6500970RR,
+                 = P6500980RR,
+                 = P6500990RR,
+                 = P6501670,
+                 = P6501680,
+                 = P6501690,
+                 = P6501700,
+                 = P6502100
+	;
+
+####################
+@ Parameters : ATOM_DTS_CANDIDATE_LOTS
+####################
+
+@ Operations :
+	@@ 6248|CLASSHOT : Alias = CLASSHOT; Data Domain = CLASS; SubFlow Step = CLASSHOT; Show Latest = Yes; Lots From Filterset = Yes; Display Index = 1;
+
+@ Sorting Direction : NONE
+
+@ Parameters Group : String
+# Group Settings :  [ Data Type Position = None; Spm Option = False;  ]
+	@@ "0|IPC::SCN_ATOM_CX816::ATSPEED_ATOM_VMIN_K_F5XATLO_X_AT_F7_4600_OCC_DTS" : Operations = 6248|CLASSHOT;
+
+####################
+@ Report Format
+####################
+
+@ Data Tracking Level : Units
+@ Format : Raw Data
+@ Report Output Format : Csv
+@ Naming Convention : Test Name, Operation
+@ Pivot SSID : NO
+@ Stack Session Data : NO
+@ Chunk Files : NO
