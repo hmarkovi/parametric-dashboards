@@ -133,7 +133,16 @@ def upsert(old: pd.DataFrame | None, new: pd.DataFrame) -> pd.DataFrame:
     merged = merged[merged["VISUAL_ID"].notna()]
     if not merged["_key"].duplicated().any():  # disjoint keys: nothing to coalesce, skip the wide groupby
         return merged.drop(columns="_key").reset_index(drop=True)
-    merged = merged.groupby("_key", sort=False).last()  # last() skips empty cells: newest non-empty wins
+    dup = merged["_key"].duplicated(keep=False)  # only repeated keys need the (slow, wide) coalescing groupby
+    if dup.mean() < 0.5:
+        merged = merged.assign(_pos=range(len(merged)))
+        single, rep = merged[~dup], merged[dup]
+        first = rep.groupby("_key", sort=False)["_pos"].min()
+        rep = rep.drop(columns="_pos").groupby("_key", sort=False).last()  # last() skips empty cells: newest non-empty wins
+        rep["_pos"] = first
+        both = pd.concat([single, rep.reset_index()], ignore_index=True)
+        return both.sort_values("_pos", kind="stable").drop(columns=["_key", "_pos"]).reset_index(drop=True)
+    merged = merged.groupby("_key", sort=False).last()
     return merged.reset_index(drop=True)
 
 
@@ -152,6 +161,35 @@ def csv_keys(csv_path: Path) -> set[str]:
     df = pd.read_csv(csv_path, usecols=cols, dtype=str, low_memory=False)
     df = df[df["VISUAL_ID"].notna()]
     return set(make_key(df))
+
+
+def read_source_frame(path: Path, all_columns: bool = False):
+    """Report columns of one CSV / Parquet source (every column of a CSV with all_columns), normalised like the ingest.
+    Returns (frame, discovery, reason); frame is None (reason set) when the file cannot be used."""
+    if path.stat().st_size == 0:
+        return None, None, "empty file"
+    is_parquet = path.suffix.lower() == ".parquet"
+    if is_parquet:
+        import pyarrow.parquet as pq
+        header = pq.read_schema(path).names
+    else:
+        header = builder.read_header(path)
+    if "VISUAL_ID" not in header:
+        return None, None, "no VISUAL_ID column"
+    try:
+        d = builder.discover(header)
+    except SystemExit as exc:
+        return None, None, str(exc)
+    cols = list(dict.fromkeys(header)) if (all_columns and not is_parquet) else [c for c in header if c in d.usecols or c in KEY_COLS]
+    str_cols = string_columns(cols, d)
+    if is_parquet:
+        df = pq.read_table(path, columns=cols).to_pandas()
+    else:
+        df = pd.read_csv(path, usecols=cols, dtype={c: str for c in cols if c in str_cols}, low_memory=False)
+    df = normalize(df, str_cols)
+    if "LOTFROMFS" not in df and d.lot_col in df:  # some cross-product files carry the lot only as the class lot
+        df["LOTFROMFS"] = df[d.lot_col]
+    return df[df["VISUAL_ID"].notna()], d, ""
 
 
 # ------------------------------------------------------------------ ingest

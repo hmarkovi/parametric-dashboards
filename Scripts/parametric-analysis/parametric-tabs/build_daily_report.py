@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import gc
 import json
 import os
 import re
@@ -38,13 +39,14 @@ DEFAULT_ROOT = Path(r"R:\Products\NVL\NVL-AX\Weekly data pull")
 DAILY_RX = re.compile(r"Vmin_\d{8}\.csv")
 ALL_PREFIX = "Vmin_ByClassTP_ALL_"
 DEFAULT_CROSS_DIR = Path(r"R:\Products\NVL\NVL-AX\Cross product comper")
-CROSS_PRODUCTS = ("H", "HX", "P", "S8C", "S16C", "S28C", "S28C_bLLC", "S52C_bLLC", "U")  # all NVL family cross products
+CROSS_PRODUCTS = ("H", "HX", "P", "S8C", "S16C", "S28C", "S28C_bLLC", "S52C_bLLC", "U")  # NVLH, NVLHX, NVLP, NVLS and NVLU (exact prefix match)
 CROSS_RX = re.compile(r"^(?P<prod>.+?)_NVL[A-Z0-9]+_UPS_ILAS_(?P<date>\d{8})\.parquet$")
+FAMILY_REGISTRY = HERE.parents[1] / "data-pulling" / "nvl_family" / "products.json"
 PUBLISH_DEFAULT = Path(r"R:\Products\NVL\NVL-AX\Parametric tools automation\Published")
 LATEST_NAME = "NVLAX_Parametric_Tracking_LATEST.html"
 PPT_SUBDIR = "PPT-enabled"  # restricted folder: its ACL is limited to the PPT distribution list (set once by an administrator)
 PPT_NAME = "NVLAX_Parametric_Tracking_LATEST_PPT.html"
-PPT_SERVICE_FILES = ("start_ppt_export_service.ps1", "ppt_export_service.py", "ppt_builder.py")
+PPT_SERVICE_FILES = ("start_ppt_export_service.ps1", "ppt_export_service.py", "ppt_builder.py", "tracking_slides.py")
 SHARED_MARK = "/*__SHARED__*/null"
 BUILD_MARK = "/*__BUILD__*/null"
 PPT_BLOCK_RX = re.compile(r"/\*__PPT_BEGIN__\*/.*?/\*__PPT_END__\*/|<!--__PPT_BEGIN__-->.*?<!--__PPT_END__-->", re.S)
@@ -113,6 +115,38 @@ def load_register(pub: Path) -> dict:
     return {"v": 2, "savedAt": None, "rows": None, "flagSev": {}, "flagOrder": []}
 
 
+def report_payload(text: str) -> dict:
+    marker = "const D0 = "
+    if text.count(marker) != 1:
+        raise ValueError("Report does not contain exactly one data payload")
+    payload, _ = json.JSONDecoder().raw_decode(text[text.index(marker) + len(marker):])
+    if not isinstance(payload, dict):
+        raise ValueError("Report data payload is not an object")
+    return payload
+
+
+def validate_published_coverage(previous: Path, candidate_text: str) -> None:
+    """Block a release that drops a previously published program or analysis series."""
+    if not previous.is_file():
+        print("No previously published report exists; historical report coverage gate skipped.")
+        return
+    try:
+        old = report_payload(previous.read_text(encoding="utf-8"))
+        new = report_payload(candidate_text)
+        checks = {
+            "programs": ({p["name"] for p in old["programs"]}, {p["name"] for p in new["programs"]}),
+            "Vmin domains": (set(old["vmin"]), set(new["vmin"])),
+            "DTS domains": (set(old["dts"]), set(new["dts"])),
+            "SICC series": (set(old["sicc"]["series"]), set(new["sicc"]["series"])),
+        }
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise SystemExit(f"Publish aborted: could not validate previous report coverage: {exc}") from exc
+    missing = {name: sorted(prior - current) for name, (prior, current) in checks.items() if prior - current}
+    if missing:
+        raise SystemExit(f"Publish aborted: previously published report coverage is missing: {missing}")
+    print("Published report coverage verified: prior programs, Vmin, DTS and SICC series retained.")
+
+
 def publish(html: Path, csv_name: str, pub: Path, archive_keep: int, ppt_dir: Path | None = None) -> None:
     """Embed the shared register and the publish stamp, then replace LATEST atomically.
 
@@ -123,6 +157,7 @@ def publish(html: Path, csv_name: str, pub: Path, archive_keep: int, ppt_dir: Pa
         raise SystemExit(f"Publish aborted: {html.name} lacks the publish markers (rebuild it with the current template).")
     if not PPT_BLOCK_RX.search(text):
         raise SystemExit(f"Publish aborted: {html.name} lacks the PPT markers (rebuild it with the current template).")
+    validate_published_coverage(pub / LATEST_NAME, text)
     now = dt.datetime.now().astimezone()
     stamp = {"published": now.isoformat(timespec="minutes"), "csv": csv_name}
     text = text.replace(SHARED_MARK, _js(load_register(pub))).replace(BUILD_MARK, _js(stamp))
@@ -155,57 +190,60 @@ def publish(html: Path, csv_name: str, pub: Path, archive_keep: int, ppt_dir: Pa
 
 
 def collect_cross_sources(cross_dir: Path) -> list[Path]:
-    """Newest complete Parquet (its .manifest.json exists, written last) of every cross product."""
+    """Latest validated snapshot per family/TP already stored in the cross-product folder (all TP generations)."""
     if not cross_dir.is_dir():
-        print(f"WARNING: cross-product folder not found: {cross_dir}")
-        return []
-    best: dict[str, tuple[str, Path]] = {}
+        raise SystemExit(f"Cross-product folder not found: {cross_dir}")
+    best: dict[tuple[str, str], tuple[str, Path]] = {}
     for p in cross_dir.glob("*_UPS_ILAS_*.parquet"):
         m = CROSS_RX.match(p.name)
         if not m or m.group("prod") not in CROSS_PRODUCTS or not p.with_suffix(".manifest.json").exists():
             continue
-        if m.group("prod") not in best or m.group("date") > best[m.group("prod")][0]:
-            best[m.group("prod")] = (m.group("date"), p)
-    for prod in CROSS_PRODUCTS:
-        if prod not in best:
-            print(f"WARNING: no cross-product file found for {prod}")
-    return [best[prod][1] for prod in CROSS_PRODUCTS if prod in best]
+        prod = m.group("prod")
+        try:
+            meta = json.loads(p.with_suffix(".manifest.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        tp = meta.get("tp")
+        if (not isinstance(tp, str) or not p.name.startswith(f"{prod}_{tp}_UPS_ILAS_") or
+                meta.get("product") != prod or meta.get("ilas_status") not in ("OK", "OK_MEMORY_SAFE") or p.stat().st_size == 0):
+            continue
+        key = (prod, tp)
+        if key not in best or m.group("date") > best[key][0]:
+            best[key] = (m.group("date"), p)
+    missing = [prod for prod in CROSS_PRODUCTS if not any(key[0] == prod for key in best)]
+    if missing:
+        raise SystemExit("No validated snapshot in the cross-product folder for: " + ", ".join(missing))
+    # Older snapshots are processed first; the established Visual ID + lot upsert keeps
+    # latest non-empty measurements when the same unit occurs in multiple generations.
+    return [entry[1] for key, entry in sorted(best.items(), key=lambda item: (item[1][0], item[0]))]
 
 
 def collect_sources(root: Path, csv_dir: Path, cross_dir: Path | None = None) -> list[Path]:
-    """Oldest rank first: cross-product files, per-TP files (by modification time), then the daily root pulls (by date in the name)."""
+    """Oldest rank first: cross-products, per-TP files, then all available daily pulls."""
     cross = collect_cross_sources(cross_dir) if cross_dir else []
     per_tp = sorted(csv_dir.glob("*.csv"), key=lambda p: (p.stat().st_mtime, p.name))
     daily = sorted((p for p in root.glob("Vmin_*.csv") if DAILY_RX.fullmatch(p.name)), key=lambda p: p.name)
     return cross + per_tp + daily
 
 
+def resolve_report_template() -> Path:
+    """Use the active template when complete; otherwise fall back to the packaged last-good template."""
+    try:
+        builder.load_report_template(builder.TEMPLATE_PATH)
+        return builder.TEMPLATE_PATH
+    except SystemExit as primary_error:
+        fallback = HERE.parents[2] / "NVLAX_Parametric" / "04_report_build_and_publish" / "report_template.html"
+        if not fallback.is_file():
+            raise SystemExit(f"Report template is incomplete and no packaged fallback exists: {fallback}") from primary_error
+        builder.load_report_template(fallback)
+        print(f"WARNING: active report template is incomplete; using last-good packaged template {fallback}: {primary_error}")
+        return fallback
+
+
 def read_source(path: Path) -> tuple[pd.DataFrame | None, str]:
     """Report columns of one CSV, normalised like the Parquet ingest.  (None, reason) when the file cannot be used."""
-    if path.stat().st_size == 0:
-        return None, "empty file"
-    is_parquet = path.suffix.lower() == ".parquet"
-    if is_parquet:
-        import pyarrow.parquet as pq
-        header = pq.read_schema(path).names
-    else:
-        header = builder.read_header(path)
-    if "VISUAL_ID" not in header:
-        return None, "no VISUAL_ID column"
-    try:
-        d = builder.discover(header)
-    except SystemExit as exc:
-        return None, str(exc)
-    cols = [c for c in header if c in d.usecols or c in store.KEY_COLS]
-    str_cols = store.string_columns(cols, d)
-    if is_parquet:
-        df = pq.read_table(path, columns=cols).to_pandas()
-    else:
-        df = pd.read_csv(path, usecols=cols, dtype={c: str for c in cols if c in str_cols}, low_memory=False)
-    df = store.normalize(df, str_cols)
-    if "LOTFROMFS" not in df and d.lot_col in df:  # some cross-product files carry the lot only as the class lot
-        df["LOTFROMFS"] = df[d.lot_col]
-    return df[df["VISUAL_ID"].notna()], ""
+    df, _d, why = store.read_source_frame(path)
+    return df, why
 
 
 def merge_sources(sources: list[Path]) -> tuple[pd.DataFrame, list[dict]]:
@@ -275,7 +313,12 @@ def main() -> int:
     ap.add_argument("--no-publish", action="store_true", help="Do not publish after the build.")
     ap.add_argument("--publish-only", action="store_true", help="Do not merge or build: re-publish the latest built report (re-embeds tracking_register.json).")
     ap.add_argument("--archive-keep", type=int, default=7, help="Dated copies kept in <publish-dir>\\archive (0 = none).")
+    ap.add_argument("--from-store", action="store_true", help="Default; kept for old command lines.")
+    ap.add_argument("--from-csv", action="store_true",
+                    help="Legacy flow: merge every source into one wide CSV (about 10 GB of memory) instead of the per-unit store.")
+    ap.add_argument("--store", default="", help="Per-unit store folder. Default: <root>\\Parquet_store_full.")
     args = ap.parse_args()
+    args.from_store = not args.from_csv
 
     root = Path(args.root)
     csv_dir = Path(args.csv_dir) if args.csv_dir else root / "By-Class-TP-final"
@@ -287,24 +330,43 @@ def main() -> int:
         publish(built[-1], built[-1].name.replace("_parametric_tabs.html", ".csv"), Path(args.publish_dir), args.archive_keep,
                 Path(args.ppt_dir) if args.ppt_dir else None)
         return 0
-    sources = collect_sources(root, csv_dir, None if args.no_cross else Path(args.cross_dir))
-    if not sources:
-        raise SystemExit(f"No CSV found in {csv_dir} or {root}.")
-    print(f"{len(sources)} source file(s): {sum(1 for p in sources if p.suffix == '.parquet')} cross-product + "
-          f"{sum(1 for p in sources if p.parent == csv_dir)} per-TP + {sum(1 for p in sources if p.parent == root)} daily")
+    if args.from_store:
+        import unit_store
+        store_dir = Path(args.store) if args.store else root / "Parquet_store_full"
+        unit_store.ingest_all(root, store_dir, csv_dir, None if args.no_cross else Path(args.cross_dir))
+        if unit_store.cmd_verify(argparse.Namespace(store=str(store_dir))):
+            raise SystemExit("Store verification failed: a unit is present more than once; the report was not built.")
+        stem = f"{ALL_PREFIX}{dt.date.today():%Y%m%d}"
+        csv_path = out_dir / f"{stem}.csv"  # name only: the store build writes no merged CSV
+        if args.no_build:
+            return 0
+    else:
+        sources = collect_sources(root, csv_dir, None if args.no_cross else Path(args.cross_dir))
+        if not sources:
+            raise SystemExit(f"No CSV found in {csv_dir} or {root}.")
+        print(f"{len(sources)} source file(s): {sum(1 for p in sources if p.suffix == '.parquet')} cross-product + "
+              f"{sum(1 for p in sources if p.parent == csv_dir)} per-TP + {sum(1 for p in sources if p.parent == root)} daily")
 
-    merged, log = merge_sources(sources)
-    stem = f"{ALL_PREFIX}{dt.date.today():%Y%m%d}"
-    csv_path = out_dir / f"{stem}.csv"
-    write_csv_atomic(merged, csv_path)
-    print(f"merged: {len(merged)} unique VISUAL_ID+LOTFROMFS rows, {merged.shape[1]} columns -> {csv_path}")
-    if args.no_build:
-        return 0
+        merged, log = merge_sources(sources)
+        stem = f"{ALL_PREFIX}{dt.date.today():%Y%m%d}"
+        csv_path = out_dir / f"{stem}.csv"
+        write_csv_atomic(merged, csv_path)
+        print(f"merged: {len(merged)} unique VISUAL_ID+LOTFROMFS rows, {merged.shape[1]} columns -> {csv_path}")
+        del merged, log  # the builder re-reads the CSV in its own process; holding the merged table here exhausts memory
+        gc.collect()
+        if args.no_build:
+            return 0
 
     if args.refresh_tp:
         store.refresh_tp_characterization()
-    cmd = [sys.executable, str(HERE / "build_parametric_tabs.py"), "--input-csv", str(csv_path),
-           "--tp-characterization", str(root / "TP_characterization.csv")]
+    template = resolve_report_template()
+    if args.from_store:
+        cmd = [sys.executable, str(HERE / "build_parametric_tabs.py"), "--input-parquet", str(store_dir), "--label", stem,
+               "--output-dir", str(out_dir / f"{stem}_parametric_tabs"),
+               "--template", str(template), "--tp-characterization", str(root / "TP_characterization.csv")]
+    else:
+        cmd = [sys.executable, str(HERE / "build_parametric_tabs.py"), "--input-csv", str(csv_path),
+               "--template", str(template), "--tp-characterization", str(root / "TP_characterization.csv")]
     if args.max_units is not None:
         cmd += ["--max-units", str(args.max_units)]
     unit_counts = root / "Unit_counts_by_lot.csv"
@@ -321,8 +383,19 @@ def main() -> int:
     remove_older_artifacts(out_dir, stem, args.keep_previous)
     if not args.no_publish:
         try:
+            pet_script = HERE.parent / "pet-sicc" / "build_pet_sicc_html.py"
+            pet_path = Path(args.publish_dir) / "PET_SICC_LATEST.html"
+            pet_tmp = pet_path.with_name(pet_path.name + ".building")
+            pet_rc = subprocess.call([sys.executable, str(pet_script), "--out", str(pet_tmp)])
+            if pet_rc or not pet_tmp.is_file():
+                pet_tmp.unlink(missing_ok=True)
+                print(f"ERROR: PET SICC report build failed (exit {pet_rc}); previous website artifacts are kept.", file=sys.stderr)
+                return pet_rc or 4
             publish(html, csv_path.name, Path(args.publish_dir), args.archive_keep, Path(args.ppt_dir) if args.ppt_dir else None)
+            os.replace(pet_tmp, pet_path)
+            print(f"PET SICC report built: {pet_path}")
         except (SystemExit, OSError) as exc:
+            pet_tmp.unlink(missing_ok=True)
             print(f"ERROR: publish failed: {exc}", file=sys.stderr)
             return 3
     return 0
@@ -330,3 +403,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+# IMPLEMENTATION-TAG: DAILY-STORE-FLOW; STATUS: DONE-UNVALIDATED; SNAPSHOT: store-flow-20261223

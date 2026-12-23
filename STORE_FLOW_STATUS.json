@@ -1,0 +1,49 @@
+{
+  "tag": "NVLAX-store-flow-20261223",
+  "snapshot": "C:\\Users\\hmarkovi\\Downloads\\parametric-dashboards\\snapshots\\store-flow-20261223",
+  "published": {
+    "status": "PUBLISHED",
+    "shared": "file:///R:/Products/NVL/NVL-AX/Parametric%20tools%20automation/Published/NVLAX_Parametric_Tracking_LATEST.html",
+    "pptEnabled": "file:///R:/Products/NVL/NVL-AX/Parametric%20tools%20automation/Published/PPT-enabled/NVLAX_Parametric_Tracking_LATEST_PPT.html",
+    "jsSmoke": "PASS",
+    "coverageGate": "PASS"
+  },
+  "scripts": [
+    {"path": "Scripts/parametric-analysis/parametric-tabs/unit_store.py", "status": "DONE-UNVALIDATED", "tag": "UNIT-STORE-FULL"},
+    {"path": "Scripts/parametric-analysis/parametric-tabs/weekly_parquet_store.py", "status": "DONE-UNVALIDATED", "tag": "STORE-UPsert"},
+    {"path": "Scripts/parametric-analysis/parametric-tabs/build_daily_report.py", "status": "DONE-UNVALIDATED", "tag": "DAILY-STORE-FLOW"},
+    {"path": "Scripts/parametric-analysis/parametric-tabs/build_parametric_tabs.py", "status": "DONE-UNVALIDATED", "tag": "STORE-READER"},
+    {"path": "unit-selection/tail-units/build_tail_unit_selection.py", "status": "DONE-UNVALIDATED", "tag": "TAIL-STORE-CONSUMER"},
+    {"path": "NVLAX_Parametric/08_django_site/tools/stage_complete_store.py", "status": "DONE-UNVALIDATED", "tag": "DJANGO-STORE-CONSUMER"},
+    {"path": "NVLAX_Parametric/09_stale_report_monitoring/tools/triage_and_fix.py", "status": "DONE-UNVALIDATED", "tag": "TRIAGE-STORE-CONSUMER"}
+  ],
+  "automation": {
+    "task": "NVLAX62A0H25 Store Validation 0730",
+    "status": "REGISTERED-NOT-RUN",
+    "nextRun": "2026-12-24 07:30",
+    "deleteAllowed": false,
+    "publishAllowed": false
+  },
+  "deletion": {
+    "status": "RETENTION-APPLY-COMPLETE; OTHER-CLEANUP-PARTIAL-LOCKED",
+    "folder": "C:\\Users\\hmarkovi\\Downloads\\parametric-dashboards\\local_review\\deletion_lists_20261223",
+    "approvedSourcesRemoved": 36,
+    "approvedSourcesSizeGB": 3.03,
+    "staleAndSlimCandidatesRemoved": [
+      "Parquet_store_all",
+      "Vmin_ByClassTP_ALL_20261222.csv",
+      "Vmin_ByClassTP_ALL_20261222_parametric_tabs",
+      "three stale ILAS folders",
+      "four local scratch folders"
+    ],
+    "remainingLockedScratch": "C:\\Users\\hmarkovi\\Downloads\\parametric-dashboards\\local_review\\ppt_sicc_cdyn_dry_run_20261221",
+    "applyAllowed": true,
+    "preservedMergedCsv": "C:\\Users\\hmarkovi\\Downloads\\parametric-dashboards\\snapshots\\store-flow-20261223\\Vmin_ByClassTP_ALL_20261222_preserved.csv",
+    "preservedStoreReport": "C:\\Users\\hmarkovi\\Downloads\\parametric-dashboards\\snapshots\\store-flow-20261223\\Vmin_ByClassTP_ALL_20261222_store_report.html"
+  },
+  "git": {
+    "commit": "d8a3624",
+    "tag": "NVLAX-store-flow-20261223",
+    "branch": "feature/parquet-pipeline"
+  }
+}
