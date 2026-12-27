@@ -1,0 +1,51 @@
+@ Report : CORE_DTS_5P4G_LIMITER_CLASSHOT
+
+####################
+@ FilterSet : CORE_DTS_5P4G_LIMITER_CLASSHOT
+####################
+
+@ Domain : PostAssembly
+@ Apply all to Parameter : NO
+@ Attributes : 
+	@@ Operation :
+		 = 6248, = CLASSHOT
+	;
+	@@ Lot :
+		 = P6492250,
+		 = P6492260,
+		 = P6500960RR,
+		 = P6500970RR,
+		 = P6500980RR,
+		 = P6500990RR,
+		 = P6501670,
+		 = P6501680,
+		 = P6501690,
+		 = P6501700,
+		 = P6502100,
+		 = P6502110
+	;
+
+####################
+@ Parameters : CORE_DTS_5P4G_LIMITER_CLASSHOT
+####################
+
+@ Operations :
+	@@ 6248|CLASSHOT : Alias = CLASSHOT; Data Domain = CLASS; SubFlow Step = CLASSHOT; Show Latest = Yes; Lots From Filterset = Yes; Display Index = 1;
+
+@ Sorting Direction : NONE
+
+@ Parameters Group : String
+# Group Settings :  [ Data Type Position = None; Spm Option = False;  ]
+	@@ "0|*ATSPEED_CORE_VMIN_K_F5XCRLO_X_CR_F7_5400_ALLCORE*DTS*" : Operations = 6248|CLASSHOT;
+
+####################
+@ Report Format
+####################
+
+@ Data Tracking Level : Units
+@ Format : Raw Data
+@ Report Output Format : Csv
+@ Naming Convention : Test Name, Operation
+@ Pivot SSID : NO
+@ Stack Session Data : NO
+@ Chunk Files : NO

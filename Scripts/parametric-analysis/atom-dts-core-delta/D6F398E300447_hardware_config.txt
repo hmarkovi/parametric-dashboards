@@ -1,0 +1,59 @@
+@ Report : D6F398E300447_HARDWARE
+
+####################
+@ FilterSet : D6F398E300447_HARDWARE
+####################
+
+@ Domain : PostAssembly
+@ Apply all to Parameter : NO
+@ Attributes :
+    @@ Operation :
+        = 6248, = CLASSHOT
+    ;
+    @@ VisualId :
+        = D6F398E300447
+    ;
+
+####################
+@ Parameters : D6F398E300447_HARDWARE
+####################
+
+@ Operations :
+    @@ 6248|CLASSHOT : Alias = CLASSHOT; Data Domain = CLASS; SubFlow Step = CLASSHOT; Show Latest = No; Lots From Filterset = No; Display Index = 1;
+
+@ Sorting Direction : NONE
+
+@ Parameters Group : Session Data
+    @@ "0|Lot" : Operations = 6248|CLASSHOT;
+    @@ "1|Program Name" : Operations = 6248|CLASSHOT;
+    @@ "2|Operation" : Operations = 6248|CLASSHOT;
+    @@ "3|Testing Entity" : Operations = 6248|CLASSHOT;
+    @@ "4|Testing Entity Type" : Operations = 6248|CLASSHOT;
+    @@ "5|Cell ID" : Operations = 6248|CLASSHOT;
+    @@ "6|Test Head Id" : Operations = 6248|CLASSHOT;
+    @@ "7|Test Head Sequence" : Operations = 6248|CLASSHOT;
+    @@ "8|Interface Unit Id" : Operations = 6248|CLASSHOT;
+    @@ "9|TIU Personality Card ID" : Operations = 6248|CLASSHOT;
+    @@ "10|Socket Id" : Operations = 6248|CLASSHOT;
+    @@ "11|LOTS Seq Key" : Operations = 6248|CLASSHOT;
+    @@ "12|LOTS Start Date Time" : Operations = 6248|CLASSHOT;
+    @@ "13|LOTS End Date Time" : Operations = 6248|CLASSHOT;
+    @@ "14|Rack Id" : Operations = 6248|CLASSHOT;
+    @@ "15|Thermal Head Id" : Operations = 6248|CLASSHOT;
+    @@ "16|Class Handler Id" : Operations = 6248|CLASSHOT;
+
+@ Parameters Group : String
+# Group Settings :  [ Data Type Position = None; Spm Option = False;  ]
+    @@ "0|*SBFT_ATOM_VMIN_K_F5XATLO_X_AT_F7_4600_L2_DRAGON*DTS*" : Operations = 6248|CLASSHOT;
+
+####################
+@ Report Format
+####################
+
+@ Data Tracking Level : Units
+@ Format : Raw Data
+@ Report Output Format : Csv
+@ Naming Convention : Test Name, Operation
+@ Pivot SSID : NO
+@ Stack Session Data : NO
+@ Chunk Files : NO

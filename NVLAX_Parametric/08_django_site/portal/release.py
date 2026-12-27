@@ -16,6 +16,8 @@ from django.conf import settings
 
 REPORT = "NVLAX_Parametric_Tracking_LATEST.html"
 PPT = "NVLAX_Parametric_Tracking_LATEST_PPT.html"
+PET = "PET_SICC_LATEST.html"
+SORT = "SORT_CDYN_LATEST.html"
 ID_RE = re.compile(r"^\d{8}_\d{6}$")
 POINTER_TTL = 15
 
@@ -34,13 +36,15 @@ def _live():
     return {
         "id": "live", "parquet": Path(cfg["PARQUET_ROOT"]) / "parquet",
         "report_file": pub / cfg.get("LATEST_NAME", REPORT), "ppt_file": pub / "PPT-enabled" / PPT,
+        "pet_file": pub / PET, "sort_file": pub / SORT,
         "published": None, "built": None, "rows": None, "error": None,
     }
 
 
 def _read_pointer(root):
     base = {"id": "none", "parquet": root / "_no_release_", "report_file": root / "_none_",
-            "ppt_file": root / "_none_", "published": None, "built": None, "rows": None}
+            "ppt_file": root / "_none_", "pet_file": root / "_none_", "sort_file": root / "_none_",
+            "published": None, "built": None, "rows": None}
     try:
         j = json.loads((root / "CURRENT.json").read_text(encoding="utf-8-sig"))
         rid = str(j["release"])
@@ -51,7 +55,8 @@ def _read_pointer(root):
     rel = root / "releases" / rid
     return {
         "id": rid, "parquet": rel / "parquet", "report_file": rel / "report" / REPORT,
-        "ppt_file": rel / "report" / PPT, "published": j.get("published"),
+        "ppt_file": rel / "report" / PPT, "pet_file": rel / "report" / PET,
+        "sort_file": rel / "report" / SORT, "published": j.get("published"),
         "built": j.get("built"), "rows": j.get("rows"), "error": None,
     }
 

@@ -1,0 +1,58 @@
+@ Report : BIN1902_ALL_DTS
+
+####################
+@ FilterSet : BIN1902_ALL_DTS
+####################
+
+@ Domain : PostAssembly
+@ Apply all to Parameter : NO
+@ Attributes : 
+	@@ Operation :
+		 = 6248, = CLASSHOT
+	;
+	@@ Lot :
+		 = D645Z680,
+		 = D646A946,
+		 = D646A947,
+		 = D646A957,
+		 = D646A962,
+		 = D646A963
+	;
+	@@ VisualId :
+		 = D67Y1M9600189,
+		 = D6FV249100461,
+		 = D6FV249100509,
+		 = D6JF869200177,
+		 = D6EK776700528,
+		 = D6EK776700529,
+		 = D6EK776700638,
+		 = D6EK776701136,
+		 = D67Y1M9600304,
+		 = D67Y1M9600864,
+		 = D6FV249100334
+	;
+
+####################
+@ Parameters : BIN1902_ALL_DTS
+####################
+
+@ Operations :
+	@@ 6248|CLASSHOT : Alias = CLASSHOT; Data Domain = CLASS; SubFlow Step = CLASSHOT; Show Latest = Yes; Lots From Filterset = Yes; Display Index = 1;
+
+@ Sorting Direction : NONE
+
+@ Parameters Group : String
+# Group Settings :  [ Data Type Position = None; Spm Option = False;  ]
+	@@ "0|*DTS*" : Operations = 6248|CLASSHOT;
+
+####################
+@ Report Format
+####################
+
+@ Data Tracking Level : Units
+@ Format : Raw Data
+@ Report Output Format : Csv
+@ Naming Convention : Test Name, Operation
+@ Pivot SSID : NO
+@ Stack Session Data : NO
+@ Chunk Files : NO

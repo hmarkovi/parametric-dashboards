@@ -4,7 +4,7 @@ nvlaxsite/local_settings.py
 db.sqlite3
 db.sqlite3-*
 logs/
-static/
+/static/
 pylibs/
 .env
 *approved_emails*

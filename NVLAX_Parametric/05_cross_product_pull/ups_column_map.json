@@ -1080,6 +1080,21 @@
           "ops": [
             "6248|CLASSHOT"
           ]
+        },
+        {
+          "name": "VA-NA-*-CDYN_AT_REF",
+          "attrs": {},
+          "ops": [
+            "6248|CLASSHOT"
+          ]
+        },
+        {
+          "name": "VA-NA-*-FV_MODEL_FINAL[*]",
+          "attrs": {},
+          "ops": [
+            "6248",
+            "6248|CLASSHOT"
+          ]
         }
       ]
     }

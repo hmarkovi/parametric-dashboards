@@ -1,0 +1,17 @@
+{
+  "notify": {
+    "smtp_host": "smtp.intel.com",
+    "smtp_port": 25,
+    "mail_from": "hodayah.hadar.markovits@intel.com",
+    "mail_to": ["hodayah.hadar.markovits@intel.com"],
+    "reminder_hours": 6,
+    "outlook_fallback": true
+  },
+  "thresholds_h": {
+    "pull_max_age": 30,
+    "report_max_age": 30,
+    "pet_max_age": 30,
+    "site_max_age": 30,
+    "site_behind_report": 6
+  }
+}

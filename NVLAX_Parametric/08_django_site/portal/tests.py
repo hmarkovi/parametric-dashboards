@@ -44,6 +44,10 @@ def as_user(user):
 class SiteTests(TestCase):
     def setUp(self):
         data.clear_cache()
+        for name in ("x.html", "PET_SICC_LATEST.html"):
+            path = ROOT / name
+            path.write_text("<html>test report</html>", encoding="utf-8")
+            self.addCleanup(path.unlink, missing_ok=True)
 
     def get(self, url, user="viewer1", **kw):
         return self.client.get(url, **as_user(user) if user else {}, **kw)
@@ -52,7 +56,7 @@ class SiteTests(TestCase):
         self.assertEqual(self.get("/", user=None).status_code, 401)
 
     def test_unlisted_user_denied_everywhere(self):
-        for url in ("/", "/api/tps/", "/api/units/?tp=NVLAXTEST1", "/health/", "/report/latest/"):
+        for url in ("/", "/api/tps/", "/api/units/?tp=NVLAXTEST1", "/health/", "/report/latest/", "/report/pet-sicc/", "/report/sort-cdyn/"):
             self.assertEqual(self.get(url, user="stranger").status_code, 403, url)
 
     def test_domain_prefix_and_case_ignored(self):
@@ -102,12 +106,111 @@ class SiteTests(TestCase):
     def test_ppt_variant_owner_only(self):
         self.assertEqual(self.get("/report/latest-ppt/", user="viewer1").status_code, 403)
 
+    def test_landing_page_buttons_for_owner(self):
+        html = self.get("/", user="boss").content.decode()
+        self.assertIn('class="btn btn-green" href="/report/latest/"', html)
+        self.assertIn('class="btn btn-black" href="/report/latest-ppt/"', html)
+        self.assertIn("Owners only", html)
+
+    def test_landing_page_ppt_button_disabled_for_viewer(self):
+        html = self.get("/", user="viewer1").content.decode()
+        self.assertIn('class="btn btn-green" href="/report/latest/"', html)
+        self.assertIn("btn btn-black disabled", html)
+        self.assertNotIn('href="/report/latest-ppt/"', html)
+        self.assertIn("Owners only", html)
+
+    def test_landing_page_explore_is_in_its_own_tab(self):
+        html = self.get("/").content.decode()
+        self.assertIn('data-tab="explore"', html)
+        home, explore = html.split('<main id="explore"', 1)
+        self.assertNotIn('id="units"', home)
+        self.assertIn('id="units"', explore)
+        self.assertIn('id="comments"', explore)
+
+    def test_landing_page_static_assets_exist(self):
+        from django.conf import settings as dj
+
+        root = Path(dj.BASE_DIR) / "portal" / "static" / "portal"
+        html = self.get("/").content.decode()
+        import re
+
+        for src in re.findall(r'(?:src|href)="/static/portal/([^"]+)"', html):
+            self.assertTrue((root / src).is_file(), src)
+
+    @override_settings(NVLAX=cfg(OWNER_LISTS=["team@example.com"]), LOCAL_DEV=True)
+    def test_owner_mailing_list_member_is_owner(self):
+        from unittest import mock
+
+        with mock.patch.dict("os.environ", {"NVLAX_DEV_GROUPS": "team@example.com"}):
+            self.assertEqual(self.get("/health/", user="teammate").status_code, 200)
+            html = self.get("/", user="teammate").content.decode()
+        self.assertIn('class="btn btn-black" href="/report/latest-ppt/"', html)
+        with mock.patch.dict("os.environ", {"NVLAX_DEV_GROUPS": "other@example.com"}):
+            self.assertEqual(self.get("/", user="teammate").status_code, 403)
+
+    def test_pet_sicc_report_is_available_to_approved_viewers(self):
+        pet = ROOT / "PET_SICC_LATEST.html"
+        pet.write_text("<html>PET test</html>", encoding="utf-8")
+        response = self.get("/report/pet-sicc/")
+        try:
+            self.assertEqual(response.status_code, 200)
+            self.assertIn(b"PET test", b"".join(response.streaming_content))
+        finally:
+            response.close()
+
+    def test_sort_cdyn_report_is_available_to_approved_viewers(self):
+        sort = ROOT / "SORT_CDYN_LATEST.html"
+        sort.write_text("<html>Sort CDYN test</html>", encoding="utf-8")
+        self.addCleanup(sort.unlink, missing_ok=True)
+        response = self.get("/report/sort-cdyn/")
+        try:
+            self.assertEqual(response.status_code, 200)
+            self.assertIn(b"Sort CDYN test", b"".join(response.streaming_content))
+        finally:
+            response.close()
+
+    def test_sort_cdyn_report_missing_is_404(self):
+        (ROOT / "SORT_CDYN_LATEST.html").unlink(missing_ok=True)
+        self.assertEqual(self.get("/report/sort-cdyn/").status_code, 404)
+
     def test_health_owner_only(self):
         self.assertEqual(self.get("/health/", user="viewer1").status_code, 403)
         self.assertEqual(self.get("/health/", user="boss").status_code, 200)
 
+    def test_health_sanitizes_share_errors_for_owner(self):
+        from unittest import mock
+
+        error = PermissionError("sensitive share path")
+        error.winerror = 5
+        with mock.patch("portal.views.data.list_tps", side_effect=error):
+            response = self.get("/health/", user="boss")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["checks"]["parquet"], {
+            "ok": False, "error": "PermissionError", "winerror": 5,
+        })
+        self.assertNotContains(response, "sensitive share path", status_code=503)
+        self.assertEqual(self.get("/health/", user="viewer1").status_code, 403)
+
+    def test_health_checks_both_shares_independently(self):
+        from unittest import mock
+
+        error = OSError("private report location")
+        with mock.patch("portal.views._report_file", side_effect=error):
+            response = self.get("/health/", user="boss")
+        self.assertEqual(response.status_code, 503)
+        self.assertTrue(response.json()["checks"]["parquet"]["ok"])
+        self.assertFalse(response.json()["checks"]["published"]["ok"])
+        self.assertNotContains(response, "private report location", status_code=503)
+
     def test_missing_published_report_is_404(self):
+        (ROOT / "x.html").unlink(missing_ok=True)
         self.assertEqual(self.get("/report/latest/").status_code, 404)
+
+    def test_health_fails_when_a_published_artifact_is_missing(self):
+        (ROOT / "PET_SICC_LATEST.html").unlink(missing_ok=True)
+        response = self.get("/health/", user="boss")
+        self.assertEqual(response.status_code, 503)
+        self.assertFalse(response.json()["checks"]["pet_sicc"]["ok"])
 
 
 class AgsTests(TestCase):
@@ -171,6 +274,68 @@ class AccessListTests(TestCase):
             self.assertEqual(self.client.get("/api/tps/", REMOTE_USER="GER\\jdoe").status_code, 200)
         self.assertEqual(self.client.get("/api/tps/", REMOTE_USER="GER\\jdoe2").status_code, 200)
 
+    def test_typed_person_grant_requires_and_verifies_exact_kind(self):
+        response = self.post("/api/access/add/", {
+            "entries": "jane.doe@intel.com", "expected_kind": "person",
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["added"], ["jane.doe@intel.com"])
+        entry = AllowedUser.objects.get(email="jane.doe@intel.com")
+        self.assertEqual(entry.kind, "person")
+        self.assertFalse(hasattr(entry, "name"))
+
+    def test_typed_person_rejects_group_and_unknown_classification(self):
+        from unittest import mock
+
+        with mock.patch("portal.views.classify_email", return_value="group"):
+            response = self.post("/api/access/add/", {
+                "entries": "team@intel.com", "expected_kind": "person",
+            })
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(AllowedUser.objects.filter(email="team@intel.com").exists())
+        with mock.patch("portal.views.classify_email", return_value="unknown"):
+            response = self.post("/api/access/add/", {
+                "entries": "new@intel.com", "expected_kind": "person",
+            })
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(AllowedUser.objects.filter(email="new@intel.com").exists())
+
+    def test_group_requires_explicit_confirmation_and_directory_match(self):
+        from unittest import mock
+
+        response = self.post("/api/access/add/", {
+            "entries": "team@intel.com", "expected_kind": "group",
+        })
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(AllowedUser.objects.filter(email="team@intel.com").exists())
+        with mock.patch("portal.views.classify_email", return_value="person"):
+            response = self.post("/api/access/add/", {
+                "entries": "person@intel.com", "expected_kind": "group", "confirm_group": True,
+            })
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(AllowedUser.objects.filter(email="person@intel.com").exists())
+        with mock.patch("portal.views.classify_email", return_value="group"):
+            response = self.post("/api/access/add/", {
+                "entries": "team@intel.com", "expected_kind": "group", "confirm_group": True,
+            })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(AllowedUser.objects.get(email="team@intel.com").kind, "group")
+
+    def test_bulk_email_groups_and_unverified_addresses_are_not_granted(self):
+        from unittest import mock
+
+        with mock.patch("portal.views.classify_email", side_effect=["group", None]):
+            response = self.post("/api/access/add/", {
+                "entries": "team@intel.com unknown@intel.com",
+            })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["groups"], ["team@intel.com"])
+        self.assertEqual(response.json()["unverified"], ["unknown@intel.com"])
+        self.assertEqual(response.json()["added"], [])
+        self.assertFalse(AllowedUser.objects.filter(email__in=[
+            "team@intel.com", "unknown@intel.com",
+        ]).exists())
+
     def test_other_email_stays_blocked(self):
         from unittest import mock
 
@@ -219,6 +384,7 @@ class ReleaseTests(TestCase):
         rel = root / "releases" / "20260101_050000"
         (rel / "parquet").mkdir(parents=True)
         (rel / "report").mkdir()
+        (rel / "report" / "PET_SICC_LATEST.html").write_text("pet report", encoding="utf-8")
         (root / "CURRENT.json").write_text(json.dumps({"release": "20260101_050000", "rows": 5}))
         c = cfg()
         c["DATA_ROOT"] = str(root)
@@ -227,6 +393,7 @@ class ReleaseTests(TestCase):
             cur = release.current()
             self.assertEqual(cur["id"], "20260101_050000")
             self.assertEqual(cur["parquet"], rel / "parquet")
+            self.assertEqual(cur["pet_file"], rel / "report" / "PET_SICC_LATEST.html")
             (root / "CURRENT.json").write_text(json.dumps({"release": "../../evil"}))
             release.clear_cache()
             self.assertEqual(release.current()["id"], "none")
@@ -241,6 +408,7 @@ class PublishToolTests(TestCase):
         pub, store = base / "pub", base / "store"
         (pub / "PPT-enabled").mkdir(parents=True)
         (pub / "NVLAX_Parametric_Tracking_LATEST.html").write_text("<html>report</html>")
+        (pub / "PET_SICC_LATEST.html").write_text("<html>pet</html>")
         (pub / "PPT-enabled" / "NVLAX_Parametric_Tracking_LATEST_PPT.html").write_text("<html>ppt</html>")
         part = store / "parquet" / "TP=A"
         part.mkdir(parents=True)
@@ -265,6 +433,7 @@ class PublishToolTests(TestCase):
         cur = json.loads((base / "site" / "CURRENT.json").read_text())
         rel = base / "site" / "releases" / cur["release"]
         self.assertTrue((rel / "parquet" / "TP=A" / "data.parquet").is_file())
+        self.assertTrue((rel / "report" / "PET_SICC_LATEST.html").is_file())
         self.assertTrue((rel / "manifest.json").is_file())
         self.assertEqual(cur["rows"], 5)
         # a big row drop is refused and the pointer is unchanged
@@ -281,6 +450,16 @@ class PublishToolTests(TestCase):
         # rollback to a missing release is refused
         self.assertEqual(self.run_tool(base, pub, store, "--rollback", "20200101_000000"), 2)
         self.assertEqual(self.run_tool(base, pub, store, "--rollback", cur["release"]), 0)
+
+    def test_stale_pet_report_blocks_snapshot(self):
+        import os
+        import time
+
+        base, pub, store = self._sources()
+        old = time.time() - 100 * 3600
+        os.utime(pub / "PET_SICC_LATEST.html", (old, old))
+        self.assertEqual(self.run_tool(base, pub, store, "--dry-run"), 2)
+        self.assertFalse((base / "site" / "CURRENT.json").exists())
 
 
 @override_settings(NVLAX=cfg(), SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=["testserver"])
@@ -345,7 +524,9 @@ class DistributionListTests(TestCase):
         from unittest import mock
 
         with mock.patch("portal.views.classify_email", return_value="group"):
-            r = self.client.post("/api/access/add/", json.dumps({"entries": "other-list@intel.com"}),
+            r = self.client.post("/api/access/add/", json.dumps({
+                "entries": "other-list@intel.com", "expected_kind": "group", "confirm_group": True,
+            }),
                                  content_type="application/json", REMOTE_USER="GER\\boss").json()
         self.assertEqual(r["groups"], ["other-list@intel.com"])
         self.assertEqual(AllowedUser.objects.get(email="other-list@intel.com").kind, "group")

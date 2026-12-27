@@ -6,6 +6,8 @@ urlpatterns = [
     path("", views.index, name="index"),
     path("report/latest/", views.report_latest, name="report_latest"),
     path("report/latest-ppt/", views.report_latest_ppt, name="report_latest_ppt"),
+    path("report/pet-sicc/", views.report_pet_latest, name="report_pet_latest"),
+    path("report/sort-cdyn/", views.report_sort_cdyn_latest, name="report_sort_cdyn_latest"),
     path("api/tps/", views.api_tps),
     path("api/columns/", views.api_columns),
     path("api/units/", views.api_units),

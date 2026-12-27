@@ -131,19 +131,29 @@ def die_of(dom: str, vmin_json: dict) -> str:
 
 
 # ----------------------------------------------------------------------------- statistics
-def vmin_stats(vmin_json: dict, linfit, weak_r2: float, cfg: dict) -> list[dict]:
+def vmin_stats(vmin_json: dict, linfit, weak_r2: float, cfg: dict, full: dict | None = None) -> list[dict]:
+    """`full` = {"vmin": {domain: {"freq|core": (x, y, prog)}}} holds every unit (x NaN = outside the fit window);
+    without it the (plotted) points embedded in `vmin_json` are used."""
     rows = []
     for dom, d in vmin_json.items():
         byf: dict[float, list] = defaultdict(list)
-        for key, pts in d["pts"].items():
-            byf[float(key.split("|")[0])].extend(pts)
+        src = ((full or {}).get("vmin") or {}).get(dom)
+        if src is not None:
+            for key, (sx, sy, sp) in src.items():
+                byf[float(key.split("|")[0])].append((sx, sy, sp))
+        else:
+            for key, pts in d["pts"].items():
+                byf[float(key.split("|")[0])].append((np.array([np.nan if q[0] is None else q[0] for q in pts], float),
+                                                      np.array([q[1] for q in pts], float), np.array([q[2] for q in pts])))
         presi = sorted(d["presi"]) if d.get("presi") else None
         pf = np.array([q[0] for q in presi]) if presi else None
         pv = np.array([q[1] for q in presi]) if presi else None
-        for f, pts in sorted(byf.items()):
-            prog = np.array([q[2] for q in pts])
-            y = np.array([q[1] for q in pts], float)
-            xs = np.array([np.nan if q[0] is None else q[0] for q in pts], float)
+        for f, parts in sorted(byf.items()):
+            xs = np.concatenate([q[0] for q in parts]).astype(float)
+            y = np.concatenate([q[1] for q in parts]).astype(float)
+            prog = np.concatenate([q[2] for q in parts])
+            if prog.size == 0:
+                continue
             pr = float(np.interp(f, pf, pv)) if presi and pf.min() - 1e-9 <= f <= pf.max() + 1e-9 else None
             for p in np.unique(prog):
                 m = prog == p
@@ -153,11 +163,13 @@ def vmin_stats(vmin_json: dict, linfit, weak_r2: float, cfg: dict) -> list[dict]
                 yy, xx = y[m], xs[m]
                 med = float(np.median(yy))
                 v, meth, resid = med, "m", yy - med
-                fit = linfit(xx, yy) if d.get("upm") and np.isfinite(xx).all() else None
+                inwin = np.isfinite(xx)
+                fit = linfit(xx[inwin], yy[inwin]) if d.get("upm") and inwin.any() else None
                 if fit:
                     a, b, r2 = fit
                     if not (np.isfinite(r2) and r2 < weak_r2):
-                        v, meth, resid = a * d["target"] + b, "f", yy - (a * xx + b)
+                        v, meth = a * d["target"] + b, "f"
+                        resid = yy[inwin] - (a * xx[inwin] + b)
                 step = infer_step(yy)
                 sig = max(1.4826 * float(np.median(np.abs(resid - np.median(resid)))), 0.29 * step, 1e-4)
                 rec = {"d": dom, "f": f, "p": int(p), "n": n, "v": _rd(v, 4), "se": _rd(_se(sig, n), 5), "m": meth,
@@ -171,12 +183,14 @@ def vmin_stats(vmin_json: dict, linfit, weak_r2: float, cfg: dict) -> list[dict]
     return rows
 
 
-def dts_stats(dts_json: dict, cfg: dict) -> list[dict]:
+def dts_stats(dts_json: dict, cfg: dict, full: dict | None = None) -> list[dict]:
+    """`full` = {"dts": {domain: [(values, prog) aligned with dts_json[domain]]}} holds every observation."""
     rows = []
     for dom, groups in dts_json.items():
-        for g in groups:
-            v = np.array(g["v"], float)
-            prog = np.array(g["p"])
+        fg = ((full or {}).get("dts") or {}).get(dom)
+        for gi, g in enumerate(groups):
+            v = np.asarray(fg[gi][0], float) if fg is not None else np.array(g["v"], float)
+            prog = np.asarray(fg[gi][1]) if fg is not None else np.array(g["p"])
             for p in np.unique(prog):
                 vv = v[prog == p]
                 n = int(vv.size)
@@ -193,7 +207,8 @@ def dts_stats(dts_json: dict, cfg: dict) -> list[dict]:
     return rows
 
 
-def sicc_stats(sicc_json: dict, linfit, cfg: dict) -> list[dict]:
+def sicc_stats(sicc_json: dict, linfit, cfg: dict, full: dict | None = None) -> list[dict]:
+    """`full` = {"sicc": {series key: (y, prog, x)}} holds every unit (x NaN = outside the fit window or no UPM)."""
     rows = []
     series = sicc_json.get("series", {})
     for td in sicc_json.get("targetDefs", []):
@@ -202,7 +217,11 @@ def sicc_stats(sicc_json: dict, linfit, cfg: dict) -> list[dict]:
             continue
         e = series[key]
         dom = SICC_DOMAIN_ALIAS.get(td["domain"], td["domain"])
-        arr = np.array([[q[0], q[1], np.nan if q[2] is None else q[2]] for q in e["d"]], float)
+        fs = ((full or {}).get("sicc") or {}).get(key)
+        if fs is not None:
+            arr = np.column_stack([np.asarray(fs[0], float), np.asarray(fs[1], float), np.asarray(fs[2], float)]) if len(fs[0]) else np.empty((0, 3))
+        else:
+            arr = np.array([[q[0], q[1], np.nan if q[2] is None else q[2]] for q in e["d"]], float)
         if arr.size == 0:
             continue
         for p in np.unique(arr[:, 1]):
@@ -215,12 +234,13 @@ def sicc_stats(sicc_json: dict, linfit, cfg: dict) -> list[dict]:
             ly = np.log(y)
             rec = {"d": dom, "k": key, "ms": e["measure"], "q": "SICC", "p": int(p), "n": n, "med": _rd(float(np.median(y)), 4)}
             at, rel_sig, r2 = None, None, None
-            if e.get("upm") and np.isfinite(x).all():
-                fit = linfit(x, ly)
+            inwin = np.isfinite(x)
+            if e.get("upm") and inwin.any():
+                fit = linfit(x[inwin], ly[inwin])
                 if fit:
                     a, b, r2 = fit
                     at = math.exp(a * e["target"] + b)
-                    resid = ly - (a * x + b)
+                    resid = ly[inwin] - (a * x[inwin] + b)
                     rel_sig = 1.4826 * float(np.median(np.abs(resid - np.median(resid))))
             if at is None:
                 at = float(np.median(y))
@@ -242,11 +262,13 @@ def sicc_stats(sicc_json: dict, linfit, cfg: dict) -> list[dict]:
     return rows
 
 
-def upm_stats(overview_json: dict, cfg: dict) -> list[dict]:
+def upm_stats(overview_json: dict, cfg: dict, full: dict | None = None) -> list[dict]:
+    """`full` = {"upm": {label: (x, prog)}} holds every good unit with a UPM reading (no sigma window)."""
     rows = []
     for label, u in (overview_json.get("upm") or {}).items():
-        x = np.array(u["x"], float)
-        prog = np.array(u["p"])
+        fu = ((full or {}).get("upm") or {}).get(label)
+        x = np.asarray(fu[0], float) if fu is not None else np.array(u["x"], float)
+        prog = np.asarray(fu[1]) if fu is not None else np.array(u["p"])
         for p in np.unique(prog):
             xx = x[prog == p]
             if xx.size < cfg["stat_min_n"]:
@@ -436,12 +458,12 @@ def shift_flags(vs, ds, ss, chain, cfg) -> list[dict]:
     return out
 
 
-def build_presi_flags(*, programs, vmin_json, sicc_json, linfit, weak_r2, chain, cfg=None) -> list[dict]:
+def build_presi_flags(*, programs, vmin_json, sicc_json, linfit, weak_r2, chain, cfg=None, full=None) -> list[dict]:
     """Only the category-1 'PreSi gap' flags (Vmin / SICC vs PreSi) for the PreSi model embedded in vmin_json / sicc_json
     ('presi' / 'presiToken' of the domains, 'presi' of the SICC targetDefs).  Used for the models other than the default one."""
     cfg = {**CFG, **(cfg or {}), "dist_min_n": 10 ** 9}   # no distribution checks, those do not depend on the model
-    vs = vmin_stats(vmin_json, linfit, weak_r2, cfg)
-    ss = sicc_stats(sicc_json, linfit, cfg)
+    vs = vmin_stats(vmin_json, linfit, weak_r2, cfg, full)
+    ss = sicc_stats(sicc_json, linfit, cfg, full)
     flags = [f for f in build_flags(vs, [], ss, [], programs, vmin_json, {}, chain, cfg) if f["c"] == 1]
     for f in flags:
         if not f.get("die"):
@@ -449,12 +471,12 @@ def build_presi_flags(*, programs, vmin_json, sicc_json, linfit, weak_r2, chain,
     return flags
 
 
-def build_issues(*, programs, vmin_json, sicc_json, dts_json, overview_json, linfit, weak_r2, chain, cfg=None) -> dict:
+def build_issues(*, programs, vmin_json, sicc_json, dts_json, overview_json, linfit, weak_r2, chain, cfg=None, full=None) -> dict:
     cfg = {**CFG, **(cfg or {})}
-    vs = vmin_stats(vmin_json, linfit, weak_r2, cfg)
-    ds = dts_stats(dts_json, cfg)
-    ss = sicc_stats(sicc_json, linfit, cfg)
-    um = upm_stats(overview_json, cfg)
+    vs = vmin_stats(vmin_json, linfit, weak_r2, cfg, full)
+    ds = dts_stats(dts_json, cfg, full)
+    ss = sicc_stats(sicc_json, linfit, cfg, full)
+    um = upm_stats(overview_json, cfg, full)
     flags = build_flags(vs, ds, ss, um, programs, vmin_json, dts_json, chain, cfg)
     for f in flags:
         if not f.get("die"):

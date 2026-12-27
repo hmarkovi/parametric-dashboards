@@ -77,6 +77,43 @@
   #i-reg .rtools{margin:6px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .ibtn{font-size:12px;cursor:pointer;padding:2px 9px}
   body.ro .fmv,body.ro .addreg,body.ro .rdel,body.ro .rmv,body.ro #i-ford,body.ro #i-radd,body.ro #i-rsort,body.ro #i-rimp,body.ro #i-rrst,body.ro #i-rpub{display:none}
+  #tt-main{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+  #tt-main>div{min-width:0;overflow:auto;max-height:none}
+  #tt-main table td.tn{text-align:left;min-width:150px}
+  #tt-main table td.tn input{font:12px Segoe UI,Arial,sans-serif;box-sizing:border-box;width:100%;min-width:140px}
+  #tt-main tr.ttdim td{opacity:.35}
+  #tt-main tr.ttsel td{background:#fff8d6}
+  #tt-main td.ttd{font-weight:600;text-align:left}
+  .ttfl{cursor:pointer;display:inline-block;color:#fff;border-radius:3px;padding:0 6px;font-size:11px;font-weight:600}
+  #tt-pop{position:absolute;z-index:40;background:#fff;border:1px solid #8393a8;box-shadow:0 3px 10px rgba(0,0,0,.3);padding:8px 10px;max-width:520px;font-size:12px}
+  #tt-pop .pr{border-top:1px solid #e3e8ef;padding:4px 0}
+  /* tracking table: look of the dry-run dashboard (compact rows, centred gap track, hatched no-Pre-Si cells, inline notes) */
+  #tt-h{background:#0b3a6f;color:#fff;margin:12px 0 0;padding:7px 14px;font-size:15px}
+  #tt-sum.ttsumbar{display:flex;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;background:#fff;border:1px solid #ccd5e1;border-top:0;padding:6px 14px;font-size:12px}
+  #tt-sum .tthi{color:#e00000;font-weight:600}#tt-sum .ttlo{color:#1f77b4;font-weight:600}#tt-sum .ttnone{color:#8393a8}
+  #tt-sum .ttleg span{margin-right:14px;white-space:nowrap}
+  #tt-sum .ttleg i{display:inline-block;width:14px;height:7px;vertical-align:middle;margin-right:4px}
+  #tt-sum .ttleg sup,#tt-foot sup{font-size:9px;font-style:normal}
+  #tt-sum .tthint{flex-basis:100%;color:#8393a8;font-size:11px}
+  #tt-main table{margin:0;border-collapse:collapse;font-size:12px}
+  #tt-main h4{margin:2px 0 4px}
+  #tt-main th{background:#eef2f7;padding:3px 7px;white-space:nowrap;z-index:1}
+  #tt-main td{height:22px;padding:0 7px;white-space:nowrap;vertical-align:middle;font-variant-numeric:tabular-nums}
+  #tt-main tr.first td{border-top:2px solid #b9c6d8}
+  #tt-main td.ttd{background:#fafbfd}
+  #tt-main td.ttpre.est{font-style:italic;color:#a15c00}
+  #tt-main td.ttnone{color:#8393a8;text-align:center;font-size:11px;background:repeating-linear-gradient(135deg,#fff 0 4px,#eef1f5 4px 8px)}
+  #tt-main td.gap{position:relative;min-width:150px;padding:0 7px 0 66px;text-align:left}
+  #tt-main td.gap .ttrk{position:absolute;left:6px;top:50%;width:56px;height:8px;margin-top:-4px;background:linear-gradient(90deg,transparent 29%,#d5dce6 29% 30%,transparent 30% 49.5%,#7d8da3 49.5% 50.5%,transparent 50.5% 69.5%,#d5dce6 69.5% 70.5%,transparent 70.5%)}
+  #tt-main td.gap .ttb{position:absolute;top:1px;bottom:1px;background:#a9bbd0}
+  #tt-main td.gap.hi .ttb{background:#e00000}#tt-main td.gap.lo .ttb{background:#1f77b4}
+  #tt-main td.gap.hi b{color:#e00000}#tt-main td.gap.lo b{color:#1f77b4}#tt-main td.gap.ok b{font-weight:500}
+  #tt-main td.gap small{color:#8393a8;margin-left:3px}
+  #tt-main table td.tn{padding:0;min-width:150px}
+  #tt-main table td.tn input{display:block;width:100%;min-width:140px;height:21px;border:0;background:transparent;padding:0 6px;outline:none}
+  #tt-main table td.tn input:hover{background:#f3f7fc}
+  #tt-main table td.tn input:focus{background:#fff8dc;box-shadow:inset 0 0 0 1px #d9a400}
+  #tt-main table td.tn input.filled{background:#fffbea}
   /*__PPT_BEGIN__*/
   #ppt-btn{font-size:13px;cursor:pointer;padding:3px 12px;background:#fff;color:#0b3a6f;border:1px solid #8393a8;font-weight:600}
   #ppt-btn.off{display:none}
@@ -104,9 +141,22 @@
   <button data-t="sicc">SICC</button>
   <button data-t="dts">DTS</button>
   <button data-t="tpc">TP characterization</button>
+  <button data-t="pet">SICC-PET</button>
+  <button data-t="sortcdyn">Sort CDYN</button>
 </nav>
 
+<section id="p-pet" class="panel">
+  <div class="info" id="pet-msg">Loading the SICC-PET report&hellip;</div>
+  <iframe id="pet-frame" title="SICC-PET" style="width:100%;height:calc(100vh - 150px);min-height:600px;border:0;background:#fff"></iframe>
+</section>
+
+<section id="p-sortcdyn" class="panel">
+  <div class="info" id="sortcdyn-msg">Loading the Sort CDYN report&hellip;</div>
+  <iframe id="sortcdyn-frame" title="Sort CDYN" style="width:100%;height:calc(100vh - 150px);min-height:600px;border:0;background:#fff"></iframe>
+</section>
+
 <section id="p-ovw" class="panel on">
+  <div class="ctl"><label title="Applies to the Overview, Vmin, SICC and DTS charts"><input type="checkbox" id="o-b14"> Show Bin 14 units (<span style="color:#e00000;font-weight:700">&#10033;</span> red asterisks) in all tabs</label></div>
   <h3>1. Good units in the database</h3>
   <div class="info" id="o-uinfo"></div>
   <div class="tbl" id="o-units"></div>
@@ -181,6 +231,12 @@
   <div class="info" id="s-presisrc"></div>
   <div class="tbl" id="s-tgt"></div>
   <div class="info" id="s-unres"></div>
+  <h3>Per-core SICC screening (common all-core UPM normalization; SRAM excluded)</h3>
+  <div class="info" id="s-core-info"></div>
+  <div class="tbl" id="s-core-tbl"></div>
+  <h3>SRAM SICC series (separate from the summary tracking table)</h3>
+  <div class="info" id="s-sram-info"></div>
+  <div class="tbl" id="s-sram-tbl"></div>
   <div id="s-s2tbox" style="display:none">
     <h3>S2T multiplier (System at ref / Tester at ref, per domain and test program)</h3>
     <div class="info" id="s-s2tinfo"></div>
@@ -212,6 +268,19 @@
   <div id="i-sum"></div>
   <h3>Heat map: domain x parameter (worst severity, number of distinct flags; click a cell to list them)</h3>
   <div class="tbl" id="i-heat" style="max-height:none"></div>
+  <h3 id="tt-h">Parametric dashboard</h3>
+  <div class="ctl">
+    <label>Test program: <select id="tt-tp"></select></label>
+    <span id="tt-hf"></span>
+    <button class="ibtn" id="tt-csv">Export table CSV</button>
+    <button class="ibtn" id="tt-notes">Export notes CSV</button>
+    <span class="muted" id="tt-st"></span>
+  </div>
+  <div class="info" id="tt-sum"></div>
+  <div id="tt-main"></div>
+  <div class="info" id="tt-foot"></div>
+  <div id="tt-pop" style="display:none"></div>
+  <details id="i-flagbox" style="margin:10px 0"><summary>Flag list and filters (the flags behind the table and the heat map)</summary>
   <h3>Flags</h3>
   <div class="ctl">
     <label>Category: <select id="i-cat"></select></label>
@@ -228,6 +297,7 @@
   </div>
   <div class="info" id="i-count"></div>
   <div class="tbl" id="i-tbl" style="max-height:640px"></div>
+  </details>
   <h3>Shift summary between consecutive TPs (all pairs, including the ones with no shift)</h3>
   <div class="info" id="i-sinfo"></div>
   <div class="tbl" id="i-shift" style="max-height:520px"></div>
@@ -429,7 +499,9 @@ function frame(container, W, H, M, xr, yr, o) {
 function noData(container, msg) { container.innerHTML = `<div class="info" style="padding:12px">${esc(msg)}</div>`; }
 /* Bin 14 units: drawn as red asterisks; they are kept out of every summary statistic (separate arrays, never part of the stat inputs) */
 const B14COL = '#e00000';
+let SHOW_B14 = false;   // Overview checkbox (default off, the user ticks it to see them): false hides the Bin 14 asterisks (and their legend note / tooltips) in every tab
 function asterisk(svg, cx, cy, rad) {
+  if (!SHOW_B14) return;
   rad = rad || 5;
   for (const a of [0, 60, 120]) {
     const t = a * Math.PI / 180, dx = rad * Math.cos(t), dy = rad * Math.sin(t);
@@ -437,7 +509,7 @@ function asterisk(svg, cx, cy, rad) {
   }
 }
 function b14Note(svg, x, y, n) {
-  if (!n) return;
+  if (!n || !SHOW_B14) return;
   asterisk(svg, x + 5, y - 4, 4.5);
   el('text', { x: x + 14, y, 'font-size': 11, fill: B14COL }, svg, `Bin 14 (n=${n})`);
 }
@@ -469,6 +541,122 @@ function linfitJS(xs, ys) {
 }
 const sortedNum = v => v.slice().sort((a, b) => a - b);
 const median = v => quant(sortedNum(v), .5);
+
+/* ---------------- full-sample statistics (mirror of exact_stats.py) ----------------
+   Every n, fit, median, percentile, box and table on this page comes from per-program blocks that cover ALL units:
+   {n, nf, sx, sy, sxx, sxy, syy, x0, x1, h (histogram on a fixed grid), q (exact p5/median/p95 of a single block)}.
+   The points that are drawn are only a deterministic random subset of the units (see the status line). */
+function histPairs(h) {   // non-zero bins as [keys, counts], ascending
+  const k = [], c = [];
+  if (!h) return [k, c];
+  if (h.d) { const k0 = h.d[0]; for (let i = 1; i < h.d.length; i++) if (h.d[i] > 0) { k.push(k0 + i - 1); c.push(h.d[i]); } }
+  else if (h.s) for (let i = 0; i < h.s.length; i += 2) { k.push(h.s[i]); c.push(h.s[i + 1]); }
+  return [k, c];
+}
+function mergeBlocks(blocks) {   // additive merge into one block (sparse histogram); a single block is returned unchanged
+  const bl = blocks.filter(Boolean);
+  if (!bl.length) return null;
+  if (bl.length === 1) return bl[0];
+  const m = new Map(), o = { n: 0, nf: 0, sx: 0, sy: 0, sxx: 0, sxy: 0, syy: 0, x0: Infinity, x1: -Infinity };
+  for (const b of bl) {
+    o.n += b.n; o.nf += b.nf || 0;
+    for (const k of ['sx', 'sy', 'sxx', 'sxy', 'syy']) o[k] += b[k] || 0;
+    if (b.x0 !== undefined && b.x0 !== null) { if (b.x0 < o.x0) o.x0 = b.x0; if (b.x1 > o.x1) o.x1 = b.x1; }
+    const [k, c] = histPairs(b.h);
+    for (let i = 0; i < k.length; i++) m.set(k[i], (m.get(k[i]) || 0) + c[i]);
+  }
+  const s = [];
+  [...m.keys()].sort((a, b) => a - b).forEach(k => s.push(k, m.get(k)));
+  o.h = { s };
+  return o;
+}
+function boxOf(v) {   // v sorted ascending: {n,min,q1,med,q3,max,lw,uw} (Tukey whiskers)
+  if (!v.length) return { n: 0 };
+  const q1 = quant(v, .25), q3 = quant(v, .75), iqr = q3 - q1;
+  let lw = v[0], uw = v[v.length - 1];
+  for (const t of v) if (t >= q1 - 1.5 * iqr) { lw = t; break; }
+  for (let i = v.length - 1; i >= 0; i--) if (v[i] <= q3 + 1.5 * iqr) { uw = v[i]; break; }
+  return { n: v.length, min: v[0], q1, med: quant(v, .5), q3, max: v[v.length - 1], lw, uw };
+}
+function Pool(blocks, kind, scale) {
+  const B = mergeBlocks(blocks), P = { B, n: B ? B.n : 0, nf: B ? (B.nf || 0) : 0 };
+  let ks = null, cs = null, cum = null;
+  const val = k => kind === 'log' ? Math.pow(10, k / scale) : k / scale;
+  const prep = () => {
+    if (ks) return;
+    [ks, cs] = B ? histPairs(B.h) : [[], []];
+    cum = []; let a = 0; for (const x of cs) cum.push(a += x);
+  };
+  const at = i => {   // value of the i-th smallest unit (0-based)
+    let lo = 0, hi = cum.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (cum[mid] > i) hi = mid; else lo = mid + 1; }
+    return val(ks[lo]);
+  };
+  P.quant = q => {
+    if (!P.n) return NaN;
+    if (B.q && (q === .05 || q === .5 || q === .95)) return B.q[q === .05 ? 0 : q === .5 ? 1 : 2];
+    prep();
+    const pos = (P.n - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos), a = at(lo), b = hi === lo ? a : at(hi);
+    return a + (b - a) * (pos - lo);
+  };
+  P.min = () => { prep(); return ks.length ? val(ks[0]) : NaN; };
+  P.max = () => { prep(); return ks.length ? val(ks[ks.length - 1]) : NaN; };
+  P.above = t => { prep(); let a = 0; for (let i = 0; i < ks.length; i++) if (val(ks[i]) > t) a += cs[i]; return a; };
+  P.below = t => { prep(); let a = 0; for (let i = 0; i < ks.length; i++) if (val(ks[i]) < t) a += cs[i]; return a; };
+  P.bins = (lo, w, nb) => { prep(); const o = new Array(nb).fill(0); for (let i = 0; i < ks.length; i++) o[Math.min(nb - 1, Math.max(0, Math.floor((val(ks[i]) - lo) / w)))] += cs[i]; return o; };
+  P.box = () => {
+    if (!P.n) return { n: 0 };
+    prep();
+    const q1 = P.quant(.25), q3 = P.quant(.75), iqr = q3 - q1;
+    let lw = val(ks[0]), uw = val(ks[ks.length - 1]);
+    for (let i = 0; i < ks.length; i++) { const v = val(ks[i]); if (v >= q1 - 1.5 * iqr) { lw = v; break; } }
+    for (let i = ks.length - 1; i >= 0; i--) { const v = val(ks[i]); if (v <= q3 + 1.5 * iqr) { uw = v; break; } }
+    return { n: P.n, min: P.min(), q1, med: P.quant(.5), q3, max: P.max(), lw, uw };
+  };
+  P.mean = () => P.nf ? B.sx / P.nf : NaN;
+  P.sd = () => P.nf > 1 ? Math.sqrt(Math.max(0, B.sxx - B.sx * B.sx / P.nf) / (P.nf - 1)) : NaN;
+  P.fit = () => {   // least squares y = a*x + b over the nf units that have x (the same sums as the generator)
+    if (!B || P.nf < D.params.minFit || !(B.x1 - B.x0 >= 1e-9)) return null;
+    const mx = B.sx / P.nf, my = B.sy / P.nf, sxx = B.sxx - B.sx * mx, sxy = B.sxy - B.sx * my, syy = B.syy - B.sy * my;
+    if (!(sxx > 0)) return null;
+    const a = sxy / sxx;
+    return { a, b: my - a * mx, r2: syy > 0 ? sxy * sxy / (sxx * syy) : NaN, lo: B.x0, hi: B.x1 };
+  };
+  return P;
+}
+/* the blocks of one Vmin key ("freq|core") / DTS group for one program (null = all ticked ones); downflow units follow the Show-downflow box */
+function stBlocks(e, prog, isDown, agg, noDown) {
+  if (!e) return [];
+  if (agg) { if (!(prog === null || prog === 0)) return []; const b = (SHOW_DOWN || noDown) ? e.a : e[0]; return b ? [b] : []; }
+  const out = [];
+  for (const ps of Object.keys(e)) {
+    const p = +ps;
+    if (!(prog === null ? inSel(p) : p === prog)) continue;
+    if (!SHOW_DOWN && !noDown && isDown && isDown(p)) continue;
+    out.push(e[ps]);
+  }
+  return out;
+}
+function vPool(dom, f, core, prog) {
+  const bl = [];
+  for (const key of Object.keys(dom.st || {})) {
+    const [kf, kc] = key.split('|').map(Number);
+    if (kf !== f || (core !== 'all' && kc !== +core)) continue;
+    bl.push(...stBlocks(dom.st[key], prog, p => dnFP(dom, kf, p), dom.aggSt));
+  }
+  return Pool(bl, dom.hs.k, dom.hs.s);
+}
+function dPool(g, dom, prog, noDown) {
+  return Pool(stBlocks(g.st, prog, dom ? (p => dnFP(dom, parseFloat(g.f), p)) : null, g.aggSt, noDown), 'lin', D.dtsHs.s);
+}
+function sPool(s, prog) {
+  const pf = progFilter(prog);
+  return Pool(Object.keys(s.st || {}).filter(k => pf(+k)).map(k => s.st[k]), s.hs.k, s.hs.s);
+}
+function uPool(u, prog) {
+  const pf = progFilter(prog);
+  return Pool(Object.keys(u.st || {}).filter(k => pf(+k)).map(k => u.st[k]), u.hs.k, u.hs.s);
+}
 
 function lineChart(container, series, o) {
   const all = series.flatMap(s => s.pts);
@@ -522,7 +710,7 @@ function lineChart(container, series, o) {
 
 function scatterChart(container, pts, o) {
   if (!pts.length) return noData(container, 'No data for this selection.');
-  const b14 = o.b14 || [];
+  const b14 = SHOW_B14 ? (o.b14 || []) : [];
   const xs = pts.concat(b14).map(p => p.x), ys = pts.concat(b14).map(p => p.y);
   let xlo = Math.min(...xs), xhi = Math.max(...xs);
   if (o.vline !== undefined) { xlo = Math.min(xlo, o.vline); xhi = Math.max(xhi, o.vline); }
@@ -580,13 +768,18 @@ function scatterChart(container, pts, o) {
 }
 
 function boxStrip(container, cats, o) {
-  cats = cats.filter(c => c.vals.length);
+  /* c.st = full-sample statistics (boxOf / Pool.box); c.vals = the drawn points only (a subset when the plot is capped) */
+  cats = cats.filter(c => c.st ? c.st.n : c.vals.length);
   if (!cats.length) return noData(container, 'No data for this selection.');
-  const all = cats.flatMap(c => c.vals);
-  const nB14 = cats.reduce((a, c) => a + (c.b14 ? c.b14.length : 0), 0);
+  cats.forEach(c => { c.st ??= boxOf(sortedNum(c.vals)); });
+  const nB14 = SHOW_B14 ? cats.reduce((a, c) => a + (c.b14 ? c.b14.length : 0), 0) : 0;
   let ylo = Infinity, yhi = -Infinity;   // loop, not Math.min(...all): a large domain overflows the argument limit
-  for (const v of all) { if (v < ylo) ylo = v; if (v > yhi) yhi = v; }
-  for (const c of cats) for (const v of (c.b14 || [])) { if (v < ylo) ylo = v; if (v > yhi) yhi = v; }
+  for (const c of cats) {
+    for (const v of c.vals) { if (v < ylo) ylo = v; if (v > yhi) yhi = v; }
+    if (c.st.min < ylo) ylo = c.st.min;
+    if (c.st.max > yhi) yhi = c.st.max;
+  }
+  if (SHOW_B14) for (const c of cats) for (const v of (c.b14 || [])) { if (v < ylo) ylo = v; if (v > yhi) yhi = v; }
   for (const h of (o.hlines || [])) { ylo = Math.min(ylo, h.y); yhi = Math.max(yhi, h.y); }
   if (o.logy) { ylo /= 1.2; yhi *= 1.2; } else { const py = (yhi - ylo) * 0.06 || 1; ylo -= py; yhi += py; }
   const cw = o.cw || 30, M = { l: 62, r: (o.legend || o.hlines || nB14) ? 140 : 20, t: 14, b: o.bm || 130 };
@@ -594,9 +787,9 @@ function boxStrip(container, cats, o) {
   const hover = (f, c) => {
     const k = Math.floor(c.dx), ct = cats[k];
     if (!ct) return null;
-    const st = ct._st ??= (() => { const v = sortedNum(ct.vals); return { n: v.length, min: v[0], q1: quant(v, .25), med: quant(v, .5), q3: quant(v, .75), max: v[v.length - 1] }; })();
-    return { extra: [ct.label, `n ${st.n}   min ${fmtN(st.min)}   max ${fmtN(st.max)}`, `Q1 ${fmtN(st.q1)}   median ${fmtN(st.med)}   Q3 ${fmtN(st.q3)}`,
-      ...(ct.b14 && ct.b14.length ? [`Bin 14 units (not in statistics): ${ct.b14.length}   values ${ct.b14.slice(0, 4).map(fmtN).join(', ')}`] : [])] };
+    const st = ct.st;
+    return { extra: [ct.label, `n ${st.n}${ct.vals.length < st.n ? ` (${ct.vals.length} drawn)` : ''}   min ${fmtN(st.min)}   max ${fmtN(st.max)}`, `Q1 ${fmtN(st.q1)}   median ${fmtN(st.med)}   Q3 ${fmtN(st.q3)}`,
+      ...(SHOW_B14 && ct.b14 && ct.b14.length ? [`Bin 14 units (not in statistics): ${ct.b14.length}   values ${ct.b14.slice(0, 4).map(fmtN).join(', ')}`] : [])] };
   };
   const f = frame(container, W, H, M, [0, cats.length], [ylo, yhi], { ...o, xcat: true, hover });
   for (const h of (o.hlines || [])) {
@@ -606,9 +799,7 @@ function boxStrip(container, cats, o) {
   cats.forEach((c, i) => {
     const v = c.vals.slice().sort((a, b) => a - b), cx = f.x(i + 0.5), bw = cw * 0.55;
     if (i > 0 && cats[i - 1].group !== c.group) el('line', { x1: f.x(i), x2: f.x(i), y1: M.t, y2: H - M.b, stroke: '#b9c4d3' }, f.svg);
-    const q1 = quant(v, .25), q2 = quant(v, .5), q3 = quant(v, .75), iqr = q3 - q1;
-    const inF = v.filter(t => t >= q1 - 1.5 * iqr && t <= q3 + 1.5 * iqr);
-    const lw = inF.length ? inF[0] : v[0], uw = inF.length ? inF[inF.length - 1] : v[v.length - 1];
+    const q1 = c.st.q1, q2 = c.st.med, q3 = c.st.q3, lw = c.st.lw, uw = c.st.uw;
     v.forEach((t, k) => {
       const j = ((k * 37) % 100) / 100 - 0.5;
       el('circle', { cx: cx + j * bw, cy: f.y(t), r: 1.8, fill: c.color, 'fill-opacity': 0.45 }, f.svg);
@@ -632,13 +823,19 @@ function buildAgg(src, sel) {
   const has = p => sel.has(p), A = { ...src }, S = src.sicc, O = src.overview, I = src.ilas;
   const ps = [...sel].map(i => src.programs[i]);
   A.programs = [{ name: `Aggregated ${ps.length} TP${ps.length === 1 ? '' : 's'}`, tag: 'aggregate',
+    classTps: [...new Set(ps.flatMap(p => p.classTps || []))].sort(),
     units: ps.reduce((a, p) => a + p.units, 0), shown: ps.reduce((a, p) => a + p.shown, 0) }];
   const to0 = (x, k) => { const y = x.slice(); y[k] = 0; return y; };
   A.vmin = {};
   for (const dn of Object.keys(src.vmin)) {
     const d = src.vmin[dn], pts = {};
     for (const key of Object.keys(d.pts)) { const kf = +key.split('|')[0]; const a = d.pts[key].filter(x => has(x[2])).map(x => { const y = to0(x, 2); y[4] = dnFP(d, kf, x[2]) ? 1 : 0; return y; }); if (a.length) pts[key] = a; }
-    A.vmin[dn] = { ...d, pts };
+    const aggSt = {};   // aggregate: e[0] = merged blocks of the top-flow programs of that frequency, e.a = merged blocks of all ticked programs
+    for (const key of Object.keys(d.st || {})) {
+      const kf = +key.split('|')[0], e = d.st[key], ks = Object.keys(e).filter(p => has(+p));
+      if (ks.length) aggSt[key] = { 0: mergeBlocks(ks.filter(p => !dnFP(d, kf, +p)).map(p => e[p])), a: mergeBlocks(ks.map(p => e[p])) };
+    }
+    A.vmin[dn] = { ...d, pts, st: aggSt, aggSt: true };
     if (d.b14) {
       const b14 = {};
       for (const key of Object.keys(d.b14)) { const kf = +key.split('|')[0]; const a = d.b14[key].filter(x => has(x[2])).map(x => { const y = to0(x, 2); y[4] = dnFP(d, kf, x[2]) ? 1 : 0; return y; }); if (a.length) b14[key] = a; }
@@ -649,7 +846,8 @@ function buildAgg(src, sel) {
     const g = {};
     rows.filter(r => has(r.p)).forEach(r => (g[r[kf]] ??= []).push(r));
     return Object.values(g).map(rs => {
-      const n = rs.reduce((a, r) => a + r.n, 0), med = rs.reduce((a, r) => a + r.med * r.n, 0) / n;
+      /* median from the pooled histogram of every unit; min / max are exact */
+      const P = Pool(rs.map(r => ({ n: r.n, h: r.h })), 'lin', (D0.s2tHs || { s: 1e5 }).s), n = P.n, med = P.quant(.5);
       const min = Math.min(...rs.map(r => r.min)), max = Math.max(...rs.map(r => r.max));
       return { ...rs[0], p: 0, n, med, min, max, static: max - min <= 1e-3 * Math.abs(med),
         by: rs.map(r => ({ p: r.p, n: r.n, med: r.med, min: r.min, max: r.max, static: r.static })) };   // per-TP values, for the change comment
@@ -657,7 +855,19 @@ function buildAgg(src, sel) {
   };
   A.sicc = { ...S, series: {}, s2t: mergeS2t(S.s2t || [], 'd'), s2tDom: mergeS2t(S.s2tDom || [], 'dom') };
   for (const k of Object.keys(S.series)) {
-    A.sicc.series[k] = { ...S.series[k], d: S.series[k].d.filter(x => has(x[1])).map(x => to0(x, 1)) };
+    const s0 = S.series[k], ks = Object.keys(s0.st || {}).filter(p => has(+p));
+    A.sicc.series[k] = { ...s0, d: s0.d.filter(x => has(x[1])).map(x => to0(x, 1)), st: { 0: mergeBlocks(ks.map(p => s0.st[p])) } };
+    if (s0.qd) {
+      A.sicc.series[k].qd = {};
+      for (const dm of Object.keys(s0.qd)) {
+        A.sicc.series[k].qd[dm] = {};
+        for (const mid of Object.keys(s0.qd[dm])) {
+          const tot = [0, 0, 0, 0];
+          for (const p of Object.keys(s0.qd[dm][mid])) if (has(+p)) s0.qd[dm][mid][p].forEach((c, i) => { tot[i] += c; });
+          A.sicc.series[k].qd[dm][mid] = { 0: tot };
+        }
+      }
+    }
     if (S.series[k].b14) A.sicc.series[k].b14 = S.series[k].b14.filter(x => has(x[1])).map(x => to0(x, 1));
   }
   A.dts = {};
@@ -668,14 +878,17 @@ function buildAgg(src, sel) {
     g.v.forEach((x, i) => { if (has(g.p[i])) { v.push(x); d.push(dnFP(vd, parseFloat(g.f), g.p[i]) ? 1 : 0); } });
     const bv = [], bd = [];
     (g.bv || []).forEach((x, i) => { if (has(g.bp[i])) { bv.push(x); bd.push(dnFP(vd, parseFloat(g.f), g.bp[i]) ? 1 : 0); } });
-    return { ...g, v, d, p: v.map(() => 0), bv, bd, bp: bv.map(() => 0) };
+    const aggSt = {}, ks = Object.keys(g.st || {}).filter(p => has(+p));
+    aggSt[0] = mergeBlocks(ks.filter(p => !dnFP(vd, parseFloat(g.f), +p)).map(p => g.st[p]));
+    aggSt.a = mergeBlocks(ks.map(p => g.st[p]));
+    return { ...g, v, d, p: v.map(() => 0), bv, bd, bp: bv.map(() => 0), st: aggSt, aggSt: true };
   });
   const us = O.units.filter(u => has(u.p));
   const upm = {};
   for (const l of Object.keys(O.upm)) {
     const u = O.upm[l], x = [], p = [];
     u.p.forEach((q, i) => { if (has(q)) { x.push(u.x[i]); p.push(0); } });
-    upm[l] = { ...u, x, p };
+    upm[l] = { ...u, x, p, st: { 0: mergeBlocks(Object.keys(u.st || {}).filter(q => has(+q)).map(q => u.st[q])) } };
     if (u.b14) { const bx = [], bp = []; u.b14.p.forEach((q, i) => { if (has(q)) { bx.push(u.b14.x[i]); bp.push(0); } }); upm[l].b14 = { p: bp, x: bx }; }
   }
   const fm = new Map();   // flow cell: highest frequency over the ticked programs; unit count = units at that frequency
@@ -744,6 +957,12 @@ function initSel() {
   const tpInfo = p => { const u = String(p.name).toUpperCase();
     return tpRows.filter(x => { const k = x.tp_key_s.toUpperCase(); return u.startsWith(k) || k.startsWith(u); })
       .sort((a, b) => b.tp_key_s.length - a.tp_key_s.length)[0] || null; };
+  /* Default selection: the latest NVLAX program with a screening-size sample (more than MIN_DEF_UNITS units). Latest = TP release date, then the version letter/number in the name. */
+  const MIN_DEF_UNITS = 500;
+  const verKey = n => { const m = /H\d\d([A-Z])(\d{2})S(\d+)/i.exec(String(n)); return m ? m[1].toUpperCase() + m[2] + ('000' + m[3]).slice(-3) : ''; };
+  const defKey = i => { const t = tpInfo(D0.programs[i]); return ((t && t.release_date) || '0000-00-00') + '|' + verKey(D0.programs[i].name); };
+  const defCand = order.filter(i => !D0.programs[i].cross && /^NVLAX/i.test(D0.programs[i].name) && D0.programs[i].units > MIN_DEF_UNITS).sort((a, b) => defKey(a) < defKey(b) ? -1 : defKey(a) > defKey(b) ? 1 : 0);
+  const DEF0 = defCand.length ? defCand[defCand.length - 1] : null;
   pop.innerHTML = '<div class="acts"><input type="search" id="tp-q" placeholder="Type to find a TP or milestone (e.g. 25h00, PRQ, EVS2, PO)" autocomplete="off">' +
     '<span class="cnt" id="tp-cnt"></span></div>' +
     '<div class="acts"><button id="tp-all">Select all</button><button id="tp-none">Clear</button>' +
@@ -751,7 +970,7 @@ function initSel() {
     '<div id="tp-list">' + order.map(i => { const p = D0.programs[i], t = tpInfo(p);
       const ms = t ? [t.milestone, t.atlas_milestone].filter(Boolean) : [];
       const srch = t ? [t.milestone, t.subject_milestone, t.fuse_milestone, t.atlas_milestone, t.stepping, t.fuse_folder, t.release_date].filter(Boolean).join(' ') : '';
-      return `<label data-s="${esc(srch)}"><input type="checkbox" data-i="${i}" ${p.cross ? '' : 'checked'}> ${esc(p.name)} <span class="muted">[${esc(p.tag)}] n=${p.units}${p.shown < p.units ? ` (plotted ${p.shown})` : ''}${ms.length ? ' | ' + ms.map(esc).join(' | ') : ''}</span></label>`; }).join('') + '</div>';
+      return `<label data-s="${esc(srch)}"><input type="checkbox" data-i="${i}" ${DEF0 === null ? (p.cross ? '' : 'checked') : (i === DEF0 ? 'checked' : '')}> ${esc(p.name)} <span class="muted">[${esc(p.tag)}] n=${p.units}${p.shown < p.units ? ` (plotted ${p.shown})` : ''}${ms.length ? ' | ' + ms.map(esc).join(' | ') : ''}</span></label>`; }).join('') + '</div>';
   const boxes = () => [...pop.querySelectorAll('#tp-list input[type=checkbox]')];
   const shown = () => boxes().filter(b => b.parentElement.style.display !== 'none');
   const setSel = () => {
@@ -801,31 +1020,32 @@ let SHOW_DOWN = false;   // Vmin tab: false = top flow only (downflow corners hi
 const dnFP = (dom, f, p) => !!dom && !!dom.downP && (dom.downP[p] || []).some(x => Math.abs(x - f) < 1e-9);
 const isDownPt = (dom, f, pt) => !SHOW_DOWN && (pt.length > 4 ? pt[4] === 1 : dnFP(dom, f, pt[2]));
 function vminRows(dom, core, prog) {
-  /* core: 'all' (pooled over cores) or one core index; prog: program index, or null = all selected programs pooled */
-  const up = !!dom.upm, byF = {}, pf = progFilter(prog);
-  for (const key of Object.keys(dom.pts)) {
+  /* core: 'all' (pooled over cores) or one core index; prog: program index, or null = all selected programs pooled.
+     N = every unit with a valid Vmin; NFit = units that also have a UPM inside the 3-sigma window (the fit uses those only). */
+  const up = !!dom.upm, fs = new Set();
+  for (const key of Object.keys(dom.st || {})) {
     const [f, c] = key.split('|').map(Number);
-    if (core !== 'all' && c !== +core) continue;
-    const pts = dom.pts[key].filter(p => pf(p[2]) && !isDownPt(dom, f, p));
-    if (pts.length) (byF[f] = byF[f] || []).push(...pts);
+    if (core === 'all' || c === +core) fs.add(f);
   }
   const rows = [];
-  for (const fk of Object.keys(byF)) {
-    const pts = byF[fk], f = +fk, ys = pts.map(p => p[1]);
-    const row = { f, c: core === 'all' ? 'all' : +core, n: pts.length, slope: null, icpt: null, r2: null, extrap: false, v: null, meth: '' };
-    const fit = up ? linfitJS(pts.map(p => p[0]), ys) : null;
+  for (const f of fs) {
+    const P = vPool(dom, f, core, prog);
+    if (!P.n) continue;
+    const row = { f, c: core === 'all' ? 'all' : +core, n: P.n, nf: P.nf, slope: null, icpt: null, r2: null, extrap: false, v: null, meth: '' };
+    const fit = up ? P.fit() : null;
     if (fit) {
       row.slope = fit.a; row.icpt = fit.b; row.r2 = isFinite(fit.r2) ? fit.r2 : null;
-      if (isFinite(fit.r2) && fit.r2 < D.params.weakR2) { row.v = median(ys); row.meth = `Median (weak R2 < ${D.params.weakR2})`; }
+      if (isFinite(fit.r2) && fit.r2 < D.params.weakR2) { row.v = P.quant(.5); row.meth = `Median (weak R2 < ${D.params.weakR2})`; }
       else { row.v = fit.a * dom.target + fit.b; row.meth = 'UPM fit'; row.extrap = dom.target < fit.lo || dom.target > fit.hi; }
     } else {
-      row.v = median(ys);
+      row.v = P.quant(.5);
       row.meth = up ? 'Median-based; too few points for UPM fit' : 'Median-based; UPM unavailable';
     }
     rows.push(row);
   }
   return rows.sort((a, b) => a.f - b.f);
 }
+const subsetNote = () => D0.status.sampled ? `<br><b class="warn">Plot subset</b>: ${D0.status.unitsShown} of ${D0.status.rowsUsed} units are drawn (deterministic random sample); N, fits, medians, percentiles, boxes and tables use all ${D0.status.rowsUsed} units.` : '';
 function ptsAt(dom, f, core) {
   const out = [];
   for (const k of Object.keys(dom.pts)) {
@@ -883,18 +1103,18 @@ function renderVmin() {
       const have = presiIds().map(id => ({ id, pr: domPresi(dom, id) })).filter(x => x.pr), miss = presiIds().filter(id => !domPresi(dom, id));
       return have.length ? ` Dashed line${have.length > 1 ? 's' : ''} = PreSi model: ` + have.map(x => `<b style="color:${presiCol(x.id)}">${esc(presiNm(x.id))}</b> (domain ${esc(x.pr.token)})`).join(', ') + '.' +
         (miss.length ? ` No ${miss.map(presiNm).join(', ')} line for this domain.` : '') : ' No PreSi model for this domain.';
-    })();
+    })() + subsetNote();
   const series = vfSeries(dom, core);
   lineChart($('#v-vf'), series, { xlab: 'Frequency (GHz)', ylab: dom.upm ? 'Vmin @ UPM target (V)' : 'Median Vmin (V)' });
   $('#v-down').textContent = 'Flows: ' + (SHOW_DOWN ? 'top + downflows' : 'top only');
   $('#v-down').style.display = dom.down && dom.down.length ? '' : 'none';
   renderVminDts(name, dom);
-  fillSelect('#v-f', [...new Set(dom.freqs)].filter(f => ptsAt(dom, f, 'all').length).map(f => ({ v: f, t: f })), true);
-  const pts = ptsAt(dom, $('#v-f').value, core), b14 = b14At(dom, $('#v-f').value, core);
+  fillSelect('#v-f', [...new Set(dom.freqs)].filter(f => vPool(dom, f, 'all', null).n).map(f => ({ v: f, t: f })), true);
+  const fSel = +$('#v-f').value, pts = ptsAt(dom, $('#v-f').value, core), b14 = b14At(dom, $('#v-f').value, core);
   if (dom.upm) {
     const curves = [];
     selProgs().forEach(p => {
-      const q = pts.filter(x => x[2] === p), ft = linfitJS(q.map(x => x[0]), q.map(x => x[1]));
+      const ft = vPool(dom, fSel, core, p).fit();
       if (ft) curves.push({ fn: x => ft.a * x + ft.b, color: PAL[p % 10], name: 'fit ' + shortProg(p) });
     });
     scatterChart($('#v-sc'), pts.map(p => ({ x: p[0], y: p[1], p: p[2], u: p[3] })), {
@@ -905,15 +1125,15 @@ function renderVmin() {
     noData($('#v-sc'), 'No UPM mapping for this domain; see the distribution on the right.');
   }
   // distribution: one box per selected program, plus the pooled selection
-  const progs = [...new Set(pts.map(p => p[2]))].sort((a, b) => a - b);
-  const cats = progs.map(i => ({ label: shortProg(i), vals: pts.filter(p => p[2] === i).map(p => p[1]), b14: b14.filter(p => p[2] === i).map(p => p[1]), color: PAL[i % 10], group: 0 }));
-  if (progs.length > 1) cats.push({ label: 'All selected', vals: pts.map(p => p[1]), b14: b14.map(p => p[1]), color: '#444', group: 1 });
+  const progs = selProgs().filter(i => vPool(dom, fSel, core, i).n);
+  const cats = progs.map(i => ({ label: shortProg(i), st: vPool(dom, fSel, core, i).box(), vals: pts.filter(p => p[2] === i).map(p => p[1]), b14: b14.filter(p => p[2] === i).map(p => p[1]), color: PAL[i % 10], group: 0 }));
+  if (progs.length > 1) cats.push({ label: 'All selected', st: vPool(dom, fSel, core, null).box(), vals: pts.map(p => p[1]), b14: b14.map(p => p[1]), color: '#444', group: 1 });
   boxStrip($('#v-dist'), cats, { ylab: 'Vmin (V)', cw: 56, bm: 90, minw: 340 });
-  $('#v-dstat').innerHTML = table(cats.map(c => { const v = sortedNum(c.vals); return { g: c.label, n: v.length, min: v[0], med: quant(v, .5), max: v[v.length - 1] }; }), [
+  $('#v-dstat').innerHTML = table(cats.map(c => ({ g: c.label, n: c.st.n, min: c.st.min, med: c.st.med, max: c.st.max })), [
     { h: 'Program', f: r => esc(r.g), l: 1 }, { h: 'N', f: r => r.n }, { h: 'Min (V)', f: r => fmt(r.min, 4) },
     { h: 'Median (V)', f: r => fmt(r.med, 4) }, { h: 'Max (V)', f: r => fmt(r.max, 4) }]);
   $('#v-tbl').innerHTML = table(partition(p => rowsOf(p)), [
-    { h: 'Freq GHz', k: 'f' }, { h: 'Core', f: r => r.c }, { h: 'N', k: 'n' },
+    { h: 'Freq GHz', k: 'f' }, { h: 'Core', f: r => r.c }, { h: 'N', k: 'n' }, { h: 'N in fit', f: r => dom.upm ? r.nf : '' },
     { h: 'Slope (V/UPM)', f: r => fmt(r.slope, 4) }, { h: 'Intercept', f: r => fmt(r.icpt, 4) }, { h: 'R2', f: r => fmt(r.r2, 3) },
     { h: 'Vmin @ target (V)', f: r => fmt(r.v, 4) }, { h: 'Method', k: 'meth', l: 1 },
     { h: 'Extrapolated', f: r => r.extrap ? 'yes' : '' }]);
@@ -927,8 +1147,8 @@ function renderVminDts(name, dom) {
   const corners = [...new Set(D.dts[key].map(g => g.c))];
   const hue = c => 360 * corners.indexOf(c) / Math.max(corners.length, 1);
   const light = m => m.startsWith('ARR') ? 38 : m.startsWith('FUN') ? 50 : m.startsWith('SCN') ? 62 : 56;
-  const cats = groups.map(g => ({ label: `${g.c} ${g.f} ${g.m}`, group: g.c, color: `hsl(${hue(g.c)},65%,${light(g.m)}%)`, vals: g.v.filter((_, i) => inSel(g.p[i]) && (SHOW_DOWN || !(g.d ? g.d[i] : dnFP(dom, parseFloat(g.f), g.p[i])))),
-    b14: (g.bv || []).filter((_, i) => inSel(g.bp[i]) && (SHOW_DOWN || !(g.bd ? g.bd[i] : dnFP(dom, parseFloat(g.f), g.bp[i])))) })).filter(c => c.vals.length);
+  const cats = groups.map(g => ({ label: `${g.c} ${g.f} ${g.m}`, group: g.c, color: `hsl(${hue(g.c)},65%,${light(g.m)}%)`, st: dPool(g, dom, null).box(), vals: g.v.filter((_, i) => inSel(g.p[i]) && (SHOW_DOWN || !(g.d ? g.d[i] : dnFP(dom, parseFloat(g.f), g.p[i])))),
+    b14: (g.bv || []).filter((_, i) => inSel(g.bp[i]) && (SHOW_DOWN || !(g.bd ? g.bd[i] : dnFP(dom, parseFloat(g.f), g.bp[i])))) })).filter(c => c.st.n);
   boxStrip(host, cats, { ylab: 'MaxDTS (C)', cw: 14, bm: 130, minw: 420,
     hlines: [{ y: 90, color: '#2e7d32', label: 'Lower limit = 90C' }, { y: 110, color: '#c62828', label: 'Upper limit = 110C' }],
     legend: corners.map(c => ({ color: `hsl(${hue(c)},65%,50%)`, label: c })) });
@@ -936,13 +1156,11 @@ function renderVminDts(name, dom) {
 
 /* ---------------- SICC ---------------- */
 function siccStat(s, prog) {
-  const d = s.d.filter(p => progFilter(prog)(p[1]));
-  if (!d.length) return null;
-  const v = sortedNum(d.map(p => p[0]));
-  const st = { n: d.length, med: quant(v, .5), p5: quant(v, .05), p95: quant(v, .95) };
+  const P = sPool(s, prog);
+  if (!P.n) return null;
+  const st = { n: P.n, nf: P.nf, med: P.quant(.5), p5: P.quant(.05), p95: P.quant(.95) };
   if (s.upm) {
-    const dd = d.filter(p => p[2] !== null);
-    const fit = linfitJS(dd.map(p => p[2]), dd.map(p => Math.log(p[0])));
+    const fit = P.fit();   // log(SICC) vs UPM over the units with a UPM inside the 3-sigma window
     if (fit) Object.assign(st, { a: fit.a, b: fit.b, r2: isFinite(fit.r2) ? fit.r2 : null, at: Math.exp(fit.a * s.target + fit.b),
       extrap: s.target < fit.lo || s.target > fit.hi });
   }
@@ -965,11 +1183,12 @@ function renderSicc() {
   $('#s-presisrc').textContent = ids.length ? ids.map(id => { const sr = siccSrc(S, id);
     return sr ? `${presiNm(id)}: PreSi V1 target = 0.7V/100C [A] of the PreSi Parameters file ${sr.file}, model column "${sr.column}"` : `${presiNm(id)}: PreSi SICC targets not loaded`; }).join('. ') + '.' :
     'PreSi Parameters file not loaded.';
-  // S2T multiplier (System @ ref / Tester @ ref) per domain and test program; pooled = n-weighted mean of the per-program medians
+  // S2T multiplier (System @ ref / Tester @ ref) per domain and test program; several programs: median of the pooled histogram of every unit, min / max exact
   const s2tOf = (dom, p) => {
     const rs = (S.s2tDom || []).filter(x => x.dom === dom && (p === null || p === undefined ? inSel(x.p) : x.p === p));
     if (!rs.length) return null;
-    const n = rs.reduce((a, x) => a + x.n, 0), med = rs.reduce((a, x) => a + x.med * x.n, 0) / n;
+    const P = rs.length === 1 ? null : Pool(rs.map(x => ({ n: x.n, h: x.h })), 'lin', (D.s2tHs || { s: 1e5 }).s);
+    const n = rs.reduce((a, x) => a + x.n, 0), med = P ? P.quant(.5) : rs[0].med;
     const min = Math.min(...rs.map(x => x.min)), max = Math.max(...rs.map(x => x.max));
     return { n, med, min, max, static: max - min <= 1e-3 * Math.abs(med), note: AGG ? s2tNote(rs[0].by) : '' };
   };
@@ -978,12 +1197,14 @@ function renderSicc() {
     if (!first) return null;
     return { domain: x.t.domain, series: x.ref ? x.ref.token : '', n: first.n, pu: x.ref && x.ref.pu, upmTarget: x.ref && x.ref.target, raw, te, sy,
       s2t: s2tOf(x.t.domain, p), pr: Object.fromEntries(ids.map(id => [id, tgtPresi(x.t, id)])),
+      note: Object.fromEntries(ids.map(id => [id, (x.t.notesBy || {})[id] || ''])),
       ratio: Object.fromEntries(ids.map(id => { const v = tgtPresi(x.t, id); return [id, sy && sy.at !== undefined && v ? sy.at / v : null]; })) };
   }).filter(Boolean);
   $('#s-tgt').innerHTML = table(partition(tgtRows), [
     { h: 'Domain', f: r => esc(r.domain), l: 1 }, { h: 'Series', f: r => esc(r.series), l: 1 }, { h: 'PU', f: r => r.pu || '', l: 1 },
     { h: 'N', f: r => r.n }, { h: 'UPM target', f: r => fmt(r.upmTarget, 3) },
     ...ids.map(id => ({ h: 'PreSi target' + sfx(id), f: r => fmt(r.pr[id], 3) })),
+    ...ids.map(id => ({ h: 'PreSi reference note' + sfx(id), f: r => esc(r.note[id]), l: 1 })),
     { h: 'Raw SICC V1 @ UPM target', f: r => atCell(r.raw) },
     { h: 'Tester @ ref SICC V1 @ UPM target', f: r => atCell(r.te) },
     { h: 'System @ ref SICC V1 @ UPM target', f: r => atCell(r.sy) },
@@ -997,11 +1218,43 @@ function renderSicc() {
     const noT1 = defs.filter(x => !hasT(x, id)), used1 = new Set(defs.filter(x => hasT(x, id)).map(x => x.t.presiRow));
     if (noT1.length) unres.push(pre + 'domains with no PreSi target: ' + noT1.map(x => esc(x.t.domain) + (x.t.presiRow ? ` (PreSi row "${esc(x.t.presiRow)}" is empty)` : ' (no PreSi row mapped)')).join('; '));
     const noDom = rows.filter(p => p.v1 !== null && !used1.has(p.row));
-    if (noDom.length) unres.push(pre + 'PreSi targets with no matching domain data in this CSV: ' + noDom.map(p => esc(p.row) + (p.alias ? ` (${esc(p.alias)})` : '') + ' = ' + fmt(p.v1, 3)).join('; '));
+    if (noDom.length) unres.push(pre + 'PreSi reference rows not used for a direct PostSi domain comparison: ' + noDom.map(p =>
+      esc(p.row) + (p.alias ? ` (${esc(p.alias)})` : '') + ` V1=${fmt(p.v1, 3)} A; V2=${fmt(p.v2, 3)} A` +
+      (p.note ? ` — ${esc(p.note)}` : '')).join('; '));
     const emptyP = rows.filter(p => p.v1 === null);
     if (emptyP.length) unres.push(pre + 'PreSi rows without a V1 value: ' + emptyP.map(p => esc(p.row)).join('; '));
   });
   $('#s-unres').innerHTML = unres.length ? '<b>Unresolved domains and targets</b> - ' + unres.join('. ') + '.' : '';
+  const coreNotes = (S.coreDiagnostics || []).filter(r => !AGG && inSel(r.p));
+  $('#s-core-info').textContent = AGG
+    ? 'Per-core significance is reported per test program, not pooled across test programs; turn off aggregate mode to inspect these comments.'
+    : coreNotes.length
+      ? 'Paired per-unit sign tests on log SICC differences (each core vs the other cores); Benjamini-Hochberg q<0.05. Tail ratios are descriptive only. Vmin slot-to-physical-core correspondence is not assumed.'
+      : 'No significant per-core difference or descriptive high-tail signal met the screening criteria for the selected test programs.';
+  $('#s-core-tbl').innerHTML = coreNotes.length ? table(coreNotes.map(r => ({ ...r, program: D.programs[r.p].name })), [
+    { h: 'Domain', f: r => esc(r.d), l: 1 }, { h: 'Test program', f: r => esc(r.program), l: 1 },
+    { h: 'Core token', f: r => esc(r.core), l: 1 }, { h: 'Matched units', f: r => r.n },
+    { h: 'Median SICC [A]', f: r => fmt(r.median, 5) }, { h: 'P95 [A]', f: r => fmt(r.p95, 5) },
+    { h: 'IQR [A]', f: r => fmt(r.iqr, 5) }, { h: 'Method', f: r => esc(r.method), l: 1 },
+    { h: 'Comment', f: r => esc(r.comment), l: 1 }]) : '';
+  const sramRows = keys.flatMap(k => {
+    const series = S.series[k];
+    if (!/SRAM/i.test(series.token)) return [];
+    return selProgs().map(p => {
+      const st = siccStat(series, p);
+      return st ? { token: series.token, measure: S.measures[series.measure] || series.measure,
+        program: D.programs[p].name, n: st.n, med: st.med, p95: st.p95, at: st.at } : null;
+    }).filter(Boolean);
+  });
+  $('#s-sram-info').textContent = sramRows.length
+    ? 'SRAM tokens are shown as separate measurements here. No SRAM Pre-Si target or gap is applied in the summary tracking table.'
+    : 'No SRAM SICC series are available for the selected measure and test programs.';
+  $('#s-sram-tbl').innerHTML = sramRows.length ? table(sramRows, [
+    { h: 'SRAM token', f: r => esc(r.token), l: 1 }, { h: 'Measure', f: r => esc(r.measure), l: 1 },
+    { h: 'Test program', f: r => esc(r.program), l: 1 }, { h: 'N', f: r => r.n },
+    { h: 'Median [A]', f: r => fmt(r.med, 5) }, { h: 'P95 [A]', f: r => fmt(r.p95, 5) },
+    { h: 'SICC @ UPM target [A]', f: r => fmt(r.at, 5) },
+    { h: 'Pre-Si comparison', f: () => 'separate; no summary gap' }]) : '';
   fillSelect('#s-meas', meas.map(m => ({ v: m, t: S.measures[m] })), true);
   const fam = $('#s-fam').value, m = $('#s-meas').value, logy = $('#s-log').checked;
   const list = keys.map(k => S.series[k]).filter(s => s.family === fam && s.measure === m)
@@ -1021,22 +1274,22 @@ function renderSicc() {
   const isSA = fam === 'SA';
   $('#s-subctl').style.display = isSA ? '' : 'none';
   $('#s-toklbl').style.display = isSA ? 'none' : '';
-  $('#s-info').innerHTML = list.length ? `${list.length} tokens. At-ref values are as delivered in the CSV; raw values are unnormalised class measurements.` :
-    `${NA} for ${esc(S.measures[m])} in family ${esc(fam)} (the CSV columns are empty or absent).`;
+  $('#s-info').innerHTML = (list.length ? `${list.length} tokens. At-ref values are as delivered in the CSV; raw values are unnormalised class measurements.` :
+    `${NA} for ${esc(S.measures[m])} in family ${esc(fam)} (the CSV columns are empty or absent).`) + subsetNote();
   let tok;
   if (isSA) {
     fillSelect('#s-sub', list.map(s => ({ v: s.token, t: s.token })), true);
     const sub = list.find(s => s.token === $('#s-sub').value);
     const pts = sub ? sub.d.filter(d => inSel(d[1])) : [];
     const bpts = sub ? (sub.b14 || []).filter(d => inSel(d[1])) : [];
-    const progs = [...new Set(pts.map(p => p[1]))].sort((a, b) => a - b);
-    const cats = progs.map(i => ({ label: shortProg(i), vals: pts.filter(p => p[1] === i).map(p => p[0]), b14: bpts.filter(p => p[1] === i).map(p => p[0]), color: PAL[i % 10], group: 0 }));
-    if (progs.length > 1) cats.push({ label: 'All selected', vals: pts.map(p => p[0]), b14: bpts.map(p => p[0]), color: '#444', group: 1 });
+    const progs = sub ? selProgs().filter(i => sPool(sub, i).n) : [];
+    const cats = progs.map(i => ({ label: shortProg(i), st: sPool(sub, i).box(), vals: pts.filter(p => p[1] === i).map(p => p[0]), b14: bpts.filter(p => p[1] === i).map(p => p[0]), color: PAL[i % 10], group: 0 }));
+    if (progs.length > 1) cats.push({ label: 'All selected', st: sPool(sub, null).box(), vals: pts.map(p => p[0]), b14: bpts.map(p => p[0]), color: '#444', group: 1 });
     boxStrip($('#s-box'), cats, { ylab: S.measures[m], logy, cw: 56, bm: 90, minw: 340 });
     tok = sub && sub.upm ? sub : null;
   } else {
     const cats = [];
-    list.forEach(s => selProgs().forEach(p => cats.push({ label: `${s.token} ${shortProg(p)}`, group: s.token, color: PAL[p % 10],
+    list.forEach(s => selProgs().forEach(p => cats.push({ label: `${s.token} ${shortProg(p)}`, group: s.token, color: PAL[p % 10], st: sPool(s, p).box(),
       vals: s.d.filter(d => d[1] === p).map(d => d[0]), b14: (s.b14 || []).filter(d => d[1] === p).map(d => d[0]) })));
     boxStrip($('#s-box'), cats, { ylab: S.measures[m], logy, cw: 22, bm: 150,
       legend: selProgs().map(p => ({ color: PAL[p % 10], label: shortProg(p) })) });
@@ -1079,12 +1332,12 @@ function renderDts() {
   box.innerHTML = '';
   let nObs = 0, nBuck = 0;
   progs.forEach(p => {
-    const cats = groups.map(g => ({
-      label: `${g.c} ${g.f} ${g.m}`, group: g.c, color: `hsl(${hue(g.c)},65%,${light(g.m)}%)`,
-      vals: g.v.filter((_, i) => g.p[i] === p), b14: (g.bv || []).filter((_, i) => g.bp[i] === p)
-    }));
-    const n = cats.reduce((a, c) => a + c.vals.length, 0);
-    nObs += n; nBuck += cats.filter(c => c.vals.length).length;
+    const cats = groups.map(g => {
+      return { label: `${g.c} ${g.f} ${g.m}`, group: g.c, color: `hsl(${hue(g.c)},65%,${light(g.m)}%)`, st: dPool(g, null, p, true).box(),
+        vals: g.v.filter((_, i) => g.p[i] === p), b14: (g.bv || []).filter((_, i) => g.bp[i] === p) };
+    });
+    const n = cats.reduce((a, c) => a + c.st.n, 0);
+    nObs += n; nBuck += cats.filter(c => c.st.n).length;
     const h = document.createElement('h4'), ch = document.createElement('div');
     h.style.margin = '10px 0 2px'; h.textContent = `Test program: ${D.programs[p].name}${D.programs[p].tag ? ' [' + D.programs[p].tag + ']' : ''} - ${n} observations`;
     ch.className = 'chart';
@@ -1097,12 +1350,12 @@ function renderDts() {
     });
   });
   if (!progs.length) noData(box, 'No test program selected.');
-  $('#d-info').textContent = `${name}: ${nObs} observations in ${nBuck} buckets (corner | GHz | module), one chart per selected test program. Box = IQR, line = median, whiskers = 1.5 IQR.`;
+  $('#d-info').innerHTML = `${esc(name)}: ${nObs} observations in ${nBuck} buckets (corner | GHz | module), one chart per selected test program. Box = IQR, line = median, whiskers = 1.5 IQR.` + subsetNote();
   const rowsOf = p => groups.map(g => {
-    const v = g.v.filter((_, k) => g.p[k] === p).sort((a, b) => a - b);
-    if (!v.length) return null;
-    return { c: g.c, f: g.f, m: g.m, n: v.length, min: v[0], p25: quant(v, .25), med: quant(v, .5), p75: quant(v, .75), max: v[v.length - 1],
-      a100: 100 * v.filter(t => t > 100).length / v.length };
+    const P = dPool(g, null, p, true);
+    if (!P.n) return null;
+    const b = P.box();
+    return { c: g.c, f: g.f, m: g.m, n: P.n, min: b.min, p25: b.q1, med: b.med, p75: b.q3, max: b.max, a100: 100 * P.above(100) / P.n };
   }).filter(Boolean);
   const cols = [{ h: 'Corner', k: 'c', l: 1 }, { h: 'GHz', k: 'f' }, { h: 'Module', k: 'm', l: 1 }, { h: 'N', k: 'n' },
     { h: 'Min', f: r => fmt(r.min, 1) }, { h: 'P25', f: r => fmt(r.p25, 1) }, { h: 'Median', f: r => fmt(r.med, 1) },
@@ -1122,10 +1375,13 @@ function renderUnits() {
   const uc = O.unitCounts || [], names = new Set((AGG ? [...SEL0].map(i => D0.programs[i].name) : rows.map(u => D.programs[u.p].name)));
   const cnt = nm => uc.filter(x => nm.has(x.program)).reduce((a, x) => ({ total: a.total + x.total, other: a.other + x.other }), { total: 0, other: 0 });
   const haveUc = uc.length > 0;
-  const list = rows.map(u => ({ name: D.programs[u.p].name, tag: D.programs[u.p].tag, rows: u.rows + (u.bin14 || 0), good: u.good, b14: u.bin14 || 0, c: cnt(AGG ? names : new Set([D.programs[u.p].name])) }));
+  const hasClassTps = D.programs.some(p => (p.classTps || []).length);
+  const list = rows.map(u => ({ name: D.programs[u.p].name, tag: D.programs[u.p].tag, classTps: D.programs[u.p].classTps || [], rows: u.rows + (u.bin14 || 0), good: u.good, b14: u.bin14 || 0, c: cnt(AGG ? names : new Set([D.programs[u.p].name])) }));
   if (list.length > 1) list.push({ name: 'Total (selected)', tag: '', rows: tr + tb, good: tg, b14: tb, c: cnt(names), bold: 1 });
   $('#o-units').innerHTML = table(list, [
-    { h: 'Class test program', f: r => r.bold ? `<b>${esc(r.name)}</b>` : esc(r.name), l: 1 }, { h: 'Tag', k: 'tag', l: 1 },
+    { h: O.programLabel || 'Class test program', f: r => r.bold ? `<b>${esc(r.name)}</b>` : esc(r.name), l: 1 },
+    ...(hasClassTps ? [{ h: 'Class TP(s)', f: r => r.classTps && r.classTps.length ? `<details><summary>${r.classTps.length} Class TP${r.classTps.length === 1 ? '' : 's'}</summary><div style="white-space:normal;max-width:560px;line-height:1.5">${r.classTps.map(esc).join(', ')}</div></details>` : '', l: 1 }] : []),
+    { h: 'Tag', k: 'tag', l: 1 },
     { h: 'Good units (Bin 100)', f: r => r.bold ? `<b>${r.good}</b>` : r.good },
     { h: 'Bin 14 units', f: r => r.b14 ? `<span style="color:${B14COL};font-weight:700">${r.b14}</span>` : '0' },
     ...(haveUc ? [{ h: 'All units under TP', f: r => r.c.total || '' }, { h: 'Other-bin units (not kept)', f: r => r.c.other || '' }] : []),
@@ -1139,9 +1395,9 @@ function renderUnits() {
 function renderUpmMedians() {
   const O = D.overview, labs = Object.keys(O.upm);
   if (!labs.length) { $('#o-minfo').textContent = NA + ': no UPM columns found.'; $('#o-upm').innerHTML = ''; return; }
-  $('#o-minfo').innerHTML = 'Median UPM of good units (outliers beyond median +-3 sigma removed). ' +
-    labs.map(l => `${l}: <b>${esc(O.upm[l].pu)}</b>, target ${O.upm[l].target}`).join('; ') + '.';
-  const med = (l, sel) => { const u = O.upm[l], v = []; if (!u) return null; u.p.forEach((p, i) => { if (sel(p)) v.push(u.x[i]); }); return v.length ? { m: median(v), n: v.length } : null; };
+  $('#o-minfo').innerHTML = 'Median UPM of all good units with a UPM reading (no outlier removal; the +-3 sigma window is used for the UPM-vs-parameter fits only). ' +
+    labs.map(l => `${l}: <b>${esc(O.upm[l].pu)}</b>, target ${O.upm[l].target}`).join('; ') + '.' + subsetNote();
+  const med = (l, sel) => { const u = O.upm[l]; if (!u) return null; const P = Pool(Object.keys(u.st || {}).filter(p => sel(+p)).map(p => u.st[p]), u.hs.k, u.hs.s); return P.n ? { m: P.quant(.5), n: P.n } : null; };
   const cell = (r, l) => r ? `${fmt(r.m, 4)} n=${r.n}; (tgt=${O.upm[l].target})` : NA;
   const sels = [...SELS].sort((a, b) => a - b);
   const rows = sels.map(p => ({ name: D.programs[p].name, tag: D.programs[p].tag, v: Object.fromEntries(labs.map(l => [l, med(l, q => q === p)])) }));
@@ -1176,12 +1432,12 @@ function renderUpmDist() {
     const h = document.createElement('h4');
     h.textContent = `${upmLabel(u.pu, l)}, target ${u.target}`;
     panel.appendChild(h);
-    const gs = progs.map(p => { const v = []; u.p.forEach((q, i) => { if (q === p) v.push(u.x[i]); }); return { p, v: sortedNum(v) }; }).filter(g => g.v.length);
+    const gs = progs.map(p => { const v = []; u.p.forEach((q, i) => { if (q === p) v.push(u.x[i]); }); return { p, v: sortedNum(v), P: Pool(u.st && u.st[p] ? [u.st[p]] : [], u.hs.k, u.hs.s) }; }).filter(g => g.P.n);
     if (!gs.length) { const d = document.createElement('div'); noData(d, NA + ' for the selected programs.'); panel.appendChild(d); return; }
-    const all = gs.flatMap(g => g.v);
-    const bpts = (u.b14 ? u.b14.p.map((q, i) => ({ p: q, y: u.b14.x[i] })) : []).filter(t => gs.some(g => g.p === t.p));
+    gs.forEach(g => { g.bx = g.P.box(); });
+    const bpts = (SHOW_B14 && u.b14 ? u.b14.p.map((q, i) => ({ p: q, y: u.b14.x[i] })) : []).filter(t => gs.some(g => g.p === t.p));
     let ylo = u.target, yhi = u.target;
-    for (const v of all) { if (v < ylo) ylo = v; if (v > yhi) yhi = v; }
+    for (const g of gs) { for (const v of g.v) { if (v < ylo) ylo = v; if (v > yhi) yhi = v; } if (g.bx.min < ylo) ylo = g.bx.min; if (g.bx.max > yhi) yhi = g.bx.max; }
     for (const t of bpts) { if (t.y < ylo) ylo = t.y; if (t.y > yhi) yhi = t.y; }
     const pad = (yhi - ylo) * 0.06 || 0.01; ylo -= pad; yhi += pad;
     const row = document.createElement('div'), cq = document.createElement('div'), cb = document.createElement('div'), ch = document.createElement('div'), ct = document.createElement('div');
@@ -1191,9 +1447,9 @@ function renderUpmDist() {
     // normal quantile plot
     const H = 250, Mq = { l: 48, r: 6, t: 14, b: 38 }, zr = [-3.5, 3.5], WQ = 210;
     const pts = [];
-    gs.forEach(g => {
-      const n = g.v.length, step = Math.max(1, Math.floor(n / 300));
-      for (let i = 0; i < n; i += step) pts.push({ z: normInv((i + 0.5) / n), y: g.v[i], p: g.p });
+    gs.forEach(g => {   // normal quantile plot of the full distribution: quantiles of every unit, not of the drawn subset
+      const n = g.P.n, m = Math.min(n, 300);
+      for (let i = 0; i < m; i++) pts.push({ z: normInv((i + 0.5) / m), y: g.P.quant((i + 0.5) / m), p: g.p });
     });
     const fq = frame(cq, WQ, H, Mq, zr, [ylo, yhi], {
       xlab: 'Normal quantile', ylab: l + ' normalized UPM',
@@ -1205,13 +1461,12 @@ function renderUpmDist() {
     });
     for (const t of [-3, -2, -1, 0, 1, 2, 3]) el('text', { x: fq.x(t), y: H - Mq.b + 14, 'text-anchor': 'middle', 'font-size': 11, fill: '#44546a' }, fq.svg, t);
     el('line', { x1: Mq.l, x2: WQ - Mq.r, y1: fq.y(u.target), y2: fq.y(u.target), stroke: '#c0392b', 'stroke-dasharray': '5,3' }, fq.svg);
-    const mu = all.reduce((a, v) => a + v, 0) / all.length, sd = Math.sqrt(all.reduce((a, v) => a + (v - mu) * (v - mu), 0) / Math.max(1, all.length - 1));
+    const PA = Pool(gs.map(g => g.P.B), u.hs.k, u.hs.s), mu = PA.mean(), sd = PA.sd();
     el('line', { x1: fq.x(zr[0]), x2: fq.x(zr[1]), y1: fq.y(mu + sd * zr[0]), y2: fq.y(mu + sd * zr[1]), stroke: '#c0392b', 'stroke-width': 1.2, 'clip-path': fq.clip }, fq.svg);
     pts.forEach(q => el('circle', { cx: fq.x(q.z), cy: fq.y(q.y), r: 2.4, fill: PAL[q.p % 10], 'fill-opacity': 0.65 }, fq.svg));
     bpts.forEach(t => {   // z of a Bin 14 unit = its rank inside the good units of the same program
-      const g = gs.find(x => x.p === t.p); let k = 0;
-      while (k < g.v.length && g.v[k] < t.y) k++;
-      asterisk(fq.svg, fq.x(normInv(Math.min(0.999, Math.max(0.001, (k + 0.5) / (g.v.length + 1))))), fq.y(t.y), 5.5);
+      const g = gs.find(x => x.p === t.p), k = g.P.below(t.y);
+      asterisk(fq.svg, fq.x(normInv(Math.min(0.999, Math.max(0.001, (k + 0.5) / (g.P.n + 1))))), fq.y(t.y), 5.5);
     });
     // outlier box plot, same y axis
     const Wb = 20 + gs.length * 26, Mb = { l: 6, r: 6, t: 14, b: 38 };
@@ -1220,23 +1475,21 @@ function renderUpmDist() {
       hover: (f, c) => {
         const g = gs[Math.floor(c.dx)];
         if (!g) return null;
-        return { extra: [D.programs[g.p].name, `n ${g.v.length}   min ${fmtN(g.v[0])}   max ${fmtN(g.v[g.v.length - 1])}`,
-          `Q1 ${fmtN(quant(g.v, .25))}   median ${fmtN(quant(g.v, .5))}   Q3 ${fmtN(quant(g.v, .75))}`] };
+        return { extra: [D.programs[g.p].name, `n ${g.bx.n}   min ${fmtN(g.bx.min)}   max ${fmtN(g.bx.max)}`,
+          `Q1 ${fmtN(g.bx.q1)}   median ${fmtN(g.bx.med)}   Q3 ${fmtN(g.bx.q3)}`] };
       }
     });
     gs.forEach((g, i) => {
-      const cx = fb.x(i + 0.5), bw = 14, q1 = quant(g.v, .25), q2 = quant(g.v, .5), q3 = quant(g.v, .75), iqr = q3 - q1;
+      const cx = fb.x(i + 0.5), bw = 14, q1 = g.bx.q1, q2 = g.bx.med, q3 = g.bx.q3, iqr = q3 - q1;
       bpts.filter(t => t.p === g.p).forEach((t, k) => asterisk(fb.svg, cx + (((k % 5) - 2) * 3), fb.y(t.y), 5));
-      const inF = g.v.filter(t => t >= q1 - 1.5 * iqr && t <= q3 + 1.5 * iqr);
-      el('line', { x1: cx, x2: cx, y1: fb.y(inF[0]), y2: fb.y(inF[inF.length - 1]), stroke: '#222' }, fb.svg);
+      el('line', { x1: cx, x2: cx, y1: fb.y(g.bx.lw), y2: fb.y(g.bx.uw), stroke: '#222' }, fb.svg);
       el('rect', { x: cx - bw / 2, y: fb.y(q3), width: bw, height: Math.max(1, fb.y(q1) - fb.y(q3)), fill: PAL[g.p % 10], 'fill-opacity': 0.3, stroke: '#222' }, fb.svg);
       el('line', { x1: cx - bw / 2, x2: cx + bw / 2, y1: fb.y(q2), y2: fb.y(q2), stroke: '#000', 'stroke-width': 2 }, fb.svg);
       g.v.filter(t => t < q1 - 1.5 * iqr || t > q3 + 1.5 * iqr).forEach(t => el('circle', { cx, cy: fb.y(t), r: 2, fill: 'none', stroke: PAL[g.p % 10] }, fb.svg));
     });
     el('line', { x1: Mb.l, x2: Wb - Mb.r, y1: fb.y(u.target), y2: fb.y(u.target), stroke: '#c0392b', 'stroke-dasharray': '5,3' }, fb.svg);
     // histogram (stacked by program)
-    const NB = 24, bwid = (yhi - ylo) / NB, cnt = gs.map(() => new Array(NB).fill(0));
-    gs.forEach((g, gi) => g.v.forEach(t => { cnt[gi][Math.min(NB - 1, Math.max(0, Math.floor((t - ylo) / bwid)))]++; }));
+    const NB = 24, bwid = (yhi - ylo) / NB, cnt = gs.map(g => g.P.bins(ylo, bwid, NB));
     const tot = Array.from({ length: NB }, (_, k) => cnt.reduce((a, c) => a + c[k], 0)), mx = Math.max(...tot);
     const Wh = WQ + Wb, Mh = { l: 48, r: 6, t: 14, b: 54 }, HH = 206;
     const fh = frame(ch, Wh, HH, Mh, [ylo, yhi], [0, mx * 1.08], {
@@ -1260,10 +1513,9 @@ function renderUpmDist() {
     }
     el('line', { x1: fh.x(u.target), x2: fh.x(u.target), y1: Mh.t, y2: HH - Mh.b, stroke: '#c0392b', 'stroke-dasharray': '5,3' }, fh.svg);
     // summary statistics
-    const stat = g => { const n = g.v.length, m = g.v.reduce((a, v) => a + v, 0) / n, s = n > 1 ? Math.sqrt(g.v.reduce((a, v) => a + (v - m) * (v - m), 0) / (n - 1)) : null;
-      return { name: shortProg(g.p), n, m, s, med: quant(g.v, .5), min: g.v[0], max: g.v[n - 1] }; };
-    const srows = gs.map(stat);
-    if (gs.length > 1) srows.push({ ...stat({ p: gs[0].p, v: sortedNum(all) }), name: 'All selected' });
+    const stat = (P, name) => ({ name, n: P.n, m: P.mean(), s: P.sd(), med: P.quant(.5), min: P.B.x0, max: P.B.x1 });
+    const srows = gs.map(g => stat(g.P, shortProg(g.p)));
+    if (gs.length > 1) srows.push(stat(PA, 'All selected'));
     ct.innerHTML = table(srows, [{ h: 'Program', k: 'name', l: 1 }, { h: 'N', k: 'n' }, { h: 'Mean', f: r => fmt(r.m, 4) }, { h: 'Std dev', f: r => fmt(r.s, 4) },
       { h: 'Median', f: r => fmt(r.med, 4) }, { h: 'Min', f: r => fmt(r.min, 4) }, { h: 'Max', f: r => fmt(r.max, 4) }]);
   });
@@ -1295,14 +1547,15 @@ function renderCap() {
     b14: (s.b14 || []).filter(d => inSel(d[1]) && d[2] !== null && d[0] > 0).map(d => ({ x: d[2], y: d[0], p: d[1], u: d[3] }))
   });
   const labels = ['UPM >= target and SICC <= PreSi target', 'UPM >= target and SICC > PreSi target', 'UPM < target and SICC <= PreSi target', 'UPM < target and SICC > PreSi target'];
-  const qRows = p => {
-    const pp = pts.filter(d => p === null ? true : d[1] === p), q = [0, 0, 0, 0];
-    pp.forEach(d => { q[(d[2] >= s.target ? 0 : 2) + (d[0] <= pv(t) ? 0 : 1)]++; });
-    return pp.length ? labels.map((l, i) => ({ l, n: q[i], tot: pp.length })) : [];
+  const qRows = p => {   // counts over every unit that has a UPM reading and a SICC value (computed by the generator), not over the drawn points
+    const per = ((s.qd || {})[t.domain] || {})[pid] || {}, q = [0, 0, 0, 0];
+    Object.keys(per).forEach(k => { if (p === null ? inSel(+k) : +k === p) per[k].forEach((c, i) => { q[i] += c; }); });
+    const tot = q[0] + q[1] + q[2] + q[3];
+    return tot ? labels.map((l, i) => ({ l, n: q[i], tot })) : [];
   };
   const fitTxt = p => { const ft = siccStat(s, p); return ft && ft.at !== undefined ? `fit @ UPM target ${fmt(ft.at, 3)} (R2 ${fmt(ft.r2, 3)}${ft.extrap ? ', extrapolated' : ''})` : 'no fit (too few points)'; };
   $('#o-cq').innerHTML = table(partition(qRows, true, fitTxt), [{ h: 'Region', k: 'l', l: 1 }, { h: 'Units', k: 'n' },
-    { h: '% of plotted', f: r => fmt(100 * r.n / r.tot, 1) }]);
+    { h: '% of units', f: r => fmt(100 * r.n / r.tot, 1) }]);
 }
 function renderFlow() {
   const O = D.overview, R = O.rel || {}, ps = Object.keys(R).map(Number).filter(p => inSel(p)).sort((a, b) => a - b);
@@ -1694,7 +1947,7 @@ function moveFlag(i, dir) {
   FO.order = [...keys, ...FO.order.filter(k => !keys.includes(k))];
   saveFO(); renderIssues();
 }
-const HCOLS = [['Vmin', f => f.par === 'Vmin' && f.c !== 1], ['SICC', f => f.par === 'SICC'], ['DTS', f => f.par === 'DTS'], ['PreSi gap', f => f.c === 1]];
+const HCOLS = [['Vmin', f => f.par === 'Vmin' && f.c !== 1], ['SICC', f => f.par === 'SICC'], ['CDYN', f => f.par === 'CDYN'], ['DTS', f => f.par === 'DTS'], ['PreSi gap', f => f.c === 1]];
 let HSEL = null;        // heat-map drill down {dom, col}
 let ISS_VIEW = [];
 function issuesCsv() {
@@ -1761,6 +2014,7 @@ function renderIssues() {
   });
   ISS_VIEW = view; ISS_ALL = groups;
   $('#i-hf').innerHTML = HSEL ? `<span class="chip" style="background:#0b5cad">${esc(HSEL.dom)} / ${HCOLS[HSEL.col][0]} <a href="#" id="i-hclr" style="color:#fff">x</a></span>` : '';
+  $('#tt-hf').innerHTML = HSEL ? `<span class="chip" style="background:#0b5cad">Heat map: ${esc(HSEL.dom)} / ${HCOLS[HSEL.col][0]} <a href="#" id="tt-hclr" style="color:#fff">x</a></span>` : '';
   const LIM = 400, shown = view.slice(0, LIM);
   $('#i-count').textContent = `${view.length} flag group(s) of ${groups.length}` + (view.length > LIM ? `; first ${LIM} shown (narrow the filters)` : '') +
     '. One row = one flag across the ticked TPs; the row shows the latest TP, chips list every TP that is flagged (colour = severity). ' +
@@ -1779,6 +2033,7 @@ function renderIssues() {
   renderUpm();
   renderReg(groups);
   applyMode();
+  renderTracking(groups);
   $('#i-cfg').innerHTML = `Statistics come from the per-unit data of this report. Vmin = value at the UPM target (UPM fit; median when R2 is weak), pooled over cores. ` +
     `Shift = difference between consecutive released TPs, flagged when it exceeds the threshold <b>and</b> ${IC.shift_z} standard errors (MAD based). ` +
     `Distribution checks need at least ${IC.dist_min_n} points; bimodality = two modes in a smoothed density (smoothing never finer than the data quantisation), valley/peak &le; ${IC.bm_valley}, minor mode &ge; ${IC.bm_minor_mass * 100}% of the units. ` +
@@ -1868,6 +2123,134 @@ function regFromFlag(f) {
   return { id: 'u' + Date.now(), subject: 'Testing', die: f.die, domain: f.d, issue: f.t + (f.w && f.c !== 1 ? ' - ' + f.w : ''), freq: where ? where[1] + ' GHz' : '', status: 'Open',
     motivation: '', data: f.nt, next: '', timeline: '', units: '', owner: '', doms: f.d, pars: f.par, types: f.t };
 }
+/* ---- Parametric dashboard: the tracking table (replaces the flags table; linked to the heat map) ---- */
+const TT = D0.tracking || { rows: [], tolerance: 0.1 };
+const TT_KEY = 'nvlax_tracking_notes_v1';
+let TT_NOTES = {};
+try { TT_NOTES = JSON.parse(localStorage.getItem(TT_KEY) || '{}') || {}; } catch (e) { TT_NOTES = {}; }
+let TT_P = null, TT_VIEW = [];
+const sf2 = v => v === null || v === undefined || !isFinite(v) ? '' : v === 0 ? '0' : String(Number(Number(v).toPrecision(2)));
+const TT_UNIT = { Vmin: 'V', SICC: 'A', CDYN: 'nF' };
+function ttMatch(r, f) {
+  if (r.s === 'Vmin') {
+    if (f.par === 'Vmin' && f.c !== 1) return f.w === String(r.f) + ' GHz';
+    return f.par === 'PreSi' && String(f.t).startsWith('Vmin');
+  }
+  if (r.s === 'SICC') return f.par === 'SICC' || (f.par === 'PreSi' && String(f.t).startsWith('SICC'));
+  return f.par === 'CDYN';
+}
+const ttKey = r => (D0.programs[r.p] ? D0.programs[r.p].name : r.p) + '|' + r.s + '|' + r.d + '|' + (r.c || '');
+function ttFlagsOf(r, groups) {
+  return groups.filter(x => x.flags.some(f => f.p === r.p && f.d === r.d && ttMatch(r, f)));
+}
+function ttHot(r) {
+  if (!HSEL) return null;
+  const nm = HCOLS[HSEL.col][0];
+  if (r.d !== HSEL.dom) return false;
+  return nm === 'PreSi gap' || nm === r.s;
+}
+function ttGapState(g, tol) { return g === null || g === undefined ? 'none' : g > tol ? 'hi' : g < -tol ? 'lo' : 'ok'; }
+function ttRow(r, groups, span) {
+  const fl = ttFlagsOf(r, groups), hot = ttHot(r), k = ttKey(r), nt = TT_NOTES[k] || {};
+  const sev = fl.length ? Math.max(...fl.map(x => x.sev)) : 0;
+  const g = r.gap, tol = TT.tolerance || 0.1, st = ttGapState(g, tol);
+  const gcell = st === 'none' ? '<td class="gap"></td>' : (() => {
+    const half = Math.min(Math.abs(g) / 0.25, 1) * 50, pos = g >= 0 ? `left:50%;width:${half.toFixed(1)}%` : `right:50%;width:${half.toFixed(1)}%`;
+    const mv = r.gmv === null || r.gmv === undefined ? '' : ` <small>${r.gmv > 0 ? '+' : ''}${Math.round(r.gmv)} mV</small>`;
+    return `<td class="gap ${st}"><span class="ttrk"><i class="ttb" style="${pos}"></i></span><b>${g > 0 ? '+' : ''}${sf2(g * 100)}%</b>${mv}</td>`;
+  })();
+  const flc = fl.length ? `<span class="ttfl" data-k="${esc(k)}" style="background:${SEVC[sev]}" title="${esc(fl.map(x => x.rep.t).join('; '))}">${fl.length}</span>` : '';
+  const cls = [span ? 'first' : '', hot === null ? '' : hot ? 'ttsel' : 'ttdim'].filter(Boolean).join(' ');
+  const mark = r.pm === 'floor' ? '<sup title="Truncated at the Pre-Si Vmin floor @sense (no extrapolation below the curve)">fl</sup>'
+    : r.pm === 'extrapolated' ? '<sup title="Above the Pre-Si curve end: linear extension of the last curve segment">ex</sup>' : '';
+  const pre = r.pre === null || r.pre === undefined ? '<td class="ttnone">No Pre-Si</td>'
+    : `<td class="ttpre${mark ? ' est' : ''}" title="${esc(r.pm || '')}">${sf2(r.pre)}${mark}</td>`;
+  const note = f => `<td class="tn"><input type="text" class="${nt[f] ? 'filled' : ''}" data-k="${esc(k)}" data-f="${f}" value="${esc(nt[f] || '')}" title="${esc(nt[f] || '')}" placeholder="${f === 'next' ? 'next steps' : 'help needed'}"></td>`;
+  return `<tr${cls ? ` class="${cls}"` : ''} data-k="${esc(k)}">${span ? `<td class="ttd" rowspan="${span}">${esc(r.d)}</td>` : ''}<td class="l">${esc(r.c || '')}</td><td class="l">${esc(r.fl || '')}</td>` +
+    `<td>${sf2(r.f)}</td>${pre}` +
+    `<td title="${r.pom === 'm' ? 'median (weak or no UPM fit)' : 'value at UPM target (fit)'}"><b>${sf2(r.post)}</b>${r.pom === 'm' ? '<sup>m</sup>' : ''}</td>${gcell}` +
+    (r.s === 'Vmin' ? `<td>${r.gb === null || r.gb === undefined ? '' : sf2(r.gb)}</td>` : '') +
+    `<td class="l">${esc(r.lim || '')}</td>` + (r.s === 'SICC' ? `<td>${r.s2t === null || r.s2t === undefined ? '' : sf2(r.s2t)}</td>` : '') +
+    `<td>${r.n || ''}</td><td>${flc}</td>${note('next')}${note('help')}</tr>`;
+}
+function ttRows(rs, groups) {
+  let i = 0, out = '';
+  while (i < rs.length) {
+    let j = i;
+    while (j < rs.length && rs[j].d === rs[i].d) j++;
+    for (let x = i; x < j; x++) out += ttRow(rs[x], groups, x === i ? j - i : 0);
+    i = j;
+  }
+  return out;
+}
+function renderTracking(groups) {
+  const tps = [...SEL0].sort((a, b) => irk(a) - irk(b) || a - b);
+  const have = new Set(TT.rows.map(r => r.p));
+  const avail = tps.filter(p => have.has(p));
+  const sel = $('#tt-tp');
+  if (TT_P === null || !avail.includes(TT_P)) TT_P = avail.length ? avail[avail.length - 1] : null;
+  sel.innerHTML = avail.map(p => `<option value="${p}"${p === TT_P ? ' selected' : ''}>${esc(D0.programs[p].name)}</option>`).join('');
+  if (!avail.length) {
+    TT_VIEW = [];
+    $('#tt-sum').className = ''; $('#tt-sum').textContent = 'Tick at least one test program in the header to see its tracking table.';
+    $('#tt-main').innerHTML = ''; $('#tt-foot').textContent = ''; return;
+  }
+  const prog = D0.programs[TT_P], rows = TT.rows.filter(r => r.p === TT_P);
+  TT_VIEW = rows;
+  const hasGb = rows.some(r => r.gb !== null && r.gb !== undefined), cross = !!(prog && prog.cross);
+  const tol = TT.tolerance || 0.1, cnt = { hi: 0, ok: 0, lo: 0, none: 0 };
+  rows.forEach(r => cnt[ttGapState(r.gap, tol)]++);
+  const sums = $('#tt-sum');
+  sums.className = 'ttsumbar';
+  sums.innerHTML = `<div><b>${esc(prog.name)}</b>${cross ? ' (cross-product: no Pre-Si reference)' : ''} &middot; <b>${rows.length}</b> parameters &middot; <span class="tthi">${cnt.hi} above +${sf2(tol * 100)}%</span> &middot; ` +
+    `<span>${cnt.ok} within &plusmn;${sf2(tol * 100)}%</span> &middot; <span class="ttlo">${cnt.lo} below &minus;${sf2(tol * 100)}%</span> &middot; <span class="ttnone">${cnt.none} not comparable (no Pre-Si)</span></div>` +
+    `<div class="ttleg"><span><i style="background:#e00000"></i>more than ${sf2(tol * 100)}% above Pre-Si</span><span><i style="background:#1f77b4"></i>more than ${sf2(tol * 100)}% below Pre-Si</span>` +
+    `<span><i style="background:#a9bbd0"></i>within &plusmn;${sf2(tol * 100)}%</span><span><sup>fl</sup> truncated at Vmin floor @sense &nbsp;<sup>ex</sup> above curve end, extended</span></div>` +
+    `<div class="tthint">Values with 2 significant figures. Gap = (Post-Si - Pre-Si) / Pre-Si. Click a heat-map cell to highlight its rows here and list its flags below; click a flag count to see the flags of a row. Next steps / Help needed are stored only in this browser (use Export notes CSV).</div>`;
+  const sec = s => rows.filter(r => r.s === s);
+  const head = (s, extra) => `<tr><th class="l">Domain</th><th class="l">Corner</th><th class="l">Flow</th><th>Freq [GHz]</th><th>Pre-Si [${TT_UNIT[s]}]</th><th>Post-Si [${TT_UNIT[s]}]</th><th class="l">Gap vs Pre-Si</th>` +
+    (s === 'Vmin' ? '<th title="FV_MODEL - carry-forward Vmin, median over units">Total GB [mV]</th>' : '') + '<th class="l">Limiter</th>' + (s === 'SICC' ? '<th title="System at ref / Tester at ref">S2T</th>' : '') +
+    '<th>N</th><th>Flags</th><th class="l">Next steps</th><th class="l">Help needed</th></tr>';
+  const panel = (title, s) => sec(s).length ? `<div><h4>${title}</h4><div class="tbl" style="max-height:none"><table>${head(s)}${ttRows(sec(s), groups)}</table></div></div>` : '';
+  $('#tt-main').innerHTML = panel('Vmin at UPM target', 'Vmin') + panel('SICC at UPM target', 'SICC') + panel('CDYN (system at ref)', 'CDYN');
+  const inf = TT.info || TT, cov = (inf.gbCoverage || {})[String(TT_P)];
+  const gbNote = hasGb ? `GB = (FV_MODEL - Vmin) per corner, median over units${cov && cov[0] < cov[1] ? ` (FV_MODEL data for ${cov[0]} of ${cov[1]} units of this TP)` : ''}. `
+    : cov && cov[0] > 0 ? `GB not available for this TP (FV_MODEL data for ${cov[0]} of ${cov[1]} units, none usable at the corner frequencies). `
+    : 'GB not available for this TP (no FV_MODEL data for its units: not in its pull and not back-filled). ';
+  $('#tt-foot').innerHTML = gbNote +
+    `Pre-Si: ${esc(TT.preSiModel || '')} model${typeof presiOne === 'function' && presiOne() && TT.preSiModel && String(presiOne()) !== String(TT.preSiModel) ? ' (the table always uses this model, not the one selected in the header)' : ''}. ` +
+    '<sup>m</sup> = median (weak or missing UPM fit). Heat-map PreSi flags use the 15 mV / 10% thresholds of the detection rules; the gap column uses the +/-' + sf2((TT.tolerance || 0.1) * 100) + '% tolerance.';
+  $('#tt-st').textContent = '';
+}
+function ttCsv() {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const out = [['Program', 'Section', 'Domain', 'Corner', 'Flow', 'Freq GHz', 'Pre-Si', 'Post-Si', 'Gap %', 'GB mV', 'Limiter', 'S2T', 'N', 'Next steps', 'Help needed']];
+  for (const r of TT_VIEW) {
+    const nt = TT_NOTES[ttKey(r)] || {};
+    out.push([D0.programs[r.p].name, r.s, r.d, r.c, r.fl, sf2(r.f), sf2(r.pre), sf2(r.post), r.gap === null || r.gap === undefined ? '' : sf2(r.gap * 100), sf2(r.gb), r.lim, sf2(r.s2t), r.n, nt.next || '', nt.help || '']);
+  }
+  return out.map(r => r.map(q).join(',')).join('\r\n');
+}
+function ttNotesCsv() {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  return [['Key (program|section|domain|corner)', 'Next steps', 'Help needed'], ...Object.entries(TT_NOTES).filter(([, v]) => v.next || v.help).map(([k, v]) => [k, v.next || '', v.help || ''])]
+    .map(r => r.map(q).join(',')).join('\r\n');
+}
+function ttPop(el, key) {
+  const r = TT_VIEW.find(x => ttKey(x) === key), pop = $('#tt-pop');
+  if (!r) return;
+  const fl = ttFlagsOf(r, ISS_ALL);
+  pop.innerHTML = `<b>${esc(r.d)} ${esc(r.c || '')} ${esc(r.s)}</b> <a href="#" id="tt-pc" style="float:right">close</a>` + fl.map((x, i) => {
+    const f = x.rep;
+    return `<div class="pr"><span class="sevb" style="background:${SEVC[x.sev]}">${SEVN[x.sev]}</span> <b>${esc(f.t)}</b> ${esc(f.w)}<br>${esc(f.nt)}<br>` +
+      (x.reg >= 0 ? `<span class="known">Known</span>: ${esc(REG[x.reg].issue)}` : `<span class="newf">New</span>${EDIT ? ` <button class="ibtn ttreg" data-g="${ISS_ALL.indexOf(x)}">+ register</button>` : ''}`) +
+      ` <button class="ibtn ttjump" data-g="${ISS_ALL.indexOf(x)}">open tab</button></div>`;
+  }).join('');
+  const b = el.getBoundingClientRect();
+  pop.style.display = 'block';
+  pop.style.left = Math.max(8, Math.min(window.scrollX + b.left, window.scrollX + document.documentElement.clientWidth - 540)) + 'px';
+  pop.style.top = (window.scrollY + b.bottom + 4) + 'px';
+}
 function issueJump(f) {
   const tab = f.par === 'Vmin' || (f.par === 'PreSi' && f.t.startsWith('Vmin')) ? 'vmin' : f.par === 'DTS' ? 'dts' : f.par === 'SICC' || f.par === 'PreSi' ? 'sicc' : 'ovw';
   document.querySelector(`nav button[data-t="${tab}"]`).click();
@@ -1895,6 +2278,29 @@ function initIssues() {
     renderIssues();
   };
   $('#i-hf').onclick = e => { if (e.target.id === 'i-hclr') { e.preventDefault(); HSEL = null; renderIssues(); } };
+  $('#tt-hf').onclick = e => { if (e.target.id === 'tt-hclr') { e.preventDefault(); HSEL = null; renderIssues(); } };
+  $('#tt-tp').onchange = e => { TT_P = +e.target.value; renderIssues(); };
+  $('#tt-csv').onclick = () => download('nvlax_tracking_table.csv', ttCsv(), 'text/csv');
+  $('#tt-notes').onclick = () => download('nvlax_tracking_notes.csv', ttNotesCsv(), 'text/csv');
+  $('#tt-main').oninput = e => {
+    const t = e.target; if (t.tagName !== 'INPUT' || !t.dataset.k) return;
+    (TT_NOTES[t.dataset.k] = TT_NOTES[t.dataset.k] || {})[t.dataset.f] = t.value;
+    t.classList.toggle('filled', t.value !== ''); t.title = t.value;
+    try { localStorage.setItem(TT_KEY, JSON.stringify(TT_NOTES)); $('#tt-st').textContent = 'Saved in this browser at ' + new Date().toLocaleTimeString(); }
+    catch (err) { $('#tt-st').textContent = 'Could not save in this browser (storage blocked): use Export notes CSV.'; }
+  };
+  $('#tt-main').onclick = e => {
+    const b = e.target.closest('.ttfl'); if (!b) return;
+    e.stopPropagation(); ttPop(b, b.dataset.k);
+  };
+  $('#tt-pop').onclick = e => {
+    if (e.target.id === 'tt-pc') { e.preventDefault(); $('#tt-pop').style.display = 'none'; return; }
+    const g = e.target.closest('[data-g]'); if (!g) return;
+    const x = ISS_ALL[+g.dataset.g]; if (!x) return;
+    if (g.classList.contains('ttreg')) { if (EDIT) { REG.push(regFromFlag(x.rep)); saveReg(); $('#tt-pop').style.display = 'none'; renderIssues(); } }
+    else { $('#tt-pop').style.display = 'none'; issueJump(x.rep); }
+  };
+  document.addEventListener('click', e => { const p = $('#tt-pop'); if (p.style.display !== 'none' && !p.contains(e.target)) p.style.display = 'none'; });
   $('#i-ford').onclick = () => { if (!EDIT) return; FO = { sev: {}, order: [] }; saveFO(); renderIssues(); };
   $('#i-rpub').onclick = savePublishFile;
   $('#i-edit').onclick = () => { EDIT = !EDIT; REG = loadReg(); FO = loadFO(); renderIssues(); };
@@ -1997,10 +2403,10 @@ function renderStamp() {
 function renderFoot() {
   renderStamp();
   const s = D.status, u = s.upm.map(x => `${x.pu}: ${x.available ? 'UPM ok' : '<b class="warn">UPM missing</b>'}`).join(' | ');
-  const out = Object.entries(s.upmOutliers).map(([k, v]) => `${k} ${v.excluded}/${v.valid} excluded (UPM outside median+-3sigma)`).join('; ');
+  const out = Object.entries(s.upmOutliers).map(([k, v]) => `${k}: ${v.excluded} of ${v.valid} units lie outside median+-3sigma of UPM; they stay in every count and median and are left out of the UPM-vs-parameter fits only`).join('; ');
   $('#foot').innerHTML = `Input: ${esc(s.input)} (modified ${s.modified}); generated ${s.generated}; rows used ${s.rowsUsed}/${s.rowsTotal}` +
     (s.programFilter ? `; program filter ${esc(s.programFilter)}` : '') +
-    (s.sampled ? `<br><b class="warn">Sampled</b>: per-unit plots and fits use a deterministic fair-share sample of ${s.unitsShown} of ${s.rowsUsed} units (cap ${s.maxUnits}); unit counts, flow matrix and limiter tabs use every unit.` : '') +
+    (s.sampled ? `<br><b class="warn">Plot subset</b>: the scatter / strip plots draw a deterministic random subset of ${s.unitsShown} of ${s.rowsUsed} units (cap ${s.maxUnits}); every statistic (n, fits, medians, percentiles, box plots, tables, quadrant counts, issue flags) uses all ${s.rowsUsed} units.` : '') +
     `<br>Columns: Vmin ${s.columns.vmin}, ILAS limiter ${s.columns.ilasVmin}, SICC at-ref ${s.columns.siccAtRef}, SICC raw class value ${s.columns.siccRawValue}, DTS ${s.columns.dts}` +
     `<br>${u}${out ? '<br>' + out : ''}<br>Official-TP tokens: ${s.officialTokens.join(', ')}` +
     ' (programs outside this list are tagged standard-name / other; NVLHX / NVLP / NVLS programs are cross-product and start unticked).';
@@ -2090,7 +2496,9 @@ async function exportPpt() {
     const payload = {
       meta: { generated: new Date().toISOString(), source: D0.status.input, presiModel: presiLabel(), agg: AGG, showDown: SHOW_DOWN,
         programs: selProgs().map(p => ({ name: D.programs[p].name, tag: D.programs[p].tag })) },
-      overview, domains, sicc
+      overview, domains, sicc,
+      tracking: TT_P === null ? null : { program: D0.programs[TT_P].name, preSiModel: TT.preSiModel || '', tolerance: TT.tolerance || 0.1,
+        rows: TT.rows.filter(r => r.p === TT_P) }
     };
     say('Building the PowerPoint...');
     let res;
@@ -2114,12 +2522,46 @@ $('#ppt-btn').onclick = exportPpt;
 /* The button exists only for members of the allowed distribution list: it stays hidden until the local export service confirms the signed-in user's membership. */
 fetch(PPT_URL + '/ping').then(r => r.json()).then(j => { if (j && j.member === true) $('#ppt-btn').classList.remove('off'); }).catch(() => {});
 /*__PPT_END__*/
+let PET_LOADED = false;
+function loadPet() {
+  if (PET_LOADED) return;
+  PET_LOADED = true;
+  const fr = $('#pet-frame'), msg = $('#pet-msg');
+  const fail = e => { PET_LOADED = false; msg.innerHTML = 'SICC-PET report not available (' + esc(String(e && e.message || e)) + '). <a href="' + (location.protocol.startsWith('http') ? '/report/pet-sicc/' : 'PET_SICC_LATEST.html') + '" target="_blank">Open it in a new window</a>.'; };
+  if (location.protocol.startsWith('http')) {
+    /* the site forbids framing (X-Frame-Options), so the page is fetched same-origin and shown from memory */
+    fetch('/report/pet-sicc/', { credentials: 'same-origin' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(t => { fr.srcdoc = t; msg.style.display = 'none'; }).catch(fail);
+  } else {
+    fr.onload = () => { msg.style.display = 'none'; };
+    fr.onerror = fail;
+    fr.src = /PPT-enabled/i.test(decodeURIComponent(location.pathname)) ? '../PET_SICC_LATEST.html' : 'PET_SICC_LATEST.html';
+  }
+}
+let SORTCDYN_LOADED = false;
+function loadSortCdyn() {
+  if (SORTCDYN_LOADED) return;
+  SORTCDYN_LOADED = true;
+  const fr = $('#sortcdyn-frame'), msg = $('#sortcdyn-msg');
+  const fail = e => { SORTCDYN_LOADED = false; msg.innerHTML = 'Sort CDYN report not available (' + esc(String(e && e.message || e)) + '). <a href="' + (location.protocol.startsWith('http') ? '/report/sort-cdyn/' : 'SORT_CDYN_LATEST.html') + '" target="_blank">Open it in a new window</a>.'; };
+  if (location.protocol.startsWith('http')) {
+    fetch('/report/sort-cdyn/', { credentials: 'same-origin' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(t => { fr.srcdoc = t; msg.style.display = 'none'; }).catch(fail);
+  } else {
+    fr.onload = () => { msg.style.display = 'none'; };
+    fr.onerror = fail;
+    fr.src = /PPT-enabled/i.test(decodeURIComponent(location.pathname)) ? '../SORT_CDYN_LATEST.html' : 'SORT_CDYN_LATEST.html';
+  }
+}
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.t));
+  if (b.dataset.t === 'pet') loadPet();
+  if (b.dataset.t === 'sortcdyn') loadSortCdyn();
 });
 ['#v-dom', '#v-f', '#v-core'].forEach(i => $(i).onchange = renderVminAll);
 $('#v-down').onclick = () => { SHOW_DOWN = !SHOW_DOWN; renderVminAll(); };
+$('#o-b14').onchange = () => { SHOW_B14 = $('#o-b14').checked; renderAll(); };
 ['#s-fam', '#s-meas', '#s-log', '#s-tok', '#s-sub'].forEach(i => $(i).onchange = renderSicc);
 $('#d-dom').onchange = renderDts;
 $('#t-only').onchange = renderTpc;

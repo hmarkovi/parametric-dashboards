@@ -95,6 +95,20 @@ def report_latest_ppt(request):
     return FileResponse(open(f, "rb"), content_type="text/html; charset=utf-8")
 
 
+def report_pet_latest(request):
+    f = release.current()["pet_file"]
+    if not f.is_file():
+        raise Http404("PET SICC report not published")
+    return FileResponse(open(f, "rb"), content_type="text/html; charset=utf-8")
+
+
+def report_sort_cdyn_latest(request):
+    f = release.current()["sort_file"]
+    if not f.is_file():
+        raise Http404("Sort CDYN report not published")
+    return FileResponse(open(f, "rb"), content_type="text/html; charset=utf-8")
+
+
 # ---- APIs ----------------------------------------------------------------------------
 @api
 def api_tps(request):
@@ -195,13 +209,32 @@ def api_comment_delete(request, pk):
 def health(request):
     cfg = settings.NVLAX
     rel = release.current()
+    checks = {}
+    for name, probe in (
+        ("parquet", lambda: len(data.list_tps())),
+        ("published", lambda: _report_file().is_file()),
+        ("pet_sicc", lambda: release.current()["pet_file"].is_file()),
+    ):
+        try:
+            value = probe()
+            checks[name] = {"ok": bool(value), "value": value}
+        except OSError as exc:
+            # The health endpoint is owner-only. Never expose exception messages,
+            # file paths, credentials, or user information in the response.
+            checks[name] = {
+                "ok": False,
+                "error": type(exc).__name__,
+                "winerror": getattr(exc, "winerror", None),
+            }
     return JsonResponse({
         "mode": "release" if cfg.get("DATA_ROOT") else "live",
         "release": rel["id"], "published": rel["published"], "built": rel["built"],
-        "pointer_error": rel["error"], "tps": len(data.list_tps()),
-        "published_found": _report_file().is_file(),
+        "pointer_error": rel["error"], "tps": checks["parquet"].get("value"),
+        "published_found": checks["published"].get("value"),
+        "pet_sicc_found": checks["pet_sicc"].get("value"),
         "ags_enforce": cfg["ACCESS"]["AGS_ENFORCE"],
-    })
+        "checks": checks,
+    }, status=200 if all(check["ok"] for check in checks.values()) else 503)
 
 
 # ---- access requests and allow-list management ---------------------------------------
@@ -266,21 +299,49 @@ def api_access(request):
 @require_POST
 def api_access_add(request):
     """Add Intel emails and/or IDSIDs (comma, semicolon or whitespace separated) as viewers."""
-    raw = str(_json_body(request).get("entries", ""))
+    body = _json_body(request)
+    raw = str(body.get("entries", ""))
     items = [s.lower() for s in re.split(r"[,;\s]+", raw) if s]
     if not items or len(items) > 200:
         raise ValueError("give 1-200 emails or IDSIDs")
-    added, listed, invalid, groups = [], [], [], []
+    expected_kind = body.get("expected_kind")
+    if expected_kind is not None:
+        if expected_kind not in {"person", "group"}:
+            raise ValueError("expected_kind must be person or group")
+        if len(items) != 1 or "@" not in items[0] or not EMAIL_RE.match(items[0]):
+            raise ValueError("typed access grants require exactly one valid email address")
+        if expected_kind == "group" and body.get("confirm_group") is not True:
+            raise ValueError("explicit group confirmation is required")
+
+    added, listed, invalid, groups, unverified = [], [], [], [], []
     for it in items:
         kind = "person"
+        exists = False
         if "@" in it:
             if not EMAIL_RE.match(it):
                 invalid.append(it)
                 continue
-            exists, fields = AllowedUser.objects.filter(email=it).exists(), {"email": it}
-            if not exists and classify_email(it) == "group":
+            existing = AllowedUser.objects.filter(email=it).first()
+            fields = {"email": it}
+            if existing:
+                if expected_kind is not None and existing.kind != expected_kind:
+                    raise ValueError("email is already listed with a different directory type")
+                listed.append(it)
+                continue
+            classified_kind = classify_email(it)
+            if expected_kind is not None and classified_kind != expected_kind:
+                raise ValueError("email was not verified as the selected directory type; no access added")
+            if classified_kind not in {"person", "group"}:
+                unverified.append(it)
+                continue
+            if classified_kind == "group":
+                if expected_kind != "group":
+                    groups.append(it)
+                    continue
                 kind = "group"
         else:
+            if expected_kind is not None:
+                raise ValueError("typed access grants require an email address")
             if not USER_RE.match(it):
                 invalid.append(it)
                 continue
@@ -293,7 +354,10 @@ def api_access_add(request):
         if kind == "group":
             groups.append(it)
     logger.info("access add by %s: %d added", request.nvlax_user, len(added))
-    return JsonResponse({"added": added, "already_listed": listed, "invalid": invalid, "groups": groups})
+    return JsonResponse({
+        "added": added, "already_listed": listed, "invalid": invalid,
+        "groups": groups, "unverified": unverified,
+    })
 
 
 @api

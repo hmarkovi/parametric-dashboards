@@ -34,6 +34,9 @@ param(
     # Optional: after a successful report build, push the report + Parquet store to the Django site data folder as a new release
     # (NVLAX_Parametric\08_django_site\tools\publish_to_site.py). Empty = do not publish. A publish failure never fails the pull.
     [string]$SiteDataDir = "",
+    # After a successful report build, publish it to the website when the site is behind (stage complete store + refresh_snapshot,
+    # gates on, never --force): NVLAX_Parametric\09_stale_report_monitoring\tools\ensure_site_current.py. A failure never fails the pull.
+    [switch]$SkipSitePublish,
     [string]$Python = "C:\Users\hmarkovi\AppData\Local\Programs\Python\Python312\python.exe"
 )
 
@@ -107,6 +110,14 @@ if (-not $SkipReport) {
             $publishScript = Join-Path (Split-Path $scriptsRoot -Parent) "NVLAX_Parametric\08_django_site\tools\publish_to_site.py"
             & $Python $publishScript --site-data $SiteDataDir 2>&1 | Tee-Object -FilePath $log -Append | Out-Host
             if ($LASTEXITCODE -ne 0) { Write-Warning "Site publish did not complete (exit $LASTEXITCODE); the site keeps serving the previous release. See $log" }
+        }
+        elseif (-not $SkipSitePublish) {
+            $ensureScript = Join-Path (Split-Path $scriptsRoot -Parent) "NVLAX_Parametric\09_stale_report_monitoring\tools\ensure_site_current.py"
+            if (Test-Path -LiteralPath $ensureScript) {
+                & $Python $ensureScript 2>&1 | Tee-Object -FilePath $log -Append | Out-Host
+                if ($LASTEXITCODE -ne 0) { Write-Warning "Site publish did not complete (exit $LASTEXITCODE); the site keeps serving the previous release. See $log" }
+            }
+            else { Write-Warning "ensure_site_current.py not found: $ensureScript" }
         }
         Get-ChildItem -LiteralPath $logDir -Filter "daily_report_*.log" |
             Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item -Force -ErrorAction SilentlyContinue

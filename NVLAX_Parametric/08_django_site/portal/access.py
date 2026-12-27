@@ -231,6 +231,9 @@ def resolve_role(username):
         return "owner"
     if username in {u.lower() for u in cfg["VIEWERS"]}:
         return "viewer"
+    owner_lists = cfg.get("OWNER_LISTS", [])
+    if owner_lists and member_of_lists(username, owner_lists, cfg.get("AGS_CACHE_SECONDS", 900)):
+        return "owner"
     row = AllowedUser.objects.filter(idsid=username).first()
     if row:
         return row.role
