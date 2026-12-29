@@ -36,7 +36,11 @@ param(
     [switch]$LegacyBin100Only,
     [switch]$SkipCoverageCheck,
     [switch]$DryRun,
-    [switch]$SkipRecovery
+    [switch]$SkipRecovery,
+    # After the checks/recovery, make sure the website serves the latest report (NVLAX_Parametric\09_stale_report_monitoring\tools\ensure_site_current.py;
+    # stage complete store + refresh_snapshot, gates on, never --force). A failure is logged and emailed, it never changes the watchdog verdict.
+    [switch]$SkipSitePublish,
+    [string]$Python = "C:\Users\hmarkovi\AppData\Local\Programs\Python\Python312\python.exe"
 )
 
 Set-StrictMode -Version Latest
@@ -249,7 +253,8 @@ if ($statusFileExists) {
 
 $vminFiles = @()
 if (Test-Path -LiteralPath $OutputDirectory) {
-    $vminFiles = @(Get-ChildItem -LiteralPath $OutputDirectory -File -Filter "Vmin_*.csv" -ErrorAction SilentlyContinue)
+    # Daily files only (Vmin_YYYYMMDD.csv): Vmin_health.csv and similar helper files have no lot column and broke the coverage check.
+    $vminFiles = @(Get-ChildItem -LiteralPath $OutputDirectory -File -Filter "Vmin_*.csv" -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^Vmin_\d{8}\.csv$' })
 }
 $freshVmin = $false
 $latestVmin = $null
@@ -422,6 +427,24 @@ if ($failureType -ne "SUCCESS") {
 
 if ($coverageScratchDir -and (Test-Path -LiteralPath $coverageScratchDir)) {
     Remove-Item -LiteralPath $coverageScratchDir -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+# Site publish check (idempotent): publishes only when the site is behind a fresh report; skips when upstream is stale.
+if (-not $SkipSitePublish -and -not $DryRun) {
+    try {
+        $ensureScript = Join-Path (Split-Path (Split-Path (Split-Path $scriptDir -Parent) -Parent) -Parent) "NVLAX_Parametric\09_stale_report_monitoring\tools\ensure_site_current.py"
+        if (Test-Path -LiteralPath $ensureScript) {
+            $env:PYTHONIOENCODING = "utf-8"
+            $ErrorActionPreference = "Continue"
+            $siteOut = @(& $Python $ensureScript 2>&1)
+            $siteRc = $LASTEXITCODE
+            $notes.Add("SitePublish: exit=$siteRc $($siteOut | Select-Object -Last 1)")
+            if ($siteRc -ne 0) { Write-Warning "Site publish check exit $siteRc (0=current/published, 1=failed, 2=skipped: upstream stale or share unreachable)." }
+        }
+        else { $notes.Add("SitePublish: ensure_site_current.py not found: $ensureScript") }
+    }
+    catch { $notes.Add("SitePublishError: $($_.Exception.Message)") }
+    finally { $ErrorActionPreference = "Stop" }
 }
 
 if (-not (Test-Path -Path $OutputDirectory)) {

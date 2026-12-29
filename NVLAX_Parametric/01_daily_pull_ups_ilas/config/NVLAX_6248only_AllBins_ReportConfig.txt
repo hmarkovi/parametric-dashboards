@@ -101,6 +101,17 @@
 	@@ "9|S Spec" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
 	@@ "10|LATO Start WW" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
 	@@ "11|DevRevStep" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "12|Testing Entity" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "13|Testing Entity Type" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "14|Thermal Head Id" : Operations = 6248|CLASSHOT;
+	@@ "15|Class Handler Id" : Operations = 6248|CLASSHOT;
+	@@ "16|Interface Unit Id" : Operations = 6248|CLASSHOT;
+	@@ "17|TIU Personality Card ID" : Operations = 6248|CLASSHOT;
+	@@ "18|Socket Id" : Operations = 6248|CLASSHOT;
+	@@ "19|LOTS Seq Key" : Operations = 6248|CLASSHOT;
+	@@ "20|LOTS Unit Id" : Operations = 6248|CLASSHOT;
+	@@ "21|Module Level Unit Id" : Operations = 6248|CLASSHOT;
+	@@ "22|Cell ID" : Operations = 6248|CLASSHOT;
 
 @ Parameters Group : String
 # Group Settings :  [ Data Type Position = None; Spm Option = False;  ]
@@ -151,7 +162,8 @@
 	@@ "44|VA-NA-*-SICC_SYSTEM_AT_REF" : Operations = 6248|CLASSHOT;
 	@@ "45|VA-NA-*-SICC_TESTER_AT_REF" : Operations = 6248|CLASSHOT;
 	@@ "46|VA-NA-*-CDYN_TESTER_AT_REF" : Operations = 6248|CLASSHOT;
-
+    @@ "47|VA-NA-*-CDYN_AT_REF" : Operations = 6248|CLASSHOT;
+    @@ "48|VA-NA-*-FV_MODEL_FINAL[*]" : Operations = 6248, 6248|CLASSHOT;
 ####################
 @ Report Format
 ####################

@@ -1,0 +1,152 @@
+Category,Type,Parameter,Die,Domain,Where,PreSiModel,Program,PreviousProgram,Value,Unit,Reference,N,Severity,Detail
+4,Skewed,Vmin,GT,GT,1.5 GHz,,NVLAX62A0H25M10S649,,2.076,g1,,3040,medium,skewness +2.08; percentile asymmetry +0.50 (long upper tail)
+4,Skewed,Vmin,GT,GT,2 GHz,,NVLAX62A0H25M10S649,,2.039,g1,,3040,medium,skewness +2.04; percentile asymmetry +0.50 (long upper tail)
+4,Skewed,Vmin,GT,GT,2.2 GHz,,NVLAX62A0H25M10S649,,2.4,g1,,3040,medium,skewness +2.40; percentile asymmetry +0.35 (long upper tail)
+4,Skewed,Vmin,GT,GTVPG,1.5 GHz,,NVLAX62A0H25M10S649,,2.076,g1,,3040,medium,skewness +2.08; percentile asymmetry +0.50 (long upper tail)
+4,Skewed,Vmin,GT,GTVPG,2 GHz,,NVLAX62A0H25M10S649,,2.039,g1,,3040,medium,skewness +2.04; percentile asymmetry +0.50 (long upper tail)
+4,Skewed,Vmin,GT,GTVPG,2.2 GHz,,NVLAX62A0H25M10S649,,2.4,g1,,3040,medium,skewness +2.40; percentile asymmetry +0.35 (long upper tail)
+4,Skewed,Vmin,HUB,SAC,1.4 GHz,,NVLAX62A0H25M10S649,,5.289,g1,,3049,medium,skewness +5.29; percentile asymmetry +0.33 (long upper tail)
+4,Skewed,Vmin,HUB,SACD,0.403 GHz,,NVLAX62A0H25M10S649,,1.926,g1,,3049,low,skewness +1.93; percentile asymmetry +0.33 (long upper tail)
+4,Skewed,Vmin,HUB,SADPU,1.1 GHz,,NVLAX62A0H25M10S649,,6.1,g1,,3049,medium,skewness +6.10; percentile asymmetry +0.33 (long upper tail)
+4,Skewed,Vmin,HUB,SAPS,0.45 GHz,,NVLAX62A0H25M10S649,,3.394,g1,,3049,medium,skewness +3.39; percentile asymmetry +0.33 (long upper tail)
+4,Skewed,Vmin,HUB,SAQ,1.4 GHz,,NVLAX62A0H25M10S649,,5.289,g1,,3049,medium,skewness +5.29; percentile asymmetry +0.33 (long upper tail)
+4,Skewed,Vmin,HUB,SAVPU,0.629 GHz,,NVLAX62A0H25M10S649,,6.1,g1,,3049,medium,skewness +6.10; percentile asymmetry +0.33 (long upper tail)
+1,Vmin below PreSi,PreSi,CPU,Atom,Vmin VF curve,NVLAX PreSi WW46,NVLAX62A0H25M10S649,,-155.4,mV,PreSi 1.1358 V @ 4.3 GHz,11806,high,"onset 3.8 GHz, range 3.8-4.3 GHz (2 of 3 frequencies); 3.8 GHz -71 mV; 4.3 GHz -155 mV; PreSi curve of domain AT"
+1,Vmin below PreSi,PreSi,CPU,CR,Vmin VF curve,NVLAX PreSi WW46,NVLAX62A0H25M10S649,,-68.3,mV,PreSi 1.1615 V @ 5.4 GHz,11892,high,"onset 4.5 GHz, range 4.5-5.4 GHz (3 of 5 frequencies); 4.5 GHz -16 mV; 5 GHz -44 mV; 5.4 GHz -68 mV; PreSi curve of domain CR"
+1,Vmin below PreSi,PreSi,GT,GT,Vmin VF curve,NVLAX PreSi WW46,NVLAX62A0H25M10S649,,-97.0,mV,PreSi 0.902 V @ 2.7 GHz,3040,high,"onset 2.2 GHz, range 2.2-2.7 GHz (2 of 5 frequencies); 2.2 GHz -22 mV; 2.7 GHz -97 mV; PreSi curve of domain GT"
+1,Vmin below PreSi,PreSi,GT,GTVPG,Vmin VF curve,NVLAX PreSi WW46,NVLAX62A0H25M10S649,,-97.0,mV,PreSi 0.902 V @ 2.7 GHz,3040,high,"onset 2.2 GHz, range 2.2-2.7 GHz (2 of 5 frequencies); 2.2 GHz -22 mV; 2.7 GHz -97 mV; PreSi curve of domain GT"
+1,Vmin below PreSi,PreSi,CPU,Ring,Vmin VF curve,NVLAX PreSi WW46,NVLAX62A0H25M10S649,,-208.5,mV,PreSi 1.1409 V @ 4.6 GHz,3034,high,"onset 4 GHz, range 4-4.6 GHz (2 of 3 frequencies); 4 GHz -85 mV; 4.6 GHz -208 mV; PreSi curve of domain CCF"
+1,Vmin above PreSi,PreSi,HUB,SAC,Vmin VF curve,NVLAX PreSi WW46,NVLAX62A0H25M10S649,,16.2,mV,PreSi 0.5138 V @ 1.4 GHz,3049,medium,"onset 1.4 GHz, range 1.4-1.4 GHz (1 of 2 frequencies); 1.4 GHz +16 mV; PreSi curve of domain SAC"
+1,Vmin below PreSi,PreSi,HUB,SAC,Vmin VF curve,NVLAX PreSi WW46,NVLAX62A0H25M10S649,,-161.4,mV,PreSi 0.9258 V @ 2.45 GHz,3049,high,"onset 2.45 GHz, range 2.45-2.45 GHz (1 of 2 frequencies); 2.45 GHz -161 mV; PreSi curve of domain SAC"
+1,Vmin above PreSi,PreSi,HUB,SACD,Vmin VF curve,NVLAX PreSi WW46,NVLAX62A0H25M10S649,,60.1,mV,PreSi 0.5035 V @ 0.403 GHz,3049,high,"onset 0.403 GHz, range 0.403-0.403 GHz (1 of 2 frequencies); 0.403 GHz +60 mV; PreSi curve of domain SACD"
+1,Vmin below PreSi,PreSi,HUB,SACD,Vmin VF curve,NVLAX PreSi WW46,NVLAX62A0H25M10S649,,-85.2,mV,PreSi 0.8165 V @ 0.787 GHz,3049,high,"onset 0.787 GHz, range 0.787-0.787 GHz (1 of 2 frequencies); 0.787 GHz -85 mV; PreSi curve of domain SACD"
+1,Vmin below PreSi,PreSi,HUB,SADPU,Vmin VF curve,NVLAX PreSi WW46,NVLAX62A0H25M10S649,,-72.2,mV,PreSi 0.9173 V @ 2.5 GHz,3049,high,"onset 2.2 GHz, range 2.2-2.5 GHz (2 of 3 frequencies); 2.2 GHz -37 mV; 2.5 GHz -72 mV; PreSi curve of domain SADPU"
+1,Vmin above PreSi,PreSi,HUB,SAIOC,Vmin VF curve,NVLAX PreSi WW46,NVLAX62A0H25M10S649,,176.4,mV,PreSi 0.6137 V @ 1 GHz,3049,high,"onset 1 GHz, range 1-1 GHz (1 of 1 frequencies); 1 GHz +176 mV; PreSi curve of domain SAN"
+1,Vmin below PreSi,PreSi,HUB,SAME,Vmin VF curve,NVLAX PreSi WW46,NVLAX62A0H25M10S649,,-40.6,mV,PreSi 0.9084 V @ 1.45 GHz,3049,high,"onset 1.1 GHz, range 1.1-1.45 GHz (3 of 3 frequencies); 1.1 GHz -15 mV; 1.25 GHz -24 mV; 1.45 GHz -41 mV; PreSi curve of domain SAME"
+1,Vmin below PreSi,PreSi,HUB,SAN,Vmin VF curve,NVLAX PreSi WW46,NVLAX62A0H25M10S649,,-129.2,mV,PreSi 1.024 V @ 1.65 GHz,3049,high,"onset 1.5 GHz, range 1.5-1.65 GHz (2 of 2 frequencies); 1.5 GHz -69 mV; 1.65 GHz -129 mV; PreSi curve of domain SAN"
+1,Vmin below PreSi,PreSi,HUB,SAPS,Vmin VF curve,NVLAX PreSi WW46,NVLAX62A0H25M10S649,,-149.7,mV,PreSi 0.7412 V @ 0.75 GHz,3049,high,"onset 0.75 GHz, range 0.75-0.75 GHz (1 of 1 frequencies); 0.75 GHz -150 mV; PreSi curve of domain SAPS"
+1,Vmin above PreSi,PreSi,HUB,SAQ,Vmin VF curve,NVLAX PreSi WW46,NVLAX62A0H25M10S649,,22.1,mV,PreSi 0.5079 V @ 1.4 GHz,3049,medium,"onset 1.4 GHz, range 1.4-1.4 GHz (1 of 4 frequencies); 1.4 GHz +22 mV; PreSi curve of domain SAQ"
+4,Skewed,DTS,CPU,Atom,FMIN 0.4 GHz | ARR_ATOM_CXX,,NVLAX62A0H25M10S649,,1.127,g1,,1441,low,skewness +1.13; percentile asymmetry +0.50 (long upper tail)
+3,DTS median below 100C,DTS,CPU,Atom,F1 1.2 GHz | ARR_ATOM_CXX,,NVLAX62A0H25M10S649,,93.0,C,100.0,111,medium,median 93.0 C vs the 100 C target; 0% of units above 100 C
+4,Bimodal,DTS,CPU,Atom,F1 1.2 GHz | FUN_ATOM_CX816,,NVLAX62A0H25M10S649,,43.7,% minor mode,modes at 96.0572 and 104.4155,4399,high,two modes at 96.0572 / 104.4155; minor mode 44% of units; valley/peak 0.288
+3,DTS median below 100C,DTS,CPU,Atom,F1 1.2 GHz | SCN_ATOM_CX816,,NVLAX62A0H25M10S649,,94.5,C,100.0,1129,medium,median 94.5 C vs the 100 C target; 2% of units above 100 C
+4,Skewed,DTS,CPU,Atom,F1 1.2 GHz | SCN_ATOM_CX816,,NVLAX62A0H25M10S649,,1.58,g1,,1129,low,skewness +1.58; percentile asymmetry +0.50 (long upper tail)
+3,DTS median above 100C,DTS,CPU,Atom,F2 2.8 GHz | FUN_ATOM_CX816,,NVLAX62A0H25M10S649,,111.5,C,100.0,5382,high,"median 111.5 C, 96% of units above 100 C, max 123.0 C"
+4,Bimodal,DTS,CPU,Atom,F2 2.8 GHz | FUN_ATOM_CX816,,NVLAX62A0H25M10S649,,15.3,% minor mode,modes at 100.8819 and 111.8193,5382,medium,two modes at 100.8819 / 111.8193; minor mode 15% of units; valley/peak 0.172
+3,DTS above 110C limit,DTS,CPU,Atom,F5 4.4 GHz | SCN_ATOM_CX816,,NVLAX62A0H25M10S649,,9.5,% units,> 110 C,537,low,10% of units above 110 C; max 118.5 C
+3,DTS median above 100C,DTS,CPU,Atom,F6 4.5 GHz | SCN_ATOM_CX816,,NVLAX62A0H25M10S649,,107.0,C,100.0,676,medium,"median 107.0 C, 99% of units above 100 C, max 124.5 C"
+3,DTS median above 100C,DTS,CPU,Atom,F7 4.6 GHz | FUN_ATOM_CX816,,NVLAX62A0H25M10S649,,106.0,C,100.0,65,medium,"median 106.0 C, 100% of units above 100 C, max 122.5 C"
+4,Skewed,DTS,CPU,Atom,F7 4.6 GHz | FUN_ATOM_CX816,,NVLAX62A0H25M10S649,,1.028,g1,,65,low,skewness +1.03; percentile asymmetry +0.36 (long upper tail)
+3,DTS median above 100C,DTS,CPU,Atom,F7 4.6 GHz | SCN_ATOM_CX816,,NVLAX62A0H25M10S649,,108.5,C,100.0,5505,medium,"median 108.5 C, 100% of units above 100 C, max 137.5 C"
+4,Skewed,DTS,CPU,Atom,F7 4.6 GHz | SCN_ATOM_CX816,,NVLAX62A0H25M10S649,,1.167,g1,,5505,low,skewness +1.17; percentile asymmetry +0.35 (long upper tail)
+3,DTS median below 100C,DTS,CPU,CR,F1 1.2 GHz | SCN_CORE_CX816,,NVLAX62A0H25M10S649,,92.0,C,100.0,725,medium,median 92.0 C vs the 100 C target; 0% of units above 100 C
+4,Bimodal,DTS,CPU,CR,F2 3.3 GHz | FUN_CORE_CX816,,NVLAX62A0H25M10S649,,40.6,% minor mode,modes at 100.0419 and 107.8428,2787,high,two modes at 100.0419 / 107.8428; minor mode 41% of units; valley/peak 0.118
+4,Skewed,DTS,CPU,CR,F2 3.3 GHz | SCN_CORE_CX816,,NVLAX62A0H25M10S649,,2.707,g1,,2299,medium,skewness +2.71; percentile asymmetry +0.50 (long upper tail)
+4,Heavy tails,DTS,CPU,CR,F2 3.3 GHz | SCN_CORE_CX816,,NVLAX62A0H25M10S649,,5.7,% outliers,,2299,low,131 units (5.7%) beyond median +/- 4 robust sigma
+3,DTS median above 100C,DTS,CPU,CR,F3 4.5 GHz | FUN_CORE_CX816,,NVLAX62A0H25M10S649,,119.25,C,100.0,112,high,"median 119.2 C, 98% of units above 100 C, max 123.0 C"
+4,Skewed,DTS,CPU,CR,F3 4.5 GHz | FUN_CORE_CX816,,NVLAX62A0H25M10S649,,-1.816,g1,,112,low,skewness -1.82; percentile asymmetry -0.45 (long lower tail)
+3,DTS median above 100C,DTS,CPU,CR,F4 5.0 GHz | FUN_CORE_CX816,,NVLAX62A0H25M10S649,,109.5,C,100.0,1064,medium,"median 109.5 C, 100% of units above 100 C, max 123.0 C"
+4,Bimodal,DTS,CPU,CR,F6 5.2 GHz | FUN_CORE_CX816,,NVLAX62A0H25M10S649,,11.6,% minor mode,modes at 92.7523 and 106.8194,70,medium,two modes at 92.7523 / 106.8194; minor mode 12% of units; valley/peak 0.118
+4,Skewed,DTS,CPU,CR,F6 5.2 GHz | FUN_CORE_CX816,,NVLAX62A0H25M10S649,,1.548,g1,,70,low,skewness +1.55; percentile asymmetry +0.47 (long upper tail)
+3,DTS median above 100C,DTS,CPU,CR,F6 5.2 GHz | SCN_CORE_CX816,,NVLAX62A0H25M10S649,,106.0,C,100.0,110,medium,"median 106.0 C, 100% of units above 100 C, max 110.0 C"
+3,DTS median above 100C,DTS,CPU,CR,F7 5.4 GHz | FUN_CORE_CX816,,NVLAX62A0H25M10S649,,111.5,C,100.0,2042,high,"median 111.5 C, 75% of units above 100 C, max 140.0 C"
+3,DTS wide spread,DTS,CPU,CR,F7 5.4 GHz | FUN_CORE_CX816,,NVLAX62A0H25M10S649,,19.5,C IQR,,2042,low,inter-quartile range 19.5 C
+4,Bimodal,DTS,CPU,CR,F7 5.4 GHz | FUN_CORE_CX816,,NVLAX62A0H25M10S649,,44.9,% minor mode,modes at 99.2731 and 119.0894,2042,medium,two modes at 99.2731 / 119.0894; minor mode 45% of units; valley/peak 0.468
+3,DTS median above 100C,DTS,CPU,CR,F7 5.4 GHz | SCN_CORE_CX816,,NVLAX62A0H25M10S649,,108.0,C,100.0,3726,medium,"median 108.0 C, 100% of units above 100 C, max 127.5 C"
+3,DTS median below 100C,DTS,GT,GT,F1 1.2 GHz | ARR_GT_GXX,,NVLAX62A0H25M10S649,,88.75,C,100.0,34,high,median 88.8 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,GT,GT,F1 1.2 GHz | SCN_GT_GXX,,NVLAX62A0H25M10S649,,90.5,C,100.0,1420,medium,median 90.5 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,GT,GT,F2 1.5 GHz | SCN_GT_GXX,,NVLAX62A0H25M10S649,,89.5,C,100.0,1438,high,median 89.5 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,GT,GT,F3 2.0 GHz | SCN_GT_GXX,,NVLAX62A0H25M10S649,,88.5,C,100.0,1447,high,median 88.5 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,GT,GT,F4 2.2 GHz | SCN_GT_GXX,,NVLAX62A0H25M10S649,,89.5,C,100.0,1428,high,median 89.5 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,GT,GT,F7 2.7 GHz | SCN_GT_GXX,,NVLAX62A0H25M10S649,,90.0,C,100.0,1453,medium,median 90.0 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,GT,GTVPG,F1 1.2 GHz | ARR_GT_GXX,,NVLAX62A0H25M10S649,,88.75,C,100.0,34,high,median 88.8 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,GT,GTVPG,F1 1.2 GHz | SCN_GT_GXX,,NVLAX62A0H25M10S649,,90.5,C,100.0,1420,medium,median 90.5 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,GT,GTVPG,F2 1.5 GHz | SCN_GT_GXX,,NVLAX62A0H25M10S649,,89.5,C,100.0,1438,high,median 89.5 C vs the 100 C target; 0% of units above 100 C
+3,DTS median above 100C,DTS,CPU,Ring,FMIN 0.4 GHz | FUN_CCF_CX816,,NVLAX62A0H25M10S649,,109.0,C,100.0,483,medium,"median 109.0 C, 100% of units above 100 C, max 119.0 C"
+3,DTS median below 100C,DTS,CPU,Ring,FMIN 0.4 GHz | SCN_UNCORE_CX816,,NVLAX62A0H25M10S649,,93.0,C,100.0,552,medium,median 93.0 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,CPU,Ring,F1 1.2 GHz | SCN_UNCORE_CX816,,NVLAX62A0H25M10S649,,88.5,C,100.0,1455,high,median 88.5 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,CPU,Ring,F2 3.1 GHz | SCN_UNCORE_CX816,,NVLAX62A0H25M10S649,,90.5,C,100.0,1455,medium,median 90.5 C vs the 100 C target; 0% of units above 100 C
+3,DTS median above 100C,DTS,CPU,Ring,F3 4.0 GHz | FUN_CCF_CX816,,NVLAX62A0H25M10S649,,119.0,C,100.0,46,high,"median 119.0 C, 100% of units above 100 C, max 132.0 C"
+3,DTS median below 100C,DTS,CPU,Ring,F4 4.6 GHz | SCN_UNCORE_CX816,,NVLAX62A0H25M10S649,,86.5,C,100.0,779,high,median 86.5 C vs the 100 C target; 0% of units above 100 C
+3,DTS median above 100C,DTS,CPU,Ring,F7 4.9 GHz | FUN_CCF_CX816,,NVLAX62A0H25M10S649,,113.5,C,100.0,1376,high,"median 113.5 C, 100% of units above 100 C, max 136.0 C"
+3,DTS median below 100C,DTS,CPU,Ring,F7 4.9 GHz | SCN_UNCORE_CX816,,NVLAX62A0H25M10S649,,91.5,C,100.0,79,medium,median 91.5 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SA-Atom,F2 2.4 GHz | ARR_ATOM_HXPKGMB,,NVLAX62A0H25M10S649,,91.0,C,100.0,34,medium,median 91.0 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SA-Atom,F2 2.4 GHz | SCN_ATOM_HXPKGMB,,NVLAX62A0H25M10S649,,94.25,C,100.0,32,medium,median 94.2 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SA-Atom,F3 3.0 GHz | SCN_ATOM_HXPKGMB,,NVLAX62A0H25M10S649,,94.5,C,100.0,314,medium,median 94.5 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAC,F1 1.4 GHz | ARR,,NVLAX62A0H25M10S649,,92.0,C,100.0,715,medium,median 92.0 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAC,F1 1.4 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,91.0,C,100.0,740,medium,median 91.0 C vs the 100 C target; 3% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAC,F2 2.5 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,92.5,C,100.0,1455,medium,median 92.5 C vs the 100 C target; 1% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SACD,F1 0.4 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,92.0,C,100.0,1451,medium,median 92.0 C vs the 100 C target; 1% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SACD,F2 0.8 GHz | ARR,,NVLAX62A0H25M10S649,,92.5,C,100.0,1021,medium,median 92.5 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SACD,F2 0.8 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,89.5,C,100.0,434,high,median 89.5 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SADPU,F1 1.1 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,92.0,C,100.0,1450,medium,median 92.0 C vs the 100 C target; 1% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SADPU,F2 2.2 GHz | ARR,,NVLAX62A0H25M10S649,,90.0,C,100.0,41,medium,median 90.0 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SADPU,F2 2.2 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,91.0,C,100.0,1414,medium,median 91.0 C vs the 100 C target; 2% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAIOC,F1 0.5 GHz | ARR_HUB_HXNVL,,NVLAX62A0H25M10S649,,91.0,C,100.0,1435,medium,median 91.0 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAIOC,F2 1.0 GHz | ARR_HUB_HXNVL,,NVLAX62A0H25M10S649,,90.0,C,100.0,1117,medium,median 90.0 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAIOC,F2 1.0 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,91.0,C,100.0,338,medium,median 91.0 C vs the 100 C target; 18% of units above 100 C
+3,DTS above 110C limit,DTS,HUB,SAIOC,F2 1.0 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,17.2,% units,> 110 C,338,low,17% of units above 110 C; max 129.5 C
+4,Bimodal,DTS,HUB,SAIOC,F2 1.0 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,17.2,% minor mode,modes at 89.8098 and 129.5312,338,medium,two modes at 89.8098 / 129.5312; minor mode 17% of units; valley/peak 0.0
+4,Skewed,DTS,HUB,SAIOC,F2 1.0 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,1.652,g1,,338,low,skewness +1.65; percentile asymmetry +0.88 (long upper tail)
+4,Heavy tails,DTS,HUB,SAIOC,F2 1.0 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,17.75,% outliers,,338,low,60 units (17.8%) beyond median +/- 4 robust sigma
+3,DTS median below 100C,DTS,HUB,SAME,F1 0.5 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,92.0,C,100.0,1427,medium,median 92.0 C vs the 100 C target; 1% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAME,F2 1.1 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,89.0,C,100.0,1454,high,median 89.0 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAME,F3 1.2 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,91.0,C,100.0,1454,medium,median 91.0 C vs the 100 C target; 1% of units above 100 C
+4,Skewed,DTS,HUB,SAME,F3 1.2 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,1.304,g1,,1454,low,skewness +1.30; percentile asymmetry -0.27 (long upper tail)
+3,DTS median below 100C,DTS,HUB,SAME,F4 1.4 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,92.0,C,100.0,1454,medium,median 92.0 C vs the 100 C target; 1% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAN,F1 0.6 GHz | ARR_HUB_HXNVL,,NVLAX62A0H25M10S649,,91.0,C,100.0,1435,medium,median 91.0 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAN,F2 1.5 GHz | ARR_HUB_HXNVL,,NVLAX62A0H25M10S649,,90.0,C,100.0,1117,medium,median 90.0 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAN,F2 1.5 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,91.0,C,100.0,338,medium,median 91.0 C vs the 100 C target; 18% of units above 100 C
+3,DTS above 110C limit,DTS,HUB,SAN,F2 1.5 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,17.2,% units,> 110 C,338,low,17% of units above 110 C; max 129.5 C
+4,Bimodal,DTS,HUB,SAN,F2 1.5 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,17.2,% minor mode,modes at 89.8098 and 129.5312,338,medium,two modes at 89.8098 / 129.5312; minor mode 17% of units; valley/peak 0.0
+4,Skewed,DTS,HUB,SAN,F2 1.5 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,1.652,g1,,338,low,skewness +1.65; percentile asymmetry +0.88 (long upper tail)
+4,Heavy tails,DTS,HUB,SAN,F2 1.5 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,17.75,% outliers,,338,low,60 units (17.8%) beyond median +/- 4 robust sigma
+3,DTS median below 100C,DTS,HUB,SAN,F3 1.6 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,91.0,C,100.0,1455,medium,median 91.0 C vs the 100 C target; 3% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAPS,F1 0.5 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,92.0,C,100.0,1454,medium,median 92.0 C vs the 100 C target; 1% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAPS,F2 0.8 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,88.5,C,100.0,1454,high,median 88.5 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAQ,F1 1.4 GHz | ARR,,NVLAX62A0H25M10S649,,92.0,C,100.0,715,medium,median 92.0 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAQ,F1 1.4 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,91.0,C,100.0,740,medium,median 91.0 C vs the 100 C target; 3% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAQ,F2 3.0 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,92.5,C,100.0,1455,medium,median 92.5 C vs the 100 C target; 1% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAVPU,F1 0.6 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,92.0,C,100.0,1450,medium,median 92.0 C vs the 100 C target; 1% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAVPU,F2 1.3 GHz | ARR,,NVLAX62A0H25M10S649,,90.0,C,100.0,41,medium,median 90.0 C vs the 100 C target; 0% of units above 100 C
+3,DTS median below 100C,DTS,HUB,SAVPU,F2 1.3 GHz | SCN_HUB_HXX,,NVLAX62A0H25M10S649,,91.0,C,100.0,1414,medium,median 91.0 C vs the 100 C target; 2% of units above 100 C
+1,SICC above PreSi,PreSi,CPU,CR,SICC @ UPM target (system_at_ref),NVLAX PreSi WW46,NVLAX62A0H25M10S649,,18.28,%,PreSi V1 2.49903,12136,medium,2.9559 vs PreSi 2.49903 (+18.3%)
+1,SICC above PreSi,PreSi,CPU,Ring,SICC @ UPM target (system_at_ref),NVLAX PreSi WW46,NVLAX62A0H25M10S649,,18.09,%,PreSi V1 1.4,3034,medium,1.6532 vs PreSi 1.4 (+18.1%)
+1,SICC above PreSi,PreSi,CPU,Atom,SICC @ UPM target (system_at_ref),NVLAX PreSi WW46,NVLAX62A0H25M10S649,,15.98,%,PreSi V1 1.5489475,12136,medium,1.7965 vs PreSi 1.5489475 (+16.0%)
+1,SICC above PreSi,PreSi,HUB,SA-Atom,SICC @ UPM target (system_at_ref),NVLAX PreSi WW46,NVLAX62A0H25M10S649,,24.16,%,PreSi V1 1.99397,3049,medium,2.4757 vs PreSi 1.99397 (+24.2%)
+1,SICC above PreSi,PreSi,HUB,NPU,SICC @ UPM target (system_at_ref),NVLAX PreSi WW46,NVLAX62A0H25M10S649,,19.98,%,PreSi V1 5.388,3049,medium,6.4646 vs PreSi 5.388 (+20.0%)
+1,SICC above PreSi,PreSi,GT,GT,SICC @ UPM target (system_at_ref),NVLAX PreSi WW46,NVLAX62A0H25M10S649,,21.71,%,PreSi V1 15.5746,3040,medium,18.956 vs PreSi 15.5746 (+21.7%)
+1,SICC above PreSi,PreSi,HUB,DE,SICC @ UPM target (system_at_ref),NVLAX PreSi WW46,NVLAX62A0H25M10S649,,42.54,%,PreSi V1 0.287,3049,high,0.4091 vs PreSi 0.287 (+42.5%)
+3,S2T not static,SICC,CPU,Ring,S2T multiplier,,NVLAX62A0H25M10S649,,0.101,% spread,static,3059,medium,S2T 0.99951 - 1.00052 (median 1.0)
+3,S2T not static,SICC,CPU,Atom,S2T multiplier,,NVLAX62A0H25M10S649,,0.1267,% spread,static,12236,medium,S2T 1.04929 - 1.05062 (median 1.05)
+3,S2T not static,SICC,HUB,SA-Atom,S2T multiplier,,NVLAX62A0H25M10S649,,0.1058,% spread,static,3059,medium,S2T 1.19946 - 1.20073 (median 1.2)
+1,Vmin below PreSi,PreSi,CPU,Atom,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,-155.4,mV,PreSi 1.1358 V @ 4.3 GHz,11806,high,"onset 3.8 GHz, range 3.8-4.3 GHz (2 of 3 frequencies); 3.8 GHz -71 mV; 4.3 GHz -155 mV; PreSi curve of domain AT"
+1,Vmin below PreSi,PreSi,CPU,CR,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,-81.3,mV,PreSi 1.0362 V @ 5 GHz,12136,high,"onset 4.5 GHz, range 4.5-5.2 GHz (3 of 4 frequencies); 4.5 GHz -33 mV; 5 GHz -81 mV; 5.2 GHz -47 mV; PreSi curve of domain CR"
+1,Vmin above PreSi,PreSi,GT,GT,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,15.4,mV,PreSi 0.5746 V @ 1.2 GHz,3040,medium,"onset 1.2 GHz, range 1.2-1.2 GHz (1 of 5 frequencies); 1.2 GHz +15 mV; PreSi curve of domain GT"
+1,Vmin below PreSi,PreSi,GT,GT,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,-79.1,mV,PreSi 0.8841 V @ 2.7 GHz,3040,high,"onset 2.7 GHz, range 2.7-2.7 GHz (1 of 5 frequencies); 2.7 GHz -79 mV; PreSi curve of domain GT"
+1,Vmin above PreSi,PreSi,GT,GTVPG,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,15.4,mV,PreSi 0.5746 V @ 1.2 GHz,3040,medium,"onset 1.2 GHz, range 1.2-1.2 GHz (1 of 5 frequencies); 1.2 GHz +15 mV; PreSi curve of domain GT"
+1,Vmin below PreSi,PreSi,GT,GTVPG,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,-79.1,mV,PreSi 0.8841 V @ 2.7 GHz,3040,high,"onset 2.7 GHz, range 2.7-2.7 GHz (1 of 5 frequencies); 2.7 GHz -79 mV; PreSi curve of domain GT"
+1,Vmin below PreSi,PreSi,CPU,Ring,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,-208.5,mV,PreSi 1.1409 V @ 4.6 GHz,3034,high,"onset 4 GHz, range 4-4.6 GHz (2 of 3 frequencies); 4 GHz -85 mV; 4.6 GHz -208 mV; PreSi curve of domain CCF"
+1,Vmin above PreSi,PreSi,HUB,SAC,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,16.2,mV,PreSi 0.5138 V @ 1.4 GHz,3049,medium,"onset 1.4 GHz, range 1.4-1.4 GHz (1 of 2 frequencies); 1.4 GHz +16 mV; PreSi curve of domain SAC"
+1,Vmin below PreSi,PreSi,HUB,SAC,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,-161.4,mV,PreSi 0.9258 V @ 2.45 GHz,3049,high,"onset 2.45 GHz, range 2.45-2.45 GHz (1 of 2 frequencies); 2.45 GHz -161 mV; PreSi curve of domain SAC"
+1,Vmin above PreSi,PreSi,HUB,SACD,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,60.1,mV,PreSi 0.5035 V @ 0.403 GHz,3049,high,"onset 0.403 GHz, range 0.403-0.403 GHz (1 of 2 frequencies); 0.403 GHz +60 mV; PreSi curve of domain SACD"
+1,Vmin below PreSi,PreSi,HUB,SACD,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,-85.2,mV,PreSi 0.8165 V @ 0.787 GHz,3049,high,"onset 0.787 GHz, range 0.787-0.787 GHz (1 of 2 frequencies); 0.787 GHz -85 mV; PreSi curve of domain SACD"
+1,Vmin below PreSi,PreSi,HUB,SADPU,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,-72.2,mV,PreSi 0.9173 V @ 2.5 GHz,3049,high,"onset 2.2 GHz, range 2.2-2.5 GHz (2 of 3 frequencies); 2.2 GHz -37 mV; 2.5 GHz -72 mV; PreSi curve of domain SADPU"
+1,Vmin above PreSi,PreSi,HUB,SAIOC,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,175.4,mV,PreSi 0.6147 V @ 1 GHz,3049,high,"onset 1 GHz, range 1-1 GHz (1 of 1 frequencies); 1 GHz +175 mV; PreSi curve of domain SAN"
+1,Vmin below PreSi,PreSi,HUB,SAME,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,-40.6,mV,PreSi 0.9084 V @ 1.45 GHz,3049,high,"onset 1.1 GHz, range 1.1-1.45 GHz (3 of 3 frequencies); 1.1 GHz -15 mV; 1.25 GHz -24 mV; 1.45 GHz -41 mV; PreSi curve of domain SAME"
+1,Vmin above PreSi,PreSi,HUB,SAN,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,35.0,mV,PreSi 0.5056 V @ 0.6 GHz,3049,high,"onset 0.6 GHz, range 0.6-0.6 GHz (1 of 3 frequencies); 0.6 GHz +35 mV; PreSi curve of domain SAN"
+1,Vmin below PreSi,PreSi,HUB,SAN,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,-183.2,mV,PreSi 0.9733 V @ 1.5 GHz,3049,high,"onset 1.5 GHz, range 1.5-1.65 GHz (2 of 3 frequencies); 1.5 GHz -183 mV; 1.65 GHz -181 mV; PreSi curve of domain SAN"
+1,Vmin below PreSi,PreSi,HUB,SAPS,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,-149.7,mV,PreSi 0.7412 V @ 0.75 GHz,3049,high,"onset 0.75 GHz, range 0.75-0.75 GHz (1 of 1 frequencies); 0.75 GHz -150 mV; PreSi curve of domain SAPS"
+1,Vmin above PreSi,PreSi,HUB,SAQ,Vmin VF curve,NVLAX PreSi WW39,NVLAX62A0H25M10S649,,22.1,mV,PreSi 0.5079 V @ 1.4 GHz,3049,medium,"onset 1.4 GHz, range 1.4-1.4 GHz (1 of 4 frequencies); 1.4 GHz +22 mV; PreSi curve of domain SAQ"
+1,SICC above PreSi,PreSi,CPU,CR,SICC @ UPM target (system_at_ref),NVLAX PreSi WW39,NVLAX62A0H25M10S649,,18.24,%,PreSi V1 2.5,12136,medium,2.9559 vs PreSi 2.5 (+18.2%)
+1,SICC below PreSi,PreSi,CPU,Ring,SICC @ UPM target (system_at_ref),NVLAX PreSi WW39,NVLAX62A0H25M10S649,,-34.91,%,PreSi V1 2.54,3034,high,1.6532 vs PreSi 2.54 (-34.9%)
+1,SICC above PreSi,PreSi,CPU,Atom,SICC @ UPM target (system_at_ref),NVLAX PreSi WW39,NVLAX62A0H25M10S649,,15.9,%,PreSi V1 1.55,12136,medium,1.7965 vs PreSi 1.55 (+15.9%)
+1,SICC above PreSi,PreSi,HUB,SA-Atom,SICC @ UPM target (system_at_ref),NVLAX PreSi WW39,NVLAX62A0H25M10S649,,28.61,%,PreSi V1 1.925,3049,high,2.4757 vs PreSi 1.925 (+28.6%)
+1,SICC above PreSi,PreSi,HUB,NPU,SICC @ UPM target (system_at_ref),NVLAX PreSi WW39,NVLAX62A0H25M10S649,,19.98,%,PreSi V1 5.388,3049,medium,6.4646 vs PreSi 5.388 (+20.0%)
+1,SICC above PreSi,PreSi,GT,GT,SICC @ UPM target (system_at_ref),NVLAX PreSi WW39,NVLAX62A0H25M10S649,,21.75,%,PreSi V1 15.57,3040,medium,18.956 vs PreSi 15.57 (+21.8%)
+1,SICC above PreSi,PreSi,HUB,SAHUB,SICC @ UPM target (raw_V1),NVLAX PreSi WW39,NVLAX62A0H25M10S649,,65.25,%,PreSi V1 3.524,3049,high,5.8235 vs PreSi 3.524 (+65.3%)
+1,SICC above PreSi,PreSi,HUB,DE,SICC @ UPM target (system_at_ref),NVLAX PreSi WW39,NVLAX62A0H25M10S649,,14.92,%,PreSi V1 0.356,3049,medium,0.4091 vs PreSi 0.356 (+14.9%)
+1,SICC above PreSi,PreSi,HUB,Media,SICC @ UPM target (system_at_ref),NVLAX PreSi WW39,NVLAX62A0H25M10S649,,14.87,%,PreSi V1 1.986,3049,medium,2.2814 vs PreSi 1.986 (+14.9%)
+1,CDYN below PreSi,CDYN,CPU,CR,CDYN @ UPM target (system_at_ref),NVLAX PreSi WW46,NVLAX62A0H25M10S649,,-18.3,%,PreSi V1 6.2065,12236,medium,5.0706 vs PreSi 6.2065 (-18.3%)
+1,CDYN above PreSi,CDYN,CPU,Atom,CDYN @ UPM target (system_at_ref),NVLAX PreSi WW46,NVLAX62A0H25M10S649,,12.44,%,PreSi V1 4.4984,12236,medium,5.058 vs PreSi 4.4984 (+12.4%)
+1,CDYN above PreSi,CDYN,HUB,SA-Atom,CDYN @ UPM target (system_at_ref),NVLAX PreSi WW46,NVLAX62A0H25M10S649,,19.11,%,PreSi V1 4.4474,3059,medium,5.2974 vs PreSi 4.4474 (+19.1%)

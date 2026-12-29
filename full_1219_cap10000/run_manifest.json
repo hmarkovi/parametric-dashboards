@@ -1,0 +1,97 @@
+{
+  "input": "\\\\ger\\ec\\proj\\ha\\mmgbd\\MMGBD_PSA\\Products\\NVL\\NVL-AX\\Weekly data pull\\By-Class-TP-final_ALL\\Vmin_ByClassTP_ALL_20261219.csv",
+  "modified": "2026-12-19 07:08",
+  "generated": "2026-12-21 20:56",
+  "rowsTotal": 284609,
+  "rowsUsed": 283687,
+  "bin14Rows": 922,
+  "programFilter": null,
+  "sampled": true,
+  "unitsShown": 10000,
+  "maxUnits": 10000,
+  "statsFull": true,
+  "partitions": null,
+  "columns": {
+    "vmin": 277,
+    "dts": 310,
+    "ilasVmin": 310,
+    "siccAtRef": 65,
+    "siccRawValue": 46
+  },
+  "upm": [
+    {
+      "pu": "U1PU2",
+      "die": "HUB / SA",
+      "column": "TPI_UPM::UPM_X_SCREEN_K_START_X_X_X_X_FEM_CALC_UPM_FEM_LVT_ATOMALL_PDK0P9_0950MV_SORT_U1.U2",
+      "available": true,
+      "note": ""
+    },
+    {
+      "pu": "U1PU4",
+      "die": "GT",
+      "column": "UPM_2007_DPMH130P48ULVTINVD4_FULLDIE_0950_MED_SORT_U1.U4",
+      "available": true,
+      "note": ""
+    },
+    {
+      "pu": "U1PU5",
+      "die": "CDIE (CPU)",
+      "column": "UPM_0107_DPMH156P48ULVTINVD4_FULLDIE_0950_MED_SORT_U1.U5",
+      "available": true,
+      "note": ""
+    },
+    {
+      "pu": "U1PU6",
+      "die": "?",
+      "column": null,
+      "available": false,
+      "note": "no UPM rule defined for U1PU6"
+    }
+  ],
+  "upmOutliers": {
+    "U1PU2": {
+      "valid": 283000,
+      "excluded": 382,
+      "lo": 0.8218,
+      "hi": 0.976
+    },
+    "U1PU4": {
+      "valid": 22147,
+      "excluded": 124,
+      "lo": 0.9427,
+      "hi": 1.0415
+    },
+    "U1PU5": {
+      "valid": 230564,
+      "excluded": 644,
+      "lo": 0.8768,
+      "hi": 0.9792
+    }
+  },
+  "officialTokens": [
+    "25C00",
+    "25D00",
+    "25D10",
+    "25E00",
+    "25G00",
+    "25H00"
+  ],
+  "outputs": [
+    "dts_bucket_summary.csv",
+    "issues.csv",
+    "sicc_s2t.csv",
+    "sicc_summary.csv",
+    "unmapped_tokens.csv",
+    "Vmin_ByClassTP_ALL_20261219_parametric_tabs.html",
+    "vmin_fits.csv",
+    "vmin_limiter_patterns.csv"
+  ],
+  "counts": {
+    "vminDomains": 16,
+    "siccSeries": 119,
+    "dtsDomains": 16,
+    "dtsObservations": 10138645,
+    "unmappedEntries": 100,
+    "issueFlags": 5087
+  }
+}

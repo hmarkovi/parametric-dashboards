@@ -297,6 +297,29 @@ def remove_older_artifacts(out_dir: Path, keep_stem: str, keep_previous: int) ->
         print(f"removed older artifacts: {stem}")
 
 
+def refresh_sort_cdyn(publish_dir: Path) -> None:
+    """Incremental Sort CDYN store update and report build. Never fails the main publication: a problem here
+    leaves the previous SORT_CDYN_LATEST.html in place and is only reported."""
+    d = HERE.parent / "sort-cdyn"
+    out = publish_dir / "SORT_CDYN_LATEST.html"
+    tmp = out.with_name(out.name + ".building")
+    try:
+        steps = [([sys.executable, str(d / "sort_cdyn_store.py"), "ingest-class-store"], "Sort CDYN store update"),
+                 ([sys.executable, str(d / "sort_cdyn_store.py"), "verify"], "Sort CDYN store verify"),
+                 ([sys.executable, str(d / "build_sort_cdyn_html.py"), "--out", str(tmp)], "Sort CDYN report build")]
+        for cmd, label in steps:
+            rc = subprocess.call(cmd, stdout=subprocess.DEVNULL if "ingest" in cmd[-1] else None)
+            if rc:
+                print(f"WARNING: {label} failed (exit {rc}); previous Sort CDYN report is kept.", file=sys.stderr)
+                return
+        os.replace(tmp, out)
+        print(f"Sort CDYN report built: {out}")
+    except OSError as exc:
+        print(f"WARNING: Sort CDYN refresh failed: {exc}", file=sys.stderr)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=str(DEFAULT_ROOT), help="Weekly data pull folder (holds the daily Vmin_YYYYMMDD.csv).")
@@ -394,6 +417,7 @@ def main() -> int:
             publish(html, csv_path.name, Path(args.publish_dir), args.archive_keep, Path(args.ppt_dir) if args.ppt_dir else None)
             os.replace(pet_tmp, pet_path)
             print(f"PET SICC report built: {pet_path}")
+            refresh_sort_cdyn(Path(args.publish_dir))
         except (SystemExit, OSError) as exc:
             pet_tmp.unlink(missing_ok=True)
             print(f"ERROR: publish failed: {exc}", file=sys.stderr)

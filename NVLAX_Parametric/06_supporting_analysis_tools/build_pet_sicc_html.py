@@ -31,6 +31,7 @@ FAMILY_DIR = HERE.parents[1] / "data-pulling" / "nvl_family"
 PARAMS_XLSX = r"R:\Products\NVL\NVL-AX\Weekly data pull\2026_43_NVLAX_PET_parameters.xlsx"
 S2T_XLSX = r"R:\Products\NVL\NVL-AX\Parametric tools automation\WW46 S2T multipliers.xlsx"
 AX_TP_DIR = r"R:\Products\NVL\NVL-AX\Weekly data pull\By-Class-TP-final"
+AX_DAILY_DIR = r"R:\Products\NVL\NVL-AX\Weekly data pull"  # daily Vmin_YYYYMMDD.csv of the 5AM NVLAX automation (not yet organised per TP)
 # product -> S2T column group (AM has no column of its own: AX assumed); plotted domain -> S2T row
 S2T_GROUP = {"AX": "AX", "AM": "AX", "P": "P", "H": "H", "HX": "HX", "U": "U",
              "S8C": "S", "S16C": "S", "S28C": "S", "S28C_bLLC": "S", "S52C_bLLC": "S"}
@@ -219,7 +220,83 @@ def med(x) -> float:
     return float(np.median(x)) if len(x) else float("nan")
 
 
-def build(data_dir: str, max_units: int, max_points: int, seed: int, ax_dir: str = AX_TP_DIR, ax_min_units: int = 1) -> dict:
+def classify_columns(allcols):
+    """SICC at-ref / raw / FEM / sort-SICC columns of a header and the list of columns to read."""
+    at_ref = {c: SICC_RE.match(c) for c in allcols if SICC_RE.match(c)}
+    raw = {c: RAW_RE.match(c) for c in allcols if RAW_RE.match(c)}
+    fem = {c: FEM_RE.match(c) or UPM_RE.match(c) for c in allcols if FEM_RE.match(c) or UPM_RE.match(c)}
+    want = ["VISUAL_ID"] + list(at_ref) + list(raw) + list(fem)
+    sort_cols: dict[tuple, list[str]] = {}
+    for c in allcols:
+        if "SICC" in c and "_SORT_U1.U" in c and c.startswith("PTH_POWER_"):
+            for key, rx in SORT_RX.items():
+                if rx.match(c):
+                    sort_cols.setdefault(key, []).append(c)
+    want += [c for cs in sort_cols.values() for c in cs]
+    return at_ref, raw, fem, sort_cols, list(dict.fromkeys(want))
+
+
+def load_daily_ax(daily_dir: str) -> dict[str, pd.DataFrame]:
+    """NVLAX rows of the daily Vmin_YYYYMMDD.csv files written by the 5AM NVLAX automation (nothing is pulled here).
+    Returns {test program: frame}; the newest day wins per VISUAL_ID."""
+    import csv as _csv
+    out: dict[str, pd.DataFrame] = {}
+    files = sorted(p for p in Path(daily_dir).glob("Vmin_*.csv") if re.fullmatch(r"Vmin_\d{8}\.csv", p.name)) if daily_dir else []
+    for fp in files:
+        with open(fp, encoding="utf-8-sig", errors="replace", newline="") as fh:
+            allcols = next(_csv.reader(fh))
+        if "Program Name_CLASSHOT" not in allcols:
+            continue
+        want = classify_columns(allcols)[4]
+        df = pd.read_csv(fp, usecols=list(dict.fromkeys(want + ["Program Name_CLASSHOT"])), encoding="utf-8-sig", low_memory=False)
+        df = df[df["Program Name_CLASSHOT"].astype(str).str.startswith("NVLAX")]
+        for tp, g in df.groupby("Program Name_CLASSHOT"):
+            g = g.drop(columns="Program Name_CLASSHOT")
+            out[tp] = pd.concat([out[tp], g]) if tp in out else g
+            out[tp] = out[tp].drop_duplicates("VISUAL_ID", keep="last")
+        print(f"daily {fp.name}: {int(len(df))} NVLAX rows")
+    return out
+
+
+def family_sources(data_dir: str, products: dict) -> list[tuple[str, str, dict]]:
+    """Require a completed top-level snapshot of the selected TP for each family."""
+    sources = []
+    missing = []
+    for name, info in products.items():
+        candidates = sorted(Path(data_dir).glob(f"{name}_{info['tp']}_UPS_ILAS_*.parquet"), reverse=True)
+        selected = None
+        for path in candidates:
+            manifest = path.with_suffix(".manifest.json")
+            try:
+                meta = json.loads(manifest.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if (meta.get("product") == name and meta.get("tp") == info["tp"] and
+                    meta.get("ilas_status") in ("OK", "OK_MEMORY_SAFE")):
+                selected = path
+                break
+        if selected is None:
+            missing.append(f"{name}: {info['tp']}")
+        else:
+            sources.append((name, str(selected), info))
+    if missing:
+        raise ValueError("PET SICC requires a completed UPS+ILAS snapshot for every selected family: " + "; ".join(missing))
+    return sources
+
+
+def read_ax_sources(file_path: str | None, file_columns: list[str] | None,
+                    wanted: list[str], daily_rows: pd.DataFrame | None) -> pd.DataFrame:
+    parts = []
+    if file_path:
+        present = [c for c in wanted if file_columns and c in file_columns]
+        parts.append(pd.read_csv(file_path, usecols=present, encoding="utf-8-sig", low_memory=False).reindex(columns=wanted))
+    if daily_rows is not None:
+        parts.append(daily_rows.reindex(columns=wanted))
+    return pd.concat(parts).drop_duplicates("VISUAL_ID", keep="last")
+
+
+def build(data_dir: str, max_units: int, max_points: int, seed: int, ax_dir: str = AX_TP_DIR, ax_min_units: int = 1,
+          ax_daily_dir: str = AX_DAILY_DIR) -> dict:
     products = json.loads((FAMILY_DIR / "products.json").read_text())["products"]
     params = load_pet_params(PARAMS_XLSX)
     ps_ia = dict(params["IA"], Vref=VT_REF["IA"][0], Tref=VT_REF["IA"][1])
@@ -227,39 +304,37 @@ def build(data_dir: str, max_units: int, max_points: int, seed: int, ax_dir: str
     out: dict[str, dict] = {}
     validation = []
     # sources: (key, file, info). Family products come from parquet; NVLAX test programs from By-Class-TP-final CSVs.
-    sources = []
-    for name, info in products.items():
-        files = sorted(glob.glob(str(Path(data_dir) / "**" / f"{name}_{info['tp']}_UPS_ILAS_*.parquet"), recursive=True))
-        if files:
-            sources.append((name, files[-1], info))
+    sources = family_sources(data_dir, products)
     ax_tps = []
-    for fp in sorted(glob.glob(str(Path(ax_dir) / "NVLAX*.csv"))) if ax_dir else []:
-        tp = Path(fp).stem
-        sources.append((f"AX:{tp}", fp, {"tp": tp, "devrevstep": "", "ax_tp": True}))
+    daily = load_daily_ax(ax_daily_dir) if ax_dir else {}
+    ax_files = {Path(fp).stem: fp for fp in sorted(glob.glob(str(Path(ax_dir) / "NVLAX*.csv")))} if ax_dir else {}
+    # the per-TP file names are truncated program names (e.g. NVLAX62A0H25H00S6): daily programs fold into the longest matching stem
+    folded: dict[str, pd.DataFrame] = {}
+    for prog, g in daily.items():
+        stems = [s for s in ax_files if prog.startswith(s)]
+        key = max(stems, key=len) if stems else prog
+        folded[key] = pd.concat([folded[key], g]) if key in folded else g
+        folded[key] = folded[key].drop_duplicates("VISUAL_ID", keep="last")
+    daily = folded
+    for tp in sorted(set(ax_files) | set(daily)):
+        sources.append((f"AX:{tp}", ax_files.get(tp), {"tp": tp, "devrevstep": "", "ax_tp": True}))
     for name, f, info in sources:
         import pyarrow.parquet as pq
-        is_csv = f.lower().endswith(".csv")
+        is_csv = f is None or f.lower().endswith(".csv")
         base = name.split(":")[0]
-        if is_csv:
+        file_columns = None
+        if f is None:  # test program present only in the daily pull
+            allcols = list(daily[info["tp"]].columns)
+        elif is_csv:
             import csv as _csv
             with open(f, encoding="utf-8-sig", errors="replace", newline="") as fh:
-                allcols = next(_csv.reader(fh))
+                file_columns = next(_csv.reader(fh))
+            allcols = list(dict.fromkeys(file_columns + list(daily.get(info["tp"], pd.DataFrame()).columns)))
         else:
             allcols = pq.ParquetFile(f).schema.names
-        at_ref = {c: SICC_RE.match(c) for c in allcols if SICC_RE.match(c)}
-        raw = {c: RAW_RE.match(c) for c in allcols if RAW_RE.match(c)}
-        fem = {c: FEM_RE.match(c) or UPM_RE.match(c) for c in allcols if FEM_RE.match(c) or UPM_RE.match(c)}
-        want = ["VISUAL_ID"] + list(at_ref) + list(raw) + list(fem)
-        sort_cols: dict[tuple, list[str]] = {}
-        for c in allcols:
-            if "SICC" in c and "_SORT_U1.U" in c and c.startswith("PTH_POWER_"):
-                for key, rx in SORT_RX.items():
-                    if rx.match(c):
-                        sort_cols.setdefault(key, []).append(c)
-        want += [c for cs in sort_cols.values() for c in cs]
-        want = list(dict.fromkeys(want))
+        at_ref, raw, fem, sort_cols, want = classify_columns(allcols)
         if is_csv:
-            df = pd.read_csv(f, usecols=want, encoding="utf-8-sig", low_memory=False).drop_duplicates("VISUAL_ID")
+            df = read_ax_sources(f, file_columns, want, daily.get(info["tp"]))
             if len(df) < ax_min_units:
                 continue
         else:
@@ -350,7 +425,7 @@ def build(data_dir: str, max_units: int, max_points: int, seed: int, ax_dir: str
 
         sys_native = "V1" if base in MOBILE else "V2"
         out[name] = {"tp": info["tp"], "step": info.get("devrevstep", ""), "units": int(total), "n": int(len(df)),
-                     "file": Path(f).name, "domains": domains, "gt_eu": GT_EU.get(base), "fem": fem_out, "sort": sort_out,
+                     "file": Path(f).name if f else "daily Vmin_YYYYMMDD.csv", "domains": domains, "gt_eu": GT_EU.get(base), "fem": fem_out, "sort": sort_out,
                      "temp": temp, "volt": volt, "sys_native": sys_native,
                      "sys_detected": native("sys"), "tester_native": native("tester")}
 
@@ -418,9 +493,10 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--ax-dir", default=AX_TP_DIR, help="folder with NVLAX per-Class-TP CSVs ('' to disable)")
     ap.add_argument("--ax-min-units", type=int, default=1, help="skip NVLAX TP files with fewer units")
+    ap.add_argument("--ax-daily-dir", default=AX_DAILY_DIR, help="folder with the 5AM daily Vmin_YYYYMMDD.csv ('' to disable)")
     a = ap.parse_args()
 
-    data = build(a.data_dir, a.max_units, a.max_points, a.seed, a.ax_dir, a.ax_min_units)
+    data = build(a.data_dir, a.max_units, a.max_points, a.seed, a.ax_dir, a.ax_min_units, a.ax_daily_dir)
     from plotly.offline import get_plotlyjs
     tpl = (HERE / "pet_sicc_template.html").read_text(encoding="utf-8")
     html = (tpl.replace("/*DOCHTML*/", load_doc()).replace("/*DATA*/", json.dumps(data, separators=(",", ":")))

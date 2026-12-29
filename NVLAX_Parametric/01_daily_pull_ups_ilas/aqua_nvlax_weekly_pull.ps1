@@ -71,7 +71,9 @@ param(
     [string]$ReportConfigPath = "",
     # Keep full data for Bin 100 (good) and Bin 14 (FUNCTIONAL_BIN_CLASSHOT 14*) units only; every other bin is reduced to a count.
     # Per-program/lot unit counts (all bins) are upserted into Unit_counts_by_lot.csv in the output directory.
-    [switch]$KeepBin14
+    [switch]$KeepBin14,
+    # Optional exact post-pull allowlist. In backfill runs, every retained row must match one of these exact program names.
+    [string[]]$ExactProgramAllowlist = @()
 )
 
 Set-StrictMode -Version Latest
@@ -868,7 +870,14 @@ try {
     $droppedRawDsColumns = $rawColumns.Count - @($keepRawColumns).Count
     if ($droppedRawDsColumns -gt 0) {
         Write-Host "Dropping $droppedRawDsColumns column(s) immediately after pull (DS-IN-NA-GSDS_D_S::UPSVFPASSFLOW*: $($droppedRawDsColumns - $emptyLegacyAtRefColumns.Count), empty legacy at-ref: $($emptyLegacyAtRefColumns.Count))..."
-        $rows = $rows | Select-Object -Property $keepRawColumns
+        $rows = @($rows | ForEach-Object {
+            $keptMap = [ordered]@{}
+            foreach ($columnName in $keepRawColumns) {
+                $columnProperty = $_.PSObject.Properties[$columnName]
+                $keptMap[$columnName] = if ($null -ne $columnProperty) { $columnProperty.Value } else { '' }
+            }
+            [pscustomobject]$keptMap
+        })
     }
 
     # Collapse '~' concatenated SICC/CDYN at-ref values to one numeric value per unit and column.

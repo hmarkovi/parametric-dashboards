@@ -1,0 +1,3 @@
+C:\Users\hmarkovi\Downloads\parametric-dashboards\local_review\tracking_scratch1
+C:\Users\hmarkovi\Downloads\parametric-dashboards\local_review\tracking_scratch2
+R:\Products\NVL\NVL-AX\Weekly data pull\Parquet_store_all

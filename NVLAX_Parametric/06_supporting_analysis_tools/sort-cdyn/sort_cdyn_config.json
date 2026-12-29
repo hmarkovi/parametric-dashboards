@@ -1,0 +1,62 @@
+{
+  "config_version": 1,
+  "description": "NVLAX Sort CDYN pipeline configuration: programs, token rules, curation, Pre-Si mapping, shift detection.",
+  "paths": {
+    "class_store": "R:\\Products\\NVL\\NVL-AX\\Weekly data pull\\Parquet_store_full",
+    "sort_store": "R:\\Products\\NVL\\NVL-AX\\Weekly data pull\\Parquet_store_sort_cdyn",
+    "published_dir": "R:\\Products\\NVL\\NVL-AX\\Parametric tools automation\\Published",
+    "presi_dir": "R:\\Products\\NVL\\NVL-AX\\PreSi models",
+    "presi_glob": "*PARAMETRIC_DATA_*.xlsx",
+    "presi_sheet": "Parametric_Dashboard"
+  },
+  "dielets": {
+    "U2": {"program_prefix": "NHASDJXA0H34", "label": "U2 HUB (SA-Atom)"},
+    "U4": {"program_prefix": "NGXSDJXA0H80", "label": "U4 GT"},
+    "U5": {"program_prefix": "NCXSDJXR0H52", "label": "U5 Compute"}
+  },
+  "meta_columns": {
+    "program": "Program Name_SORT_U1.{d}",
+    "end": "LOTS End Date Time_SORT_U1.{d}",
+    "end_ww": "LOTS End WW_SORT_U1.{d}",
+    "devrev": "DevRevStep_SORT_U1.{d}",
+    "lot": "SORT_LOT_U1.{d}",
+    "wafer": "SORT_WAFER_U1.{d}",
+    "x": "SORT_X_U1.{d}",
+    "y": "SORT_Y_U1.{d}",
+    "tester": "Testing Entity_SORT_U1.{d}",
+    "facility": "Facility_SORT_U1.{d}",
+    "func_bin": "FUNCTIONAL_BIN_SORT_U1.{d}",
+    "visual_id": "VISUAL_ID"
+  },
+  "token_prefix_regex": "^SCREEN_[A-Z]+_BEGIN_X_X_X_X_",
+  "token_rules": [
+    {"dielet": "U5", "domain": "Core", "regex": "^CAL_PTH_(?P<var>LC|OG)_(?P<v>V[12])_PP_CDYN_(?P<inst>CORE\\d)$", "sub": "PTH"},
+    {"dielet": "U5", "domain": "Atom", "regex": "^CAL_(?P<var>LC|OG)_(?P<sub>128B|256B_2K)_(?P<v>V[12])_PP_CDYN_(?P<inst>ATOM\\d)$"},
+    {"dielet": "U4", "domain": "GT", "regex": "^GT_ICC_CALCPP_CDYN_GT_(?P<v>V[12])$", "inst": "GT", "sub": "CALCPP"},
+    {"dielet": "U2", "domain": "SA-Atom", "regex": "^GT_ICC_CALCPP_ARW_(?P<v>V[12])_CDYN$", "inst": "ARW", "sub": "ARW"}
+  ],
+  "default_sub": {"Core": "PTH", "Atom": "128B", "GT": "CALCPP", "SA-Atom": "ARW"},
+  "voltage": {"V1": 0.70, "V2": 0.95},
+  "curation": {
+    "min_valid_value": 0.0,
+    "variant_rel_tol": 1e-6,
+    "canonical": "LC_primary_OG_fallback",
+    "keep_latest_sort_run_per_die": true
+  },
+  "presi": {
+    "socket": "Class Hot",
+    "parameter": "CDYN",
+    "domain_map": {"Core": "Core", "Atom": "AtomQuad", "SA-Atom": "IceAtomQuad", "GT": "GT"},
+    "fallback_v1": {"Core": 6.20648, "AtomQuad": 4.498425, "IceAtomQuad": 4.44744, "GT": 98.8426},
+    "fallback_v2": {"Core": 6.64535, "AtomQuad": 4.81215, "IceAtomQuad": 4.75875, "GT": 106.146},
+    "s2t_static": {"Core": 1.0, "Atom": 0.98, "SA-Atom": 0.72, "GT": 1.0},
+    "s2t_note": "Static Sort-to-system multipliers per domain as found in the Pre-Si workbook research. Verify before using for decisions."
+  },
+  "shift": {
+    "min_n": 30,
+    "min_rel_shift_pct": 1.0,
+    "min_abs_cliffs_delta": 0.33,
+    "reference": "all_other_material"
+  },
+  "freshness": {"warn_days": 3, "stale_days": 7}
+}

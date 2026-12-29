@@ -1,0 +1,78 @@
+family,token,count,reason,examples
+UPM,U1PU6 UPM,1,"UPM unavailable -> Vmin uses 'Median-based; UPM unavailable', SICC has no UPM fit. no UPM rule defined for U1PU6",
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.500_3
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.300_3
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_3.800_3
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_2.800_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_1.200_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_1.200_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CRFCT_5.500_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CRFCT_5.500_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.400_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.400_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.100_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.100_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.100_4
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_4.500_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_4.500_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_3.300_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_1.200_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_1.200_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_1.200_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_1.200_4
+Vmin,Ring,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CCF_5.000_1
+Vmin,Ring,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CCF_4.600_1
+Vmin,Ring,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CCF_4.000_1
+Vmin,Ring,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CCF_3.100_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.600_2
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.600_3
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.600_4
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.400_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.400_3
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.400_4
+Vmin,Ring,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CCF_4.900_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.300_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.300_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.300_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.300_4
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.600_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.300_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.300_2
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.300_4
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_3.800_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_3.800_2
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_3.800_4
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_2.800_2
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_2.800_3
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_2.800_4
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_1.200_2
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_1.200_4
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CRFCT_5.500_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CRFCT_5.500_4
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.400_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.400_4
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.100_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_4.500_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_4.500_4
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_3.300_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_3.300_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_3.300_4
+Vmin,Ring,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CCF_1.200_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.500_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.500_2
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.500_4
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.400_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.200_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.200_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.200_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.200_4
+SICC,SAHUB,1,NVLAX PreSi WW46: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,SA Total
+SICC,SA,1,NVLAX PreSi WW46: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,
+SICC,SA,1,NVLAX PreSi WW39: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,
+SICC,Media,1,NVLAX PreSi WW46: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,Media
+SICC,IPU,1,NVLAX PreSi WW46: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,
+SICC,IPU,1,NVLAX PreSi WW39: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,
+Vmin,PreSi VF model,2,no matching domain in NVLAX PreSi WW46 (via the PreSi to PostSi dictionary); no PreSi line on the VF curve,SADDI; SAVPU
+Vmin,PreSi VF model,2,no matching domain in NVLAX PreSi WW39 (via the PreSi to PostSi dictionary); no PreSi line on the VF curve,SADDI; SAVPU
+SICC,SICC columns with no data,33,columns exist in the header but are empty for the selected rows (not charted),VA-NA-LPATOM-SICC_SYSTEM_AT_REF_CLASSHOT; VA-NA-ATB00-SICC_SYSTEM_AT_REF_CLASSHOT; VA-NA-ATB01-SICC_SYSTEM_AT_REF_CLASSHOT
+Flow matrix,NVLAX62A0H25N00S651,2,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): GT: 0.1 GHz; GTVPG: 0.1 GHz,I:\engineering\dev\sctp\tptorrent\hdmxprogs\nvl\NVLAX62A0H25N00S651\Shared\BaseInputs\Common\Common_Class_NVL_AX28C

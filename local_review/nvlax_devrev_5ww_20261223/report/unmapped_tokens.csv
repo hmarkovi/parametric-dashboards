@@ -1,0 +1,10 @@
+family,token,count,reason,examples
+SICC,SAHUB,1,NVLAX PreSi WW46: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,SA Total
+SICC,SA,1,NVLAX PreSi WW46: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,
+SICC,SA,1,NVLAX PreSi WW39: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,
+SICC,Media,1,NVLAX PreSi WW46: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,Media
+SICC,IPU,1,NVLAX PreSi WW46: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,
+SICC,IPU,1,NVLAX PreSi WW39: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,
+Vmin,PreSi VF model,1,no matching domain in NVLAX PreSi WW46 (via the PreSi to PostSi dictionary); no PreSi line on the VF curve,SAVPU
+Vmin,PreSi VF model,1,no matching domain in NVLAX PreSi WW39 (via the PreSi to PostSi dictionary); no PreSi line on the VF curve,SAVPU
+Flow matrix,2 programs without a release,2,release folder with BinMatrix.flm.xml not found; flow matrix derived from the data and marked unverified,"8PF6CVER, 8PF6CVR"

@@ -79,7 +79,10 @@ def write_partition(store: Path, tp: str, frame: pd.DataFrame) -> None:
 
 
 def ingest_source(path: Path, store: Path, index: dict[str, str], manifest: dict, all_columns: bool = True) -> dict:
-    df, d, why = ws.read_source_frame(path, all_columns=all_columns)
+    try:
+        df, d, why = ws.read_source_frame(path, all_columns=all_columns)
+    except Exception as exc:
+        return {"status": f"skipped: source read failed: {type(exc).__name__}: {exc}"}
     if df is None:
         return {"status": f"skipped: {why}"}
     prog = df[d.prog_col].fillna("").astype(str).str.strip() if d.prog_col in df else pd.Series("", index=df.index)

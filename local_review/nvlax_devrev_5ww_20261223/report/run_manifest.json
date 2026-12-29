@@ -1,0 +1,91 @@
+{
+  "input": "C:\\Users\\hmarkovi\\Downloads\\parametric-dashboards\\local_review\\nvlax_devrev_5ww_20261223\\prepared_store_v2",
+  "modified": "2026-12-23 09:57",
+  "generated": "2026-12-23 09:57",
+  "rowsTotal": 7630,
+  "rowsUsed": 7561,
+  "bin14Rows": 69,
+  "programFilter": null,
+  "sampled": false,
+  "unitsShown": 7561,
+  "maxUnits": 0,
+  "statsFull": true,
+  "partitions": 1,
+  "columns": {
+    "vmin": 118,
+    "dts": 125,
+    "ilasVmin": 125,
+    "siccAtRef": 50,
+    "siccRawValue": 28
+  },
+  "upm": [
+    {
+      "pu": "U1PU2",
+      "die": "HUB / SA",
+      "column": "TPI_UPM::UPM_X_SCREEN_K_START_X_X_X_X_FEM_CALC_UPM_FEM_LVT_ATOMALL_PDK0P9_0950MV_SORT_U1.U2",
+      "available": true,
+      "note": ""
+    },
+    {
+      "pu": "U1PU4",
+      "die": "GT",
+      "column": "UPM_2007_DPMH130P48ULVTINVD4_FULLDIE_0950_MED_SORT_U1.U4",
+      "available": true,
+      "note": ""
+    },
+    {
+      "pu": "U1PU5",
+      "die": "CDIE (CPU)",
+      "column": "UPM_0107_DPMH156P48ULVTINVD4_FULLDIE_0950_MED_SORT_U1.U5",
+      "available": true,
+      "note": ""
+    }
+  ],
+  "upmOutliers": {
+    "U1PU2": {
+      "valid": 7561,
+      "excluded": 26,
+      "lo": 0.8454,
+      "hi": 0.9852
+    },
+    "U1PU4": {
+      "valid": 7561,
+      "excluded": 37,
+      "lo": 0.9423,
+      "hi": 1.0401
+    },
+    "U1PU5": {
+      "valid": 7561,
+      "excluded": 48,
+      "lo": 0.8903,
+      "hi": 0.988
+    }
+  },
+  "officialTokens": [
+    "25C00",
+    "25D00",
+    "25D10",
+    "25E00",
+    "25G00",
+    "25H00"
+  ],
+  "outputs": [
+    "dts_bucket_summary.csv",
+    "issues.csv",
+    "NVLAX_DevRev_U5_5WW_202648_202652_20261223_parametric_tabs.html",
+    "run_manifest.json",
+    "sicc_s2t.csv",
+    "sicc_summary.csv",
+    "unmapped_tokens.csv",
+    "vmin_fits.csv",
+    "vmin_limiter_patterns.csv"
+  ],
+  "counts": {
+    "vminDomains": 15,
+    "siccSeries": 86,
+    "dtsDomains": 15,
+    "dtsObservations": 316046,
+    "unmappedEntries": 9,
+    "issueFlags": 321
+  }
+}

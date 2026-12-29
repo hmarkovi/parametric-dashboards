@@ -9,7 +9,7 @@ Stage,Source,Package,Status,Role
 01 Daily pull (UPSVF + ILAS),Scripts\data-pulling\weekly-aqua-pull\normalize_daily_atref.py,01_daily_pull_ups_ilas\normalize_daily_atref.py,Packaged,Retrofits the AT_REF collapse onto existing daily files (with backups)
 01 Daily pull (UPSVF + ILAS),Scripts\data-pulling\weekly-aqua-pull\backfill_nvlax_atref_cdyn.py,01_daily_pull_ups_ilas\backfill_nvlax_atref_cdyn.py,Packaged,One-off SICC/CDYN at-ref backfill from Aqua
 01 Daily pull (UPSVF + ILAS),Scripts\data-pulling\weekly-aqua-pull\pull_nvlax_hw_attributes.py,01_daily_pull_ups_ilas\pull_nvlax_hw_attributes.py,Packaged,Tester / interface-unit / socket attributes for the SAAT shift analysis
-02 Daily watchdog,Scripts\data-pulling\weekly-aqua-pull\watch_nvlax62a0h25_daily_health.ps1,02_daily_watchdog\watch_nvlax62a0h25_daily_health.ps1,Packaged,13:00 freshness check of the 05:00 run with recovery (KNOWN BUG: recovery splat fails with an Int32 binding error)
+02 Daily watchdog,Scripts\data-pulling\weekly-aqua-pull\watch_nvlax62a0h25_daily_health.ps1,02_daily_watchdog\watch_nvlax62a0h25_daily_health.ps1,Packaged,13:00 freshness check of the 05:00 run with recovery (12-18: fixed Vmin_health.csv mis-selection, added site publish via ensure_site_current.py; recovery splat Int32 binding error reported earlier was not reproduced and the recovery path is untested)
 02 Daily watchdog,Scripts\data-pulling\weekly-aqua-pull\register_nvlax62a0h25_daily_1300_watchdog_task.ps1,02_daily_watchdog\register_nvlax62a0h25_daily_1300_watchdog_task.ps1,Packaged,Registers the 13:00 watchdog task
 02 Daily watchdog,Scripts\data-pulling\weekly-aqua-pull\cleanup_legacy_nvlax_tasks.ps1,02_daily_watchdog\cleanup_legacy_nvlax_tasks.ps1,Packaged,Removes legacy NVLAX scheduled tasks
 02 Daily watchdog,Scripts\data-pulling\weekly-aqua-pull\invoke_nvlax_validation_probe.ps1,02_daily_watchdog\invoke_nvlax_validation_probe.ps1,Packaged,Probe run of the daily wrapper (KNOWN ISSUE: default points at the older NVLH copy of the wrapper)
@@ -48,6 +48,11 @@ Stage,Source,Package,Status,Role
 06 Supporting analysis tools,Scripts\parametric-analysis\pet-sicc\export_pet_sicc_csv.py,06_supporting_analysis_tools\export_pet_sicc_csv.py,Packaged,Per-unit CSV of the PET SICC analysis
 06 Supporting analysis tools,Scripts\parametric-analysis\pet-sicc\pet_sicc_template.html,06_supporting_analysis_tools\pet_sicc_template.html,Packaged,Template of the PET SICC report
 06 Supporting analysis tools,Scripts\parametric-analysis\pet-sicc\pet_sicc_doc.html,06_supporting_analysis_tools\pet_sicc_doc.html,Packaged,Documentation of the PET SICC report
+06 Supporting analysis tools,Scripts\parametric-analysis\sort-cdyn\sort_cdyn_config.json,06_supporting_analysis_tools\sort-cdyn\sort_cdyn_config.json,Packaged,Sort CDYN configuration: token rules, curation, Pre-Si mapping, shift thresholds
+06 Supporting analysis tools,Scripts\parametric-analysis\sort-cdyn\sort_cdyn_store.py,06_supporting_analysis_tools\sort-cdyn\sort_cdyn_store.py,Packaged,Sort CDYN incremental store: curation, merge and source adapters
+06 Supporting analysis tools,Scripts\parametric-analysis\sort-cdyn\build_sort_cdyn_html.py,06_supporting_analysis_tools\sort-cdyn\build_sort_cdyn_html.py,Packaged,Sort CDYN report builder
+06 Supporting analysis tools,Scripts\parametric-analysis\sort-cdyn\sort_cdyn_template.html,06_supporting_analysis_tools\sort-cdyn\sort_cdyn_template.html,Packaged,Template of the Sort CDYN report
+06 Supporting analysis tools,Scripts\parametric-analysis\sort-cdyn\test_sort_cdyn.py,06_supporting_analysis_tools\sort-cdyn\test_sort_cdyn.py,Packaged,Tests of the Sort CDYN pipeline and report
 06 Supporting analysis tools,Scripts\parametric-analysis\correlation-tool\archive\cart-v1\cart_engine.py,06_supporting_analysis_tools\archive\cart-v1\cart_engine.py,Packaged,Archived CART v1 correlation engine
 06 Supporting analysis tools,Scripts\parametric-analysis\correlation-tool\archive\cart-v1\cart_gui.py,06_supporting_analysis_tools\archive\cart-v1\cart_gui.py,Packaged,Archived CART v1 GUI
 06 Supporting analysis tools,Scripts\parametric-analysis\correlation-tool\archive\cart-v1\cart_report.py,06_supporting_analysis_tools\archive\cart-v1\cart_report.py,Packaged,Archived CART v1 report writer
@@ -61,7 +66,7 @@ Stage,Source,Package,Status,Role
 07 Skills,.github\skills\nvlax-dts-weekly-analysis\SKILL.md,07_skills\nvlax-dts-weekly-analysis\SKILL.md,Packaged,DTS HTML per released Class TP
 07 Skills,.github\skills\trace-parametric-data-tool\SKILL.md,07_skills\trace-parametric-data-tool\SKILL.md,Packaged,TRACE bridge table
 07 Skills,.github\skills\vf-curve-optimization\SKILL.md,07_skills\vf-curve-optimization\SKILL.md,Packaged,VF curve testing-point selection
-07 Skills,Scripts\utility\unit-selection-pvt\SKILL.md,07_skills\unit-selection-pvt\SKILL.md,Packaged,Tail-unit and SICC/CDYN unit selection
+07 Skills,.github\skills\unit-selection-pvt\SKILL.md,07_skills\unit-selection-pvt\SKILL.md,Packaged,Unit selection (tail units, median units, Atom DTS spread)
 Not packaged,Scripts\data-pulling\schedule-daily-5am-automation.ps1,,Excluded,NVLH task (NVLH-Parametric-Daily-5am); not part of NVLAX
 Not packaged,Scripts\data-pulling\weekly-aqua-pull\aqua_nvlh_weekly_pull.ps1,,Excluded,NVLH-only (also run_upsvf_ilas_parallel / validate_parallel_architecture / schedule-weekly-run / register_aqua_nvlh_weekly_task / register_nvlh_weekly_thursday_cleanup_task / discover_nvlh_vpos)
 Not packaged,Scripts\parametric-analysis\ilas\aqua_nvlh_ilas_vmin_analysis.ps1,,Excluded,NVLH-only ILAS (also aqua_nvlh_ilas_vmin_analysis_sa_atom.ps1)
@@ -71,3 +76,19 @@ Not packaged,.github\skills\repo-clean-commit-push\SKILL.md,,Excluded,Generic gi
 Not packaged,Tracking table dashboard\,,Excluded,Older offline SharePoint mock; not part of the pipeline
 Not packaged,To order\,,Excluded,Staging area (NVLH rollup plan skills; older SICC deliverable scripts)
 Not packaged,..\NVLH_Parametric-main\,,Excluded,Stale older copy of the scripts; parametric-dashboards is canonical
+09 Stale report monitoring,(new),09_stale_report_monitoring\tools\check_freshness.py,Packaged,Read-only sentinel: site/report/pull freshness and email alerts
+09 Stale report monitoring,(new),09_stale_report_monitoring\tools\notifier.py,Packaged,Email delivery (SMTP / Outlook / spool) with de-dup reminder and recovery
+09 Stale report monitoring,(new),09_stale_report_monitoring\tools\triage_and_fix.py,Packaged,Whitelisted safe auto-fix following triage_flowchart.mmd
+09 Stale report monitoring,(new),09_stale_report_monitoring\tools\learn_from_incidents.py,Packaged,Updates incident_kb signatures from incidents.jsonl
+09 Stale report monitoring,(new),09_stale_report_monitoring\register\register_nvlax_snapshot_refresh_task.ps1,Packaged,Registers the missing hourly refresh_snapshot task (preview unless -Install)
+09 Stale report monitoring,(new),09_stale_report_monitoring\register\register_nvlax_stale_sentinel_task.ps1,Packaged,Registers sentinel and optional triage tasks (preview unless -Install)
+09 Stale report monitoring,(new),09_stale_report_monitoring\tools\ensure_site_current.py,Packaged,Idempotent site publish (stage complete store + refresh); called by the 5AM wrapper and the 13:00 watchdog
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\tracking_table.py,04_report_build_and_publish\tracking_table.py,Packaged,Tracking table rows (Pre-Si gap, guardband, CDYN) shown in the Tracking Table tab
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\tracking_slides.py,04_report_build_and_publish\tracking_slides.py,Packaged,Native PowerPoint tracking-table slides (Vmin; SICC and CDYN) used by ppt_builder.py
+01 Daily pull (UPSVF + ILAS),Scripts\data-pulling\weekly-aqua-pull\backfill_nvlax_fv_model_local.py,01_daily_pull_ups_ilas\backfill_nvlax_fv_model_local.py,Packaged,Local FV_MODEL backfill used for the guardband of TPs pulled before the token was requested
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\exact_stats.py,04_report_build_and_publish\exact_stats.py,Packaged,Exact statistics blocks (counts, sums, histograms) so every statistic uses all units
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\test_exact_stats.py,04_report_build_and_publish\test_exact_stats.py,Packaged,Tests of the exact statistics blocks
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\panic_check_full_sample.py,04_report_build_and_publish\panic_check_full_sample.py,Packaged,Compares two run folders statistic by statistic (cap vs no-cap, old vs new)
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\js_smoke_test.py,04_report_build_and_publish\js_smoke_test.py,Packaged,Headless-browser smoke test of a built dashboard
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\unit_store.py,04_report_build_and_publish\unit_store.py,Packaged,Per-unit Parquet store: ingest, verify, status and retention report (--from-store flow of the daily report)
+04 Report build and publish,Scripts\parametric-analysis\parametric-tabs\test_unit_store.py,04_report_build_and_publish\test_unit_store.py,Packaged,Tests of the per-unit store

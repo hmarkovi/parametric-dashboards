@@ -791,6 +791,7 @@ def parse_args_and_paths():
     ap.add_argument("--program", default="", help="Optional exact program name filter (validation).")
     ap.add_argument("--pool-programs", default="", help="Comma-separated exact program names to treat as one cohort; source program values remain unchanged for sidecar matching.")
     ap.add_argument("--pool-name", default="", help="Display name for --pool-programs (default: 'Pooled program cohort').")
+    ap.add_argument("--cohort-metadata", default="", help="Optional JSON with programLabel, cohortTag and groups mapping cohort names to Class TP names for the Overview.")
     ap.add_argument("--unit-counts", default="",
                     help=f"{UNIT_COUNTS_NAME} written by the pull (all units per program/lot incl. Bin 14 and other bins). "
                          "Default: next to the input CSV, else the weekly folder; the Overview omits the all-units columns when absent.")
@@ -1018,6 +1019,25 @@ def main() -> int:
         order = sorted(prog_counts.index, key=lambda p: (CROSS_PRODUCT_ORDER.get(tp_tag(p), 0), tp_release_key(p)))
         programs = [{"name": p, "units": int(prog_counts[p]), "tag": tp_tag(p), "cross": tp_tag(p) in CROSS_PRODUCT_ORDER} for p in order]
         pidx = {p["name"]: i for i, p in enumerate(programs)}
+    cohort_metadata = {}
+    if args.cohort_metadata:
+        try:
+            cohort_metadata = json.loads(Path(args.cohort_metadata).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise SystemExit(f"Could not read cohort metadata {args.cohort_metadata}: {exc}") from exc
+        if not isinstance(cohort_metadata, dict) or not isinstance(cohort_metadata.get("groups", {}), dict):
+            raise SystemExit("Cohort metadata must be an object with a 'groups' mapping.")
+        groups = cohort_metadata.get("groups", {})
+        unknown_groups = sorted(set(groups) - {p["name"] for p in programs})
+        if unknown_groups:
+            raise SystemExit("Cohort metadata names do not match report cohorts: " + ", ".join(unknown_groups))
+        for program in programs:
+            class_tps = groups.get(program["name"], [])
+            if not isinstance(class_tps, list) or not all(isinstance(tp, str) for tp in class_tps):
+                raise SystemExit(f"Class TP names for {program['name']} must be a list of strings.")
+            program["classTps"] = sorted({tp.strip() for tp in class_tps if tp.strip()})
+            if cohort_metadata.get("cohortTag"):
+                program["tag"] = str(cohort_metadata["cohortTag"])
     prog_of_row = df[prog_col].map(pidx).to_numpy()
     selections = ["ALL"] + [str(i) for i in range(len(programs))]
 
@@ -1788,6 +1808,7 @@ def main() -> int:
         (p for p in (input_csv.parent / UNIT_COUNTS_NAME, WEEKLY_DIR / UNIT_COUNTS_NAME) if p.is_file()), None)
     unit_counts = load_unit_counts(counts_path)
     overview_json = {
+        "programLabel": str(cohort_metadata.get("programLabel") or "Class test program"),
         "binCol": bin_col,
         "bin14Rule": " or ".join(x for x in (f"{func_col} = 14*" if func_col else "", f"{bin_col} = 14" if bin_col else "",
                                               f"{flag_col} = 1" if flag_col else "") if x),

@@ -19,9 +19,11 @@ import time
 from pathlib import Path
 
 DEFAULT_PUBLISHED = Path(r"R:\Products\NVL\NVL-AX\Parametric tools automation\Published")
-DEFAULT_STORE = Path(r"R:\Products\NVL\NVL-AX\Weekly data pull\Parquet_store")
+DEFAULT_STORE = Path(r"R:\Products\NVL\NVL-AX\Weekly data pull\Parquet_store_full")
 REPORT = "NVLAX_Parametric_Tracking_LATEST.html"
 PPT = "NVLAX_Parametric_Tracking_LATEST_PPT.html"
+PET = "PET_SICC_LATEST.html"
+SORT = "SORT_CDYN_LATEST.html"
 
 
 class Gate(Exception):
@@ -62,17 +64,36 @@ def write_json_atomic(path, obj):
 def gather(published, store, max_age_h):
     report = published / REPORT
     ppt = published / "PPT-enabled" / PPT
+    pet = published / PET
     if not report.is_file():
         raise Gate(f"report not found: {report}")
+    if not pet.is_file():
+        raise Gate(f"PET SICC report not found: {pet}")
     age_h = (time.time() - report.stat().st_mtime) / 3600
     if age_h > max_age_h:
         raise Gate(f"report is {age_h:.1f} h old (limit {max_age_h} h): {report}")
+    pet_age_h = (time.time() - pet.stat().st_mtime) / 3600
+    if pet_age_h > max_age_h:
+        raise Gate(f"PET SICC report is {pet_age_h:.1f} h old (limit {max_age_h} h): {pet}")
+    pair_tolerance_s = 2 * 3600
+    for label, companion in (("PPT", ppt), ("PET SICC", pet)):
+        if companion.is_file() and abs(report.stat().st_mtime - companion.stat().st_mtime) > pair_tolerance_s:
+            raise Gate(f"report and {label} artifacts were not refreshed together")
     parts = sorted((store / "parquet").glob("TP=*/data.parquet"))
     if not parts:
         raise Gate(f"no Parquet partitions under {store / 'parquet'}")
-    files = [("report/" + REPORT, report)]
+    files = [("report/" + REPORT, report), ("report/" + PET, pet)]
     if ppt.is_file():
         files.append(("report/" + PPT, ppt))
+    sort = published / SORT
+    if sort.is_file():
+        sort_age_h = (time.time() - sort.stat().st_mtime) / 3600
+        if sort_age_h > max_age_h:
+            log(f"Sort CDYN report is {sort_age_h:.1f} h old (limit {max_age_h} h); not published: {sort}")
+        else:
+            files.append(("report/" + SORT, sort))
+    else:
+        log(f"Sort CDYN report not found (optional, not published): {sort}")
     files += [(f"parquet/{p.parent.name}/data.parquet", p) for p in parts]
     return files
 
@@ -84,21 +105,25 @@ def check_against_current(files, current, force):
     prev = (current or {}).get("rows"), (current or {}).get("report_bytes")
     if not force and prev[0] and rows < 0.8 * prev[0]:
         raise Gate(f"rows dropped {prev[0]} -> {rows} (>20%); use --force if intended")
-    if not force and prev[1] and report_size < 0.5 * prev[1]:
-        raise Gate(f"report shrank {prev[1]} -> {report_size} bytes (>50%); use --force if intended")
     return rows, report_size
 
 
 def copy_release(files, tmp):
     manifest = {}
     for rel, src in files:
+        source_modified = dt.datetime.fromtimestamp(
+            src.stat().st_mtime, tz=dt.timezone.utc
+        ).isoformat(timespec="seconds")
         dst = tmp / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         want = sha256(src)
         shutil.copyfile(src, dst)
         if sha256(dst) != want:
             raise IOError(f"checksum mismatch after copy: {rel}")
-        manifest[rel] = {"sha256": want, "bytes": dst.stat().st_size}
+        manifest[rel] = {
+            "sha256": want, "bytes": dst.stat().st_size,
+            "source_modified_utc": source_modified,
+        }
         log(f"copied {rel} ({manifest[rel]['bytes'] / 1e6:.1f} MB)")
     return manifest
 

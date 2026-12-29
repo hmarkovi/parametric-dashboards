@@ -36,10 +36,8 @@ except Exception as exc:  # noqa: BLE001
 
     def application(environ, start_response):
         body = (
-            f"Error loading Django application: {_err}\n\n"
-            f"Python: {sys.version}\nExecutable: {sys.executable}\n"
-            f"DJANGO_SETTINGS_MODULE: {os.environ.get('DJANGO_SETTINGS_MODULE')}\n"
-            f"PYTHONPATH: {os.environ.get('PYTHONPATH')}\n\n{_tb}"
+            "The Django application could not start. "
+            "Please check the IIS FastCGI startup log."
         ).encode("utf-8")
         start_response("500 Internal Server Error", [
             ("Content-Type", "text/plain; charset=utf-8"),

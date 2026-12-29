@@ -13,9 +13,14 @@ table{border-collapse:collapse;font-size:.9em}td,th{border:1px solid #ddd;paddin
 <div class="card"><b>Pending requests</b>
 <div id="requests"></div></div>
 
-<div class="card"><b>Add engineers</b> (Intel emails or IDSIDs, comma or line separated)<br>
-<textarea id="entries" rows="4" cols="70" placeholder="first.last@intel.com, idsid2"></textarea><br>
-<button id="add">Add as viewers</button> <span id="addmsg" class="muted"></span></div>
+<div class="card"><b>Add one approved viewer</b><br>
+Display name (confirmation only) <input id="person-name" maxlength="120" autocomplete="off">
+Email <input id="person-email" type="email" maxlength="200" autocomplete="off">
+Type <select id="person-kind"><option value="person">Individual</option><option value="group">Distribution list / group</option></select>
+<button id="add-person">Review and add</button>
+<div id="addmsg" class="muted" aria-live="polite"></div>
+<p class="muted">The name is not stored. Email is checked against the directory. Group access requires a separate confirmation and applies to its members.</p>
+</div>
 
 <div class="card"><b>Allowed viewers</b>
 <div id="allowed"></div></div>

@@ -1,0 +1,45 @@
+@ Report : ATOM_DTS_CLASSHOT
+
+####################
+@ FilterSet : ATOM_DTS_CLASSHOT
+####################
+
+@ Domain : PostAssembly
+@ Apply all to Parameter : NO
+@ Attributes : 
+	@@ Operation :
+		 = 6248, = CLASSHOT
+	;
+	@@ Lot :
+		 = D645Z680,
+		 = D646A946,
+		 = D646A947,
+		 = D646A957,
+		 = D646A962,
+		 = D646A963
+	;
+
+####################
+@ Parameters : ATOM_DTS_CLASSHOT
+####################
+
+@ Operations :
+	@@ 6248|CLASSHOT : Alias = CLASSHOT; Data Domain = CLASS; SubFlow Step = CLASSHOT; Show Latest = Yes; Lots From Filterset = Yes; Display Index = 1;
+
+@ Sorting Direction : NONE
+
+@ Parameters Group : String
+# Group Settings :  [ Data Type Position = None; Spm Option = False;  ]
+	@@ "0|IPC::SCN_ATOM_CX816::ATSPEED_ATOM_VMIN_K_F5XATLO_X_AT_F7_4600_OCC_DTS" : Operations = 6248|CLASSHOT;
+
+####################
+@ Report Format
+####################
+
+@ Data Tracking Level : Units
+@ Format : Raw Data
+@ Report Output Format : Csv
+@ Naming Convention : Test Name, Operation
+@ Pivot SSID : NO
+@ Stack Session Data : NO
+@ Chunk Files : NO

@@ -1,0 +1,13 @@
+family,token,count,reason,examples
+Vmin,UPSVFPASSFLOW_*_CLASSHOT_Original,3,packed raw string (by design not parsed),
+SICC,PTH_POWER*::...SICC... (raw SORT),500,SORT-side raw SICC is not charted in this version,
+SICC,SICC* (other),3,name does not match a known SICC pattern,VA-IN-NA-GSDS_D_S::PP_SICC_U1PU2_CLASSHOT_Original; VA-IN-NA-GSDS_D_S::PP_SICC_U1PU4_CLASSHOT_Original; VA-IN-NA-GSDS_D_S::PP_SICC_U1PU5_CLASSHOT_Original
+SICC,SAHUB,1,NVLAX PreSi WW46: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,SA Total
+SICC,SA,1,NVLAX PreSi WW46: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,
+SICC,SA,1,NVLAX PreSi WW39: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,
+SICC,Media,1,NVLAX PreSi WW46: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,Media
+SICC,IPU,1,NVLAX PreSi WW46: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,
+SICC,IPU,1,NVLAX PreSi WW39: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,
+Vmin,PreSi VF model,1,no matching domain in NVLAX PreSi WW46 (via the PreSi to PostSi dictionary); no PreSi line on the VF curve,SAVPU
+Vmin,PreSi VF model,1,no matching domain in NVLAX PreSi WW39 (via the PreSi to PostSi dictionary); no PreSi line on the VF curve,SAVPU
+Flow matrix,NVLAX62A0H25M10S649,2,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): GT: 0.1 GHz; GTVPG: 0.1 GHz,I:\engineering\dev\sctp\tptorrent\hdmxprogs\nvl\NVLAX62A0H25M10S649\Shared\BaseInputs\Common\Common_Class_NVL_AX28C

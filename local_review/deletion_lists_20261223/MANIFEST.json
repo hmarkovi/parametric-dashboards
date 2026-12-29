@@ -1,0 +1,8 @@
+﻿{
+    "Tag":  "NVLAX-deletion-list-20261223",
+    "ApplyAllowed":  false,
+    "Store":  "Parquet_store_full",
+    "RetentionList":  "C:\\Users\\hmarkovi\\Downloads\\parametric-dashboards\\local_review\\deletion_lists_20261223\\retention_dryrun.txt",
+    "OtherList":  "C:\\Users\\hmarkovi\\Downloads\\parametric-dashboards\\local_review\\deletion_lists_20261223\\other_deletion_candidates.csv",
+    "CoverageProof":  "Required before any Apply: full store status/verify plus raw-column parity and key coverage"
+}

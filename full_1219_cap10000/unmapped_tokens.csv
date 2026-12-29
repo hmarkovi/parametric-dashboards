@@ -1,0 +1,101 @@
+family,token,count,reason,examples
+UPM,U1PU6 UPM,1,"UPM unavailable -> Vmin uses 'Median-based; UPM unavailable', SICC has no UPM fit. no UPM rule defined for U1PU6",
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.500_3
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.300_3
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_3.800_3
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_2.800_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_1.200_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_1.200_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CRFCT_5.500_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CRFCT_5.500_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.400_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.400_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.100_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.100_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.100_4
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_4.500_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_4.500_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_3.300_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_1.200_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_1.200_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_1.200_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_1.200_4
+Vmin,Ring,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CCF_5.000_1
+Vmin,Ring,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CCF_4.600_1
+Vmin,Ring,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CCF_4.000_1
+Vmin,Ring,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CCF_3.100_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.600_2
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.600_3
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.600_4
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.400_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.400_3
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.400_4
+Vmin,Ring,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CCF_4.900_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.300_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.300_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.300_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.300_4
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.600_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.300_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.300_2
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.300_4
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_3.800_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_3.800_2
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_3.800_4
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_2.800_2
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_2.800_3
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_2.800_4
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_1.200_2
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_1.200_4
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CRFCT_5.500_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CRFCT_5.500_4
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.400_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.400_4
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.100_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_4.500_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_4.500_4
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_3.300_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_3.300_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_3.300_4
+Vmin,Ring,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CCF_1.200_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.500_1
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.500_2
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.500_4
+Vmin,Atom,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_AT_4.400_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.200_1
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.200_2
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.200_3
+Vmin,CR,1,"domain spans multiple PU groups (U1PU5, U1PU6); using first",VA-IN-NA-GSDS_D_S::UPSVFPASSFLOW_U1PU6_CLASSHOT_CR_5.200_4
+SICC,SAHUB,1,NVLAX PreSi WW46: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,SA Total
+SICC,SA,1,NVLAX PreSi WW46: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,
+SICC,SA,1,NVLAX PreSi WW39: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,
+SICC,Media,1,NVLAX PreSi WW46: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,Media
+SICC,IPU,1,NVLAX PreSi WW46: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,
+SICC,IPU,1,NVLAX PreSi WW39: no PreSi SICC V1 target (no mapped row or empty value); excluded from the PreSi target table,
+Vmin,PreSi VF model,2,no matching domain in NVLAX PreSi WW46 (via the PreSi to PostSi dictionary); no PreSi line on the VF curve,SADDI; SAVPU
+Vmin,PreSi VF model,2,no matching domain in NVLAX PreSi WW39 (via the PreSi to PostSi dictionary); no PreSi line on the VF curve,SADDI; SAVPU
+Flow matrix,NVLAX62A0H25C00S638,3,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): CR: 5.4 GHz; CRFCT: domain not in BinMatrix.flm.xml; SAME: 1.4 GHz,I:\engineering\dev\sctp\tptorrent\hdmxprogs\nvl\NVLAX62A0H25C00S638\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLAX62A0H25C0DGX38,3,"tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): GT: 0.1, 2.7 GHz; GTVPG: 0.1 GHz; SAME: 1.4 GHz",I:\engineering\dev\sctp\tptorrent\hdmxprogs\nvl\NVLAX62A0H25C0DGX38\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLAX62A0H25D00S639,3,"tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): CRFCT: domain not in BinMatrix.flm.xml; GT: 2.7 GHz; SAME: 1.4, 1.45 GHz",\\gar.corp.intel.com\ec\proj\mdl\pg\intel\hdmxprogs\NVL\NVLAX62A0H25D00S639\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLAX62A0H25D10S640,2,"tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): CRFCT: domain not in BinMatrix.flm.xml; SAME: 1.4, 1.45 GHz",\\gar.corp.intel.com\ec\proj\mdl\pg\intel\hdmxprogs\NVL\NVLAX62A0H25D10S640\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLAX62A0H25E00S641,2,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): CRFCT: domain not in BinMatrix.flm.xml; SAME: 1.45 GHz,I:\engineering\dev\sctp\tptorrent\hdmxprogs\nvl\NVLAX62A0H25E00S641\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLAX62A0H25E0FCX42,3,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): CR: 5.4 GHz; CRFCT: domain not in BinMatrix.flm.xml; GT: 2.7 GHz,I:\engineering\dev\sctp\tptorrent\hdmxprogs\nvl\NVLAX62A0H25E0FCX42\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLAX62A0H25F00S643,4,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): CR: 5.4 GHz; CRFCT: domain not in BinMatrix.flm.xml; GT: 2.7 GHz; SAME: 1.45 GHz,\\gar.corp.intel.com\ec\proj\mdl\pg\intel\hdmxprogs\NVL\NVLAX62A0H25F00S643\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLAX62A0H25F0ACX42,2,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): CR: 5.4 GHz; CRFCT: domain not in BinMatrix.flm.xml,I:\engineering\dev\sctp\tptorrent\hdmxprogs\nvl\NVLAX62A0H25F0ACX42\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLAX62A0H25G00S643,3,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): CR: 5.4 GHz; GT: 2.7 GHz; SAME: 1.45 GHz,\\gar.corp.intel.com\ec\proj\mdl\pg\intel\hdmxprogs\NVL\NVLAX62A0H25G00S643\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLAX62A0H25H00S644,3,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): CR: 5.4 GHz; GT: 2.7 GHz; SAME: 1.45 GHz,\\gar.corp.intel.com\ec\proj\mdl\pg\intel\hdmxprogs\NVL\NVLAX62A0H25H00S644\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLAX62A0H25H10S645,3,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): CR: 5.4 GHz; GT: 2.7 GHz; SAME: 1.45 GHz,\\gar.corp.intel.com\ec\proj\mdl\pg\intel\hdmxprogs\NVL\NVLAX62A0H25H10S645\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLAX62A0H25J00S646,2,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): GT: 2.6 GHz; SAME: 1.4 GHz,\\gar.corp.intel.com\ec\proj\mdl\pg\intel\hdmxprogs\NVL\NVLAX62A0H25J00S646\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLAX62A0H25K00S647,2,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): GT: 0.1 GHz; GTVPG: 0.1 GHz,\\gar.corp.intel.com\ec\proj\mdl\pg\intel\hdmxprogs\NVL\NVLAX62A0H25K00S647\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLAX62A0H25M00S648,2,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): GT: 0.1 GHz; GTVPG: 0.1 GHz,I:\engineering\dev\sctp\tptorrent\hdmxprogs\nvl\NVLAX62A0H25M00S648\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLAX62A0H25M10S649,2,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): GT: 0.1 GHz; GTVPG: 0.1 GHz,I:\engineering\dev\sctp\tptorrent\hdmxprogs\nvl\NVLAX62A0H25M10S649\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLAX62A0H25N00S651,2,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): GT: 0.1 GHz; GTVPG: 0.1 GHz,I:\engineering\dev\sctp\tptorrent\hdmxprogs\nvl\NVLAX62A0H25N00S651\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLAX62A0H25N10S651,2,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): GT: 0.1 GHz; GTVPG: 0.1 GHz,I:\engineering\dev\sctp\tptorrent\hdmxprogs\nvl\NVLAX62A0H25N10S651\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLAX62A0H25P00S651,2,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): GT: 0.1 GHz; GTVPG: 0.1 GHz,I:\engineering\dev\sctp\tptorrent\hdmxprogs\nvl\NVLAX62A0H25P00S651\Shared\BaseInputs\Common\Common_Class_NVL_AX28C
+Flow matrix,NVLHM66B0H31H10S644,1,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): SADDI: domain not in BinMatrix.flm.xml,\\gar.corp.intel.com\ec\proj\mdl\pg\intel\hdmxprogs\NVL\NVLHM66B0H31H10S644\Shared\BaseInputs\Common\Common_Class_NVL_H16C
+Flow matrix,NVLHX66C0H13J10S645,1,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): SADDI: domain not in BinMatrix.flm.xml,\\gar.corp.intel.com\ec\proj\mdl\pg\intel\hdmxprogs\NVL\NVLHX66C0H13J10S645\Shared\BaseInputs\Common\Common_Class_NVL_HX28C
+Flow matrix,NVLHX66C0H13K00S647,1,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): SADDI: domain not in BinMatrix.flm.xml,\\gar.corp.intel.com\ec\proj\mdl\pg\intel\hdmxprogs\NVL\NVLHX66C0H13K00S647\Shared\BaseInputs\Common\Common_Class_NVL_HX28C
+Flow matrix,NVLPM69B0H37B00S645,1,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): SADDI: domain not in BinMatrix.flm.xml,\\gar.corp.intel.com\ec\proj\mdl\pg\intel\hdmxprogs\NVL\NVLPM69B0H37B00S645\Shared\BaseInputs\Common\Common_Class_NVL_P16C
+Flow matrix,NVLUM68A0H20N10S644,1,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): SADDI: domain not in BinMatrix.flm.xml,\\gar.corp.intel.com\ec\proj\mdl\pg\intel\hdmxprogs\NVL\NVLUM68A0H20N10S644\Shared\BaseInputs\Common\Common_Class_NVL_U8C
+Flow matrix,NVLUM68A0H20T00S648,1,tested frequency of the data is not in the release BinMatrix.flm.xml (or domain missing): SADDI: domain not in BinMatrix.flm.xml,\\gar.corp.intel.com\ec\proj\mdl\pg\intel\hdmxprogs\NVL\NVLUM68A0H20T00S648\Shared\BaseInputs\Common\Common_Class_NVL_U8C
+Flow matrix,64 programs without a release,64,release folder with BinMatrix.flm.xml not found; flow matrix derived from the data and marked unverified,"NVLAX62A0H12A0ZS5376AL94614, NVLAX62A0H12A0ZS5376AM62910, NVLAX62A0H12A0ZS5376AN81038, NVLAX62A0H25C0ACX38, NVLAX62A0H25C0BGX38, NVLAX62A0H25C0CCX38"

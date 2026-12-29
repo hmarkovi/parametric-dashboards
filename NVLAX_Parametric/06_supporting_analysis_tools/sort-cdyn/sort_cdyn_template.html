@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NVLAX Sort CDYN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:13px Segoe UI,Arial,sans-serif;color:#222;display:flex;height:100vh;overflow:hidden}
+#side{width:260px;min-width:260px;background:#f3f5f8;border-right:1px solid #d5dae2;padding:10px;overflow-y:auto}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#tabs{display:flex;background:#e8ecf2;border-bottom:1px solid #d5dae2}
+#tabs button{border:0;background:none;padding:9px 16px;cursor:pointer;font-size:13px}
+#tabs button.on{background:#fff;border-bottom:2px solid #0b5cab;font-weight:600}
+.pane{display:none;flex:1;overflow:auto;padding:8px 12px}
+.pane.on{display:block}
+h4{margin:12px 0 4px;font-size:12px;text-transform:uppercase;color:#556}
+h3{margin:14px 0 4px;font-size:15px;color:#0b3d73;border-bottom:2px solid #0b5cab;padding-bottom:2px}
+select,input[type=number]{width:100%;margin-bottom:4px;padding:2px}
+label{display:block;margin:1px 0}
+table{border-collapse:collapse;margin:6px 0;font-size:12px}
+th,td{border:1px solid #ccd;padding:3px 7px;text-align:right}
+th{background:#eef1f6;position:sticky;top:0}
+td.l,th.l{text-align:left}
+table.tbl td,table.tbl th{text-align:left}
+.note{color:#667;font-size:12px;margin:4px 0}
+.muted{color:#889}
+.kpis{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.kpi{border:1px solid #d5dae2;border-radius:6px;padding:8px 14px;background:#fafbfd;min-width:170px}
+.kpi b{font-size:20px;display:block}
+.banner{padding:7px 12px;margin:6px 0;border-radius:4px;border:1px solid}
+.banner.info{background:#eef5ff;border-color:#9bbcf0}
+.banner.warn{background:#fff6e0;border-color:#e0b050}
+.banner.bad{background:#fde8e8;border-color:#d08080}
+.flag{background:#fde8e8;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>div{flex:1;min-width:420px}
+pre{background:#f6f7fa;border:1px solid #dde;padding:8px;overflow:auto;max-height:420px;font-size:11px}
+.scroll{max-height:460px;overflow:auto;display:inline-block;max-width:100%}
+</style></head><body>
+<div id="side">
+ <h4>Domain</h4><select id="ser"></select>
+ <h4>Voltage</h4>
+ <label><input type="radio" name="vv" value="V1" checked> V1 (0.70 V)</label>
+ <label><input type="radio" name="vv" value="V2"> V2 (0.95 V)</label>
+ <h4>Statistics filters</h4>
+ <div class="note">Sort TP</div><select id="fprog"></select>
+ <div class="note">DevRevStep</div><select id="fdev"></select>
+ <div class="note">Sort week from</div><select id="fw0"></select>
+ <div class="note">Sort week to</div><select id="fw1"></select>
+ <h4>Group by</h4>
+ <select id="grp"><option value="none">All material</option><option value="dev">DevRevStep</option><option value="prog">Sort TP</option><option value="lot">Sort lot</option><option value="wk">Sort week</option></select>
+ <div class="note">Value per die = mean over the domain's instances (cores / atoms) of the canonical token (LC, OG fallback). Statistics are computed in the browser over every die in the selection.</div>
+ <div class="note" id="built"></div>
+</div>
+<div id="main">
+ <div id="tabs"></div>
+ <div class="pane on" id="p_desc">
+  <div id="banners"></div><div class="kpis" id="kpis"></div>
+  <h3>Sort material</h3><div class="scroll" id="t_summary"></div>
+  <h3>Dies per week</h3>
+  <div class="note">Stack by <select id="descby" style="width:auto"><option value="prog">Sort TP</option><option value="dev">DevRevStep</option><option value="lot">Sort lot</option></select>
+   Dielet <select id="descd" style="width:auto"></select></div>
+  <div id="g_desc" style="height:380px"></div>
+ </div>
+ <div class="pane" id="p_stat">
+  <h3 id="stat_title"></h3>
+  <div class="row"><div id="g_hist" style="height:380px"></div><div id="g_box" style="height:380px"></div></div>
+  <div class="scroll"><table id="t_stat"></table></div>
+  <div class="note">MAD = median absolute deviation. Percentiles use linear interpolation. Std is the sample standard deviation.</div>
+ </div>
+ <div class="pane" id="p_trend">
+  <h3 id="trend_title"></h3>
+  <div class="note">X axis <select id="tx" style="width:auto"><option value="lot">Sort lot (chronological)</option><option value="wk">Sort week</option><option value="dev">DevRevStep</option><option value="prog">Sort TP</option></select>
+   Min dies per group for a flag <input type="number" id="tminn" style="width:70px" min="2">
+   Min median shift % <input type="number" id="tpct" style="width:70px" step="0.1">
+   Min |Cliff's delta| <input type="number" id="tcd" style="width:70px" step="0.01"></div>
+  <div id="g_trend" style="height:420px"></div>
+  <div class="scroll"><table id="t_trend"></table></div>
+  <div class="note">Shift is the group median against all other material of the same dielet (all other dies). A group is flagged when it has enough dies and both the median shift and Cliff's delta exceed the thresholds. Points: median, bars: P25-P75, red: flagged, grey bars: dies per group.</div>
+ </div>
+ <div class="pane" id="p_presi">
+  <h3 id="presi_title"></h3>
+  <div class="note"><label style="display:inline"><input type="checkbox" id="s2t"> Apply static S2T multiplier to Sort values</label> (default: raw Sort values)</div>
+  <div class="note"><label style="display:inline"><input type="checkbox" id="lasttp" checked> Box and table: newest Sort TP of each dielet only</label> (the weekly chart always shows all material, so a Sort TP step stays visible)</div>
+  <div class="note" id="presi_note"></div>
+  <div class="row"><div id="g_presi" style="height:400px"></div><div id="g_presiw" style="height:400px"></div></div>
+  <div class="scroll"><table id="t_presi"></table></div>
+ </div>
+ <div class="pane" id="p_data">
+  <h3>Store runs</h3><div class="scroll" id="t_runs"></div>
+  <h3>Sort programs and DevRevSteps</h3><div class="scroll" id="t_programs"></div>
+  <h3>Token catalogue (per die values, before the domain mean)</h3><div class="scroll" id="t_tokens"></div>
+  <h3>LC / OG variant agreement</h3><div class="scroll" id="t_agree"></div>
+  <h3>Unmapped CDYN tokens</h3><div id="t_unmapped"></div>
+  <h3>Paths</h3><div id="t_paths"></div>
+  <h3>Configuration</h3><pre id="cfgjson"></pre>
+ </div>
+</div>
+<script>/*PLOTLYJS*/</script>
+<script>
+const D=/*DATA*/;
+const $=id=>document.getElementById(id);
+const PAL=["#1f77b4","#ff7f0e","#2ca02c","#d62728","#9467bd","#8c564b","#e377c2","#7f7f7f","#bcbd22","#17becf","#393b79","#637939","#8c6d31","#843c39","#7b4173","#3182bd","#e6550d","#31a354","#756bb1","#636363"];
+const NAMES={desc:"Data description",stat:"Statistics",trend:"Trends",presi:"Pre-Si compare",data:"Data & sources"};
+const LAY={margin:{l:55,r:20,t:30,b:60},font:{size:11},paper_bgcolor:"#fff",plot_bgcolor:"#fff"};
+const CFG={responsive:true,displaylogo:false};
+let V="V1";
+
+/* ---------- numerics ---------- */
+const fmt=(x,d=3)=>(x===null||x===undefined||!isFinite(x))?"":x.toFixed(d);
+function sortedVals(arr,idx){const o=[];for(const i of idx){const x=arr[i];if(x!==null)o.push(x);}return Float64Array.from(o).sort();}
+function q(a,p){const n=a.length;if(!n)return NaN;const h=(n-1)*p,lo=Math.floor(h),hi=Math.ceil(h);return a[lo]+(a[hi]-a[lo])*(h-lo);}
+function stats(a){
+  const n=a.length;if(!n)return {n:0};
+  let s=0;for(const x of a)s+=x;const mean=s/n;
+  let ss=0;for(const x of a)ss+=(x-mean)*(x-mean);
+  const med=q(a,.5);const dev=Float64Array.from(a,x=>Math.abs(x-med)).sort();
+  const std=n>1?Math.sqrt(ss/(n-1)):NaN;
+  return {n,mean,std,cv:std/mean*100,med,mad:q(dev,.5),min:a[0],p1:q(a,.01),p5:q(a,.05),p25:q(a,.25),p75:q(a,.75),p95:q(a,.95),p99:q(a,.99),max:a[n-1]};
+}
+function lowerBound(a,v){let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<v)lo=m+1;else hi=m;}return lo;}
+function upperBound(a,v){let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<=v)lo=m+1;else hi=m;}return lo;}
+function cliffs(x,refSorted){const m=refSorted.length;if(!x.length||!m)return NaN;let gt=0,lt=0;for(const v of x){gt+=lowerBound(refSorted,v);lt+=m-upperBound(refSorted,v);}return (gt-lt)/(x.length*m);}
+
+/* ---------- data access ---------- */
+const curS=()=>D.series.find(s=>s.id===$("ser").value);
+const keyOf=(s,v)=>s.domain+"|"+s.sub+"|"+v;
+const valsOf=(s,v)=>D.dies[s.dielet].v[keyOf(s,v)];
+const dictOf=(s)=>D.dict[s.dielet];
+function filterIdx(s,f){
+  const dd=D.dies[s.dielet],out=[];
+  for(let i=0;i<dd.n;i++){
+    if(f.prog>=0&&dd.prog[i]!==f.prog)continue;
+    if(f.dev>=0&&dd.dev[i]!==f.dev)continue;
+    if(dd.wk[i]<f.w0||dd.wk[i]>f.w1)continue;
+    out.push(i);
+  }
+  return out;
+}
+function groups(s,mode,idx){
+  const dd=D.dies[s.dielet],dc=dictOf(s);
+  if(mode==="none")return [{name:"All material",idx}];
+  const m=new Map();
+  for(const i of idx){const c=dd[mode][i];if(!m.has(c))m.set(c,[]);m.get(c).push(i);}
+  return [...m.keys()].sort((a,b)=>a-b).map(c=>({name:c>=0?dc[mode][c]:"(none)",idx:m.get(c)}));
+}
+function statFilter(){
+  return {prog:+$("fprog").value,dev:+$("fdev").value,w0:+$("fw0").value,w1:+$("fw1").value};
+}
+function fillSelect(el,items,allLabel,keep){
+  const old=el.value;el.innerHTML="";
+  if(allLabel!==null){const o=document.createElement("option");o.value=-1;o.textContent=allLabel;el.appendChild(o);}
+  items.forEach((t,i)=>{const o=document.createElement("option");o.value=i;o.textContent=t;el.appendChild(o);});
+  if(keep&&[...el.options].some(o=>o.value===old))el.value=old;
+}
+function onSeries(){
+  const s=curS(),dc=dictOf(s);
+  fillSelect($("fprog"),dc.prog,"All Sort TPs");
+  fillSelect($("fdev"),dc.dev,"All DevRevSteps");
+  fillSelect($("fw0"),dc.wk,null);fillSelect($("fw1"),dc.wk,null);
+  $("fw0").value=0;$("fw1").value=dc.wk.length-1;
+  renderAll();
+}
+
+/* ---------- tab: statistics ---------- */
+function renderStat(){
+  const s=curS(),f=statFilter(),idx=filterIdx(s,f),arr=valsOf(s,V),mode=$("grp").value;
+  $("stat_title").textContent=s.label+" CDYN "+V+" ("+D.voltage[V].toFixed(2)+" V) - nF per instance, "+idx.length+" dies selected";
+  const gs=groups(s,mode,idx).map(g=>({...g,vals:sortedVals(arr,g.idx)})).filter(g=>g.vals.length);
+  const hist=gs.map((g,i)=>({type:"histogram",x:Array.from(g.vals),name:g.name+" (n="+g.vals.length+")",histnorm:"probability density",opacity:gs.length>1?.55:.8,marker:{color:PAL[i%PAL.length]},nbinsx:60}));
+  const shapes=gs.map((g,i)=>({type:"line",x0:q(g.vals,.5),x1:q(g.vals,.5),y0:0,y1:1,yref:"paper",line:{color:PAL[i%PAL.length],width:1.5,dash:"dot"}}));
+  Plotly.react("g_hist",hist,{...LAY,barmode:"overlay",shapes,title:{text:"Distribution (dotted: median)",font:{size:13}},xaxis:{title:"CDYN [nF]"},yaxis:{title:"density"},legend:{font:{size:10}},showlegend:gs.length<=24},CFG);
+  const box=gs.map((g,i)=>({type:"box",y:Array.from(g.vals),name:g.name,boxpoints:false,boxmean:true,marker:{color:PAL[i%PAL.length]}}));
+  Plotly.react("g_box",box,{...LAY,title:{text:"Box (median, mean dashed, IQR, 1.5 IQR whiskers)",font:{size:13}},yaxis:{title:"CDYN [nF]"},showlegend:false,margin:{l:55,r:20,t:30,b:100}},CFG);
+  const cols=[["n","n",0],["median","med"],["mean","mean"],["std","std"],["CV %","cv",2],["MAD","mad",4],["min","min"],["P1","p1"],["P5","p5"],["P25","p25"],["P75","p75"],["P95","p95"],["P99","p99"],["max","max"]];
+  let h="<tr><th class='l'>Group</th>"+cols.map(c=>"<th>"+c[0]+"</th>").join("")+"</tr>";
+  const all=sortedVals(arr,idx);
+  const rows=(mode==="none"?gs:[{name:"All selected",vals:all},...gs]);
+  for(const g of rows){const st=stats(g.vals);h+="<tr><td class='l'>"+g.name+"</td>"+cols.map(c=>"<td>"+(c[1]==="n"?st.n:fmt(st[c[1]],c[2]===undefined?3:c[2]))+"</td>").join("")+"</tr>";}
+  $("t_stat").innerHTML=h;
+}
+
+/* ---------- tab: trends ---------- */
+function renderTrend(){
+  const s=curS(),arr=valsOf(s,V),mode=$("tx").value;
+  const minN=+$("tminn").value,minPct=+$("tpct").value,minCd=+$("tcd").value;
+  const dd=D.dies[s.dielet],allIdx=[...Array(dd.n).keys()];
+  const gs=groups(s,mode,allIdx).map(g=>({...g,vals:sortedVals(arr,g.idx)})).filter(g=>g.vals.length);
+  const inG=new Map();
+  const res=gs.map((g,k)=>{
+    const mask=new Set(g.idx);const rest=[];
+    for(let i=0;i<dd.n;i++){const x=arr[i];if(x!==null&&!mask.has(i))rest.push(x);}
+    const restS=Float64Array.from(rest).sort();
+    const st=stats(g.vals),med0=q(restS,.5);
+    const pct=restS.length?(st.med/med0-1)*100:NaN,cd=cliffs(g.vals,restS);
+    const prev=k>0?(st.med/q(gs[k-1].vals,.5)-1)*100:NaN;
+    const flag=g.vals.length>=minN&&restS.length>=minN&&Math.abs(pct)>=minPct&&Math.abs(cd)>=minCd;
+    return {name:g.name,n:g.vals.length,st,pct,cd,prev,flag,restN:restS.length};
+  });
+  $("trend_title").textContent=s.label+" CDYN "+V+" - median by "+$("tx").selectedOptions[0].text;
+  const x=res.map(r=>r.name);
+  const tr=[
+   {type:"bar",x,y:res.map(r=>r.n),yaxis:"y2",marker:{color:"rgba(150,150,150,.25)"},name:"dies",hoverinfo:"y"},
+   {type:"scatter",mode:"markers+lines",x,y:res.map(r=>r.st.med),name:"median",line:{color:"#aab",width:1},
+    marker:{size:9,color:res.map(r=>r.flag?"#d32f2f":"#0b5cab")},
+    error_y:{type:"data",symmetric:false,array:res.map(r=>r.st.p75-r.st.med),arrayminus:res.map(r=>r.st.med-r.st.p25),color:"#889"}}];
+  Plotly.react("g_trend",tr,{...LAY,xaxis:{type:"category",tickangle:-45,automargin:true},yaxis:{title:"median CDYN [nF]",rangemode:"normal"},
+    yaxis2:{overlaying:"y",side:"right",title:"dies",showgrid:false,rangemode:"tozero"},showlegend:false,margin:{l:60,r:55,t:20,b:110}},CFG);
+  let h="<tr><th class='l'>Group</th><th>n</th><th>median</th><th>P25</th><th>P75</th><th>shift vs rest %</th><th>Cliff's delta</th><th>shift vs previous %</th><th class='l'>flag</th></tr>";
+  for(const r of res)h+="<tr"+(r.flag?" class='flag'":"")+"><td class='l'>"+r.name+"</td><td>"+r.n+"</td><td>"+fmt(r.st.med)+"</td><td>"+fmt(r.st.p25)+"</td><td>"+fmt(r.st.p75)+"</td><td>"+fmt(r.pct,2)+"</td><td>"+fmt(r.cd,2)+"</td><td>"+fmt(r.prev,2)+"</td><td class='l'>"+(r.flag?"SHIFT":(r.n<minN?"n too small":""))+"</td></tr>";
+  $("t_trend").innerHTML=h;
+}
+
+/* ---------- tab: Pre-Si compare ---------- */
+function presiVal(s){const d=s.presi_domain;return d&&D.presi[V][d]!==undefined?D.presi[V][d]:null;}
+function renderPresi(){
+  const useS2T=$("s2t").checked;
+  $("presi_title").textContent="Sort CDYN "+V+" ("+D.voltage[V].toFixed(2)+" V) vs Pre-Si Class Hot typical"+(useS2T?" (Sort x static S2T)":" (raw Sort)");
+  $("presi_note").textContent="Pre-Si source: "+(D.presi.file||"-")+" ("+D.presi.source+"). Sort value = mean over the domain instances. Pre-Si Atom is AtomQuad, SA-Atom is IceAtomQuad. "+D.presi.s2t_note;
+  const box=[],rows=[];
+  D.series.forEach((s,i)=>{
+    const p=presiVal(s),k=useS2T?(D.presi.s2t[s.domain]||1):1;
+    const dd0=D.dies[s.dielet],lastTP=D.dict[s.dielet].prog.length-1;
+    const idx0=[];for(let j=0;j<dd0.n;j++){if(!$("lasttp").checked||dd0.prog[j]===lastTP)idx0.push(j);}
+    const a=sortedVals(valsOf(s,V),idx0).map(x=>x*k);
+    const st=stats(a);
+    rows.push({s,st,p,k});
+    if(p)box.push({type:"box",y:Array.from(a,x=>x/p*100),name:s.label,boxpoints:false,boxmean:true,marker:{color:PAL[i%PAL.length]}});
+  });
+  Plotly.react("g_presi",box,{...LAY,title:{text:"Sort / Pre-Si [%] (100 = on Pre-Si typical)",font:{size:13}},yaxis:{title:"% of Pre-Si"},shapes:[{type:"line",xref:"paper",x0:0,x1:1,y0:100,y1:100,line:{color:"#d32f2f",dash:"dash"}}],showlegend:false,margin:{l:55,r:20,t:30,b:90}},CFG);
+  const wk=[...new Set(D.series.flatMap(s=>D.dict[s.dielet].wk))].sort();
+  const lines=[];
+  D.series.forEach((s,i)=>{
+    const p=presiVal(s);if(!p)return;
+    const k=useS2T?(D.presi.s2t[s.domain]||1):1,dd=D.dies[s.dielet],arr=valsOf(s,V),by=new Map();
+    for(let j=0;j<dd.n;j++){const x=arr[j];if(x===null)continue;const w=dd.wk[j];if(!by.has(w))by.set(w,[]);by.get(w).push(x*k);}
+    const xs=[],ys=[];
+    [...by.keys()].sort((a,b)=>a-b).forEach(w=>{const a=Float64Array.from(by.get(w)).sort();if(a.length>=5){xs.push(D.dict[s.dielet].wk[w]);ys.push(q(a,.5)/p*100);}});
+    lines.push({type:"scatter",mode:"lines+markers",x:xs,y:ys,name:s.label,line:{color:PAL[i%PAL.length]}});
+  });
+  Plotly.react("g_presiw",lines,{...LAY,title:{text:"Weekly median Sort / Pre-Si [%] (weeks with >= 5 dies)",font:{size:13}},xaxis:{type:"category",categoryarray:wk,tickangle:-45,automargin:true},yaxis:{title:"% of Pre-Si"},legend:{font:{size:10}},margin:{l:55,r:20,t:30,b:80}},CFG);
+  let h="<tr><th class='l'>Series</th><th>n</th><th>S2T</th><th>Sort median</th><th>P5</th><th>P95</th><th>Pre-Si</th><th>median vs Pre-Si %</th><th>P5 vs Pre-Si %</th><th>P95 vs Pre-Si %</th></tr>";
+  for(const r of rows){const p=r.p;h+="<tr><td class='l'>"+r.s.label+"</td><td>"+r.st.n+"</td><td>"+fmt(r.k,2)+"</td><td>"+fmt(r.st.med)+"</td><td>"+fmt(r.st.p5)+"</td><td>"+fmt(r.st.p95)+"</td><td>"+(p?fmt(p,3):"n/a")+"</td><td>"+(p?fmt((r.st.med/p-1)*100,1):"")+"</td><td>"+(p?fmt((r.st.p5/p-1)*100,1):"")+"</td><td>"+(p?fmt((r.st.p95/p-1)*100,1):"")+"</td></tr>";}
+  $("t_presi").innerHTML=h;
+}
+
+/* ---------- tab: data description ---------- */
+function renderDesc(){
+  const d=$("descd").value,mode=$("descby").value,dd=D.dies[d],dc=D.dict[d];
+  const by=new Map();
+  for(let i=0;i<dd.n;i++){const c=dd[mode][i],w=dd.wk[i];if(!by.has(c))by.set(c,new Map());const m=by.get(c);m.set(w,(m.get(w)||0)+1);}
+  const tr=[...by.keys()].sort((a,b)=>a-b).map((c,i)=>{const m=by.get(c);const ws=[...Array(dc.wk.length).keys()];return {type:"bar",name:dc[mode][c]||"(none)",x:ws.map(w=>dc.wk[w]),y:ws.map(w=>m.get(w)||0),marker:{color:PAL[i%PAL.length]}};});
+  Plotly.react("g_desc",tr,{...LAY,barmode:"stack",xaxis:{type:"category",tickangle:-45,automargin:true},yaxis:{title:"dies"},legend:{font:{size:10}},showlegend:tr.length<=24,margin:{l:55,r:20,t:20,b:80}},CFG);
+}
+function initDesc(){
+  const s=D.dielet_labels;
+  $("descd").innerHTML=Object.keys(D.dies).map(d=>"<option value='"+d+"'>"+d+" "+s[d]+"</option>").join("");
+  $("t_summary").innerHTML=D.tables.summary;
+  const tot=Object.values(D.dies).reduce((a,b)=>a+b.n,0);
+  const k=[["Dies in store",tot.toLocaleString()],["Worst data age",D.freshness.worst_age_days+" d"],["Reached Class",D.reached_class_pct+" %"],["Config version",D.config_version]];
+  $("kpis").innerHTML=k.map(x=>"<div class='kpi'><b>"+x[1]+"</b>"+x[0]+"</div>").join("");
+  let b="";
+  if(D.reached_class_pct>=99.9)b+="<div class='banner info'>Current sample: Sort dies that reached Class (source: Class store). Sort material that did not reach Class is not yet in the store; it will join automatically when an all-Sort source is connected.</div>";
+  if(D.freshness.level!=="ok")b+="<div class='banner "+(D.freshness.level==="stale"?"bad":"warn")+"'>Newest Sort data is "+D.freshness.worst_age_days+" days old.</div>";
+  $("banners").innerHTML=b;
+}
+
+/* ---------- tab: data & sources ---------- */
+function initData(){
+  for(const k of ["runs","programs","tokens","agreement","unmapped"])$("t_"+(k==="agreement"?"agree":k)).innerHTML=D.tables[k];
+  $("t_paths").innerHTML="<div>Sort store: <code>"+D.paths.sort_store+"</code></div><div>Class store (source): <code>"+D.paths.class_store+"</code></div>";
+  $("cfgjson").innerHTML=D.config_json;
+}
+
+/* ---------- wiring ---------- */
+function renderAll(){
+  const on=document.querySelector("#tabs button.on").dataset.t;
+  ({desc:renderDesc,stat:renderStat,trend:renderTrend,presi:renderPresi,data:()=>{}})[on]();
+}
+function showTab(t){
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p_"+t));
+  renderAll();setTimeout(()=>window.dispatchEvent(new Event("resize")),30);
+}
+(function init(){
+  $("tabs").innerHTML=Object.keys(NAMES).map((k,i)=>"<button data-t='"+k+"'"+(i===0?" class='on'":"")+">"+NAMES[k]+"</button>").join("");
+  $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+  $("ser").innerHTML=D.series.map(s=>"<option value='"+s.id+"'>"+s.label+"</option>").join("");
+  $("built").textContent="Built "+D.built;
+  $("tminn").value=D.shift.min_n;$("tpct").value=D.shift.min_rel_shift_pct;$("tcd").value=D.shift.min_abs_cliffs_delta;
+  document.querySelectorAll("input[name=vv]").forEach(r=>r.onchange=()=>{V=r.value;renderAll();});
+  $("ser").onchange=onSeries;
+  for(const id of ["fprog","fdev","fw0","fw1","grp","tx","tminn","tpct","tcd","s2t","lasttp","descd","descby"])$(id).onchange=renderAll;
+  initDesc();initData();onSeries();
+})();
+</script></body></html>

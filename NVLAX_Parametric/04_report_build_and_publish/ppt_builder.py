@@ -516,13 +516,9 @@ def _num(t):
 
 
 def _sicc_chart(slide, head, hdr, rows, x, y, w, h):
-    # one 'PreSi target' column per PreSi model shown in the page ('PreSi target' or 'PreSi target WWnn'), then the SICC measures
-    presi_colors = ["00A651", "8E44AD", "E67E22", "2980B9"]
-    presi_cols = [(i, n) for i, n in enumerate(head) if n == "PreSi target" or n.startswith("PreSi target ")]
-    cols = [(i, n, presi_colors[k % len(presi_colors)]) for k, (i, n) in enumerate(presi_cols)]
-    want = [("Raw SICC V1 @ UPM target", "7F7F7F"),
+    want = [("PreSi target", "00A651"), ("Raw SICC V1 @ UPM target", "7F7F7F"),
             ("Tester @ ref SICC V1 @ UPM target", "1F77B4"), ("System @ ref SICC V1 @ UPM target", "D62728")]
-    cols += [(i, n, c) for n, c in want for i in [head.index(n)] if n in head]
+    cols = [(i, n, c) for n, c in want for i in [head.index(n)] if n in head]
     cats = [r["c"][0] + (f" ({r['c'][1]})" if len(r["c"]) > 1 and r["c"][1] else "") for r in rows]
     cd = CategoryChartData(number_format="0.00")
     cd.categories = cats
@@ -599,6 +595,24 @@ def _sicc_slides(prs, sc):
 
 
 # ----------------------------------------------------------------- entry point
+def _tracking_deck_slides(prs, tr, ax_label="Post-Si"):
+    """Tracking tables (Vmin, SICC & CDYN) of the dashboard's selected program as native tables."""
+    rows = (tr or {}).get("rows") or []
+    if not rows:
+        return {}
+    import tracking_slides
+    records = {"Vmin": [], "SICC": [], "CDYN": []}
+    for r in rows:
+        if r.get("s") in records:
+            records[r["s"]].append({k: r.get(k) for k in ("d", "c", "fl", "f", "pre", "post", "gap", "gb", "lim", "s2t")})
+    program = str(tr.get("program") or "")
+    model = str(tr.get("preSiModel") or "")
+    tol = float(tr.get("tolerance") or 0.10)
+    note = (f"Post-Si: {program}; Pre-Si: {model} model. " if model else f"Post-Si: {program}. ") + \
+        f"Gap = (Post-Si - Pre-Si) / Pre-Si; green within +/-{tol * 100:g}%. Values at the UPM target (median where the UPM fit is weak)."
+    return tracking_slides.add_tracking_slides(prs, _content_slide, records, ax_label=ax_label, cmp_label=None, tolerance=tol, footnote=note)
+
+
 def build_deck(payload: dict, template: Path, out_dir: Path, now: dt.datetime | None = None) -> Path:
     now = now or dt.datetime.now()
     prs = Presentation(str(template))
@@ -617,6 +631,7 @@ def build_deck(payload: dict, template: Path, out_dir: Path, now: dt.datetime | 
             ph.text_frame.add_paragraph().text = now.strftime("%Y-%m-%d")
 
     _overview_slides(prs, payload.get("overview", {}))
+    _tracking_deck_slides(prs, payload.get("tracking"), ax_label="NVLAX")
     for dom in payload.get("domains", []):
         if not any(s.get("pts") for s in dom.get("series", [])) and not dom.get("pareto") and not dom.get("dts"):
             continue   # nothing to show for this domain with the current filters

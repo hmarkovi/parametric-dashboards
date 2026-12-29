@@ -1,0 +1,69 @@
+@ Report : PROBE_6248
+
+####################
+@ FilterSet : PROBE_6248
+####################
+
+@ Domain : PostAssembly
+@ Apply all to Parameter : NO
+@ Attributes : 
+	@@ Operation :
+		 = 6248, = CLASSHOT
+	;
+
+####################
+@ Parameters : PROBE_6248
+####################
+
+@ Operations :
+
+	@@ 6248| : Data Domain = CLASS; Show Latest = Yes; Lots From Filterset = Yes; Display Index = 1;
+
+	@@ 119325| : Alias = SORT; Data Domain = SORT; Show Latest = Yes; Display Index = 4;
+
+	@@ 6248|CLASSHOT : Alias = CLASSHOT; Data Domain = CLASS; SubFlow Step = CLASSHOT; Show Latest = Yes; Lots From Filterset = Yes; Display Index = 6;
+
+	@@ 7820|CLASSHOT : Alias = CLASSHOT; Data Domain = CLASS; SubFlow Step = CLASSHOT; Show Latest = Yes; Lots From Filterset = Yes; Display Index = 5;
+
+	@@ 6197|FUSE : Alias = fuse; Data Domain = CLASS; SubFlow Step = FUSE; Show Latest = Yes; Display Index = 3;
+
+	@@ 9910| : Data Domain = SORT; Show Latest = Yes; Display Index = 2;
+
+@ Sorting Direction : NONE
+
+@ Parameters Group : Bin
+	@@ "0|FUNCTIONAL_BIN" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "1|DATA_BIN" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "2|INTERFACE_BIN" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "3|FUNCTIONAL_TOTAL_BIN" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "4|DATA_TOTAL_BIN" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "5|INTERFACE_TOTAL_BIN" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+
+@ Parameters Group : Session Data
+	@@ "0|Entity Slot" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "1|Lot" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "2|LOTS End Date Time" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "3|LOTS End WW" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "4|Facility" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "5|Operation" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "6|Package" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "7|Product" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "8|Program Name" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "9|S Spec" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "10|LATO Start WW" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+	@@ "11|DevRevStep" : Operations = 6248, 119325, 6248|CLASSHOT, 7820|CLASSHOT, 6197|FUSE, 9910;
+
+@ Parameters Group : String
+# Group Settings :  [ Data Type Position = None; Spm Option = False;  ]
+	@@ "0|*FV_MODEL*" : Operations = 6248, 6248|CLASSHOT;
+
+####################
+@ Report Format
+####################
+
+@ Data Tracking Level : Units
+@ Format : Split
+@ Report Output Format : Csv
+@ Naming Convention : Test Name, Operation
+
+####################

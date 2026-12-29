@@ -172,7 +172,14 @@ def parse_stacked(raw: pd.DataFrame, opergroup: str = "6248_CLASSHOT"):
 
 def _best(df: pd.DataFrame, key: list[str]) -> pd.DataFrame:
     # PAS: highest Vmin wins; equal Vmin -> the instance executed first (lowest TEST_RESULT_ORDER_NUM)
-    df = df.assign(_o=df["ord"].fillna(np.inf), _lp=(df.lp.fillna("") != "").astype(int), _dt=df.dts.notna().astype(int))
+    df = df.copy()
+    df["vmin"] = pd.to_numeric(df["vmin"], errors="coerce").fillna(-np.inf).to_numpy(dtype=np.float64)
+    df["ord"] = pd.to_numeric(df["ord"], errors="coerce")
+    df["_o"] = df["ord"].fillna(np.inf).to_numpy(dtype=np.float64)
+    df["lp"] = df["lp"].fillna("").astype(str)
+    df["_lp"] = (df["lp"] != "").astype(np.int8).to_numpy()
+    df["dts"] = pd.to_numeric(df["dts"], errors="coerce")
+    df["_dt"] = df["dts"].notna().astype(np.int8).to_numpy()
     df = df.sort_values(["vmin", "_o", "_lp", "_dt"], ascending=[False, True, False, False], kind="stable")
     return df.drop_duplicates(key, keep="first")
 

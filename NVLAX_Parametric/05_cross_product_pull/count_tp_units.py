@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import argparse
 import copy
+import datetime as dt
 import json
+import os
 import subprocess
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -40,9 +42,10 @@ def minimal_map() -> dict:
     return m
 
 
-def pull(prefix: str, days: int, work: Path, cfg: Path) -> pd.DataFrame:
+def pull(prefix: str, days: int, work: Path, cfg: Path, refresh: bool = False) -> pd.DataFrame:
     raw = work / f"count_{prefix}.csv"
-    if not raw.exists():
+    if refresh or not raw.exists():
+        log(f"Aqua TP-count query started: {prefix} (last {days} days)")
         run_aqua(["-aquaserver", "GER", "-ReportConfig", str(cfg), "-outputfilename", str(raw),
                   "-programNames", prefix + "*", "-lastNDaysTestEnd", str(days)], raw, work / f"count_{prefix}.log")
     d = pd.read_csv(raw, dtype=str, keep_default_na=False)
@@ -57,10 +60,36 @@ def pull(prefix: str, days: int, work: Path, cfg: Path) -> pd.DataFrame:
     return g
 
 
+def select_latest_products(products: dict, counts: pd.DataFrame, days: int) -> dict:
+    """Apply the documented released-TP rule to fresh Aqua unit counts."""
+    updated = copy.deepcopy(products)
+    for product, info in updated.items():
+        eligible = counts[(counts["prefix"] == info["prefix"]) & counts["released"] &
+                  (counts["units"] > 0) & counts["last_end"].notna()].copy()
+        if eligible.empty:
+            log(f"{product}: no released TP with units in the last {days} days; retaining configured TP")
+            continue
+        large = eligible[eligible["units"] > 1000]
+        pool = large if not large.empty else eligible
+        chosen = pool.sort_values(["last_end", "units", "tp"], ascending=[False, False, False]).iloc[0]
+        tp = str(chosen["tp"])
+        info.update({
+            "tp": tp,
+            "devrevstep": tp[len(info["prefix"]) + 1:len(info["prefix"]) + 3],
+            "units_30d": int(chosen["units"]),
+            "last_end": pd.Timestamp(chosen["last_end"]).date().isoformat(),
+            "rule": ">1000 units" if not large.empty else "newest TP with units",
+        })
+        log(f"{product}: selected {tp} ({info['units_30d']} units; last end {info['last_end']}; {info['rule']})")
+    return updated
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=30)
     ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--refresh", action="store_true", help="re-run Aqua even when cached prefix-count CSVs exist")
+    ap.add_argument("--update-products", action="store_true", help="atomically update products.json using the documented released-TP rule")
     a = ap.parse_args()
     work = WORK_ROOT / "_count"
     work.mkdir(parents=True, exist_ok=True)
@@ -69,10 +98,21 @@ def main() -> None:
     prods = json.loads((HERE / "products.json").read_text())["products"]
     prefixes = [p["prefix"] for p in prods.values()]
     with ThreadPoolExecutor(a.workers) as ex:
-        parts = list(ex.map(lambda p: pull(p, a.days, work, cfg), prefixes))
+        parts = list(ex.map(lambda p: pull(p, a.days, work, cfg, a.refresh), prefixes))
     out = pd.concat(parts).sort_values(["prefix", "last_end"], ascending=[True, False])
     out.to_csv(work / "tp_units_aqua.csv", index=False)
     print(out[out.released].groupby("prefix").head(6).to_string(index=False))
+    if a.update_products:
+        updated = select_latest_products(prods, out, a.days)
+        config_path = HERE / "products.json"
+        backup = work / f"products_before_update_{dt.datetime.now():%Y%m%d_%H%M%S}.json"
+        backup.write_text(config_path.read_text(encoding="utf-8"), encoding="utf-8")
+        temp = config_path.with_suffix(".json.tmp")
+        temp.write_text(json.dumps({"_comment": json.loads(config_path.read_text(encoding="utf-8"))["_comment"],
+                                    "selected_on": dt.date.today().isoformat(), "products": updated}, indent=2) + "\n",
+                        encoding="utf-8")
+        os.replace(temp, config_path)
+        log(f"updated product selections; prior config backed up to {backup}")
 
 
 if __name__ == "__main__":

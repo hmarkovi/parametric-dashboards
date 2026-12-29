@@ -1,0 +1,97 @@
+{
+  "input": "C:\\Users\\hmarkovi\\Downloads\\parametric-dashboards\\local_review\\full_scratch\\Vmin_ByClassTP_ALL_20261220.csv",
+  "modified": "2026-12-20 11:40",
+  "generated": "2026-12-20 19:51",
+  "rowsTotal": 284728,
+  "rowsUsed": 283806,
+  "bin14Rows": 922,
+  "programFilter": null,
+  "sampled": true,
+  "unitsShown": 15000,
+  "maxUnits": 15000,
+  "partitions": null,
+  "columns": {
+    "vmin": 277,
+    "dts": 310,
+    "ilasVmin": 310,
+    "siccAtRef": 65,
+    "siccRawValue": 46
+  },
+  "upm": [
+    {
+      "pu": "U1PU2",
+      "die": "HUB / SA",
+      "column": "TPI_UPM::UPM_X_SCREEN_K_START_X_X_X_X_FEM_CALC_UPM_FEM_LVT_ATOMALL_PDK0P9_0950MV_SORT_U1.U2",
+      "available": true,
+      "note": ""
+    },
+    {
+      "pu": "U1PU4",
+      "die": "GT",
+      "column": "UPM_2007_DPMH130P48ULVTINVD4_FULLDIE_0950_MED_SORT_U1.U4",
+      "available": true,
+      "note": ""
+    },
+    {
+      "pu": "U1PU5",
+      "die": "CDIE (CPU)",
+      "column": "UPM_0107_DPMH156P48ULVTINVD4_FULLDIE_0950_MED_SORT_U1.U5",
+      "available": true,
+      "note": ""
+    },
+    {
+      "pu": "U1PU6",
+      "die": "?",
+      "column": null,
+      "available": false,
+      "note": "no UPM rule defined for U1PU6"
+    }
+  ],
+  "upmOutliers": {
+    "U1PU2": {
+      "valid": 283119,
+      "excluded": 382,
+      "lo": 0.8218,
+      "hi": 0.976
+    },
+    "U1PU4": {
+      "valid": 22266,
+      "excluded": 126,
+      "lo": 0.9427,
+      "hi": 1.0415
+    },
+    "U1PU5": {
+      "valid": 230683,
+      "excluded": 644,
+      "lo": 0.8768,
+      "hi": 0.9792
+    }
+  },
+  "officialTokens": [
+    "25C00",
+    "25D00",
+    "25D10",
+    "25E00",
+    "25G00",
+    "25H00"
+  ],
+  "outputs": [
+    "dts_bucket_summary.csv",
+    "dts_points.csv",
+    "issues.csv",
+    "sicc_s2t.csv",
+    "sicc_summary.csv",
+    "unmapped_tokens.csv",
+    "Vmin_ByClassTP_ALL_20261220_parametric_tabs.html",
+    "vmin_fits.csv",
+    "vmin_limiter_patterns.csv"
+  ],
+  "counts": {
+    "vminDomains": 16,
+    "siccSeries": 119,
+    "dtsDomains": 16,
+    "dtsObservations": 571344,
+    "unmappedEntries": 100,
+    "issueFlags": 4572
+  }
+}

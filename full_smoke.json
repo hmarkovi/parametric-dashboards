@@ -1,0 +1,40 @@
+{
+ "errors": [],
+ "tabs": {
+  "ovw": {
+   "svg": 0
+  },
+  "iss": {
+   "svg": 0
+  },
+  "vmin": {
+   "svg": 0
+  },
+  "sicc": {
+   "svg": 0
+  },
+  "dts": {
+   "svg": 0
+  },
+  "tpc": {
+   "svg": 0
+  },
+  "pet": {
+   "svg": 0
+  }
+ },
+ "#v-tbl": "Freq GHzCoreNN in fitSlope (V/UPM)InterceptR2Vmin @ target (V)MethodExtrapolatedTest program: NVLAX62A0H25M10S649 [standard-name]1.2all1331313282-0.24860.70870.0970.4700Median (weak R2 < 0.1)2.8all1331313282-0.57591.20850.5930.6613UPM fit3.8all1331313282-0.84811.64710.5960.8414UPM fit4.3all1331313282-1.27822.19430.6320.9800UPM fit4.6all1196811944-1.69992.72050.6171.1057UPM fit",
+ "#v-info": "PU group: U1PU5 (CDIE (CPU)); tokens: AT; UPM: UPM_0107_DPMH156P48ULVTINVD4_FULLDIE_0950_MED_SORT_U1.U5; target 0.95. Downflow corners (4.1, 4.2, 4.3, 4.4, 4.5 GHz, decided per test program from its flow matrix; top flow up to 4.6 GHz) are hidden (use the Flows button). One line per test program. Hollow markers = median of the distribution (weak R2, too few points or no UPM); dashed red ring = UPM target outside the fitted UPM range (extrapolated: 0 of 5 points). Dashed line = PreSi model: NVLAX PreSi WW46 (domain AT).Plot subset: 10000 of 283687 units are drawn (deterministic random sample); N, fits, medians, percentiles, boxes and tables use all 283687 units.",
+ "#s-tbl": "TokenPUNMedianP5P95SICC @ UPM targetR2Test program: NVLAX62A0H25M10S649 [standard-name]AT* (all atoms)U1PU5136681.49351.06191.91271.62580.665AT00U1PU534171.46951.06631.88081.60020.665AT01U1PU534171.53041.10711.93961.66190.676AT02U1PU534171.44571.00671.86021.57900.678AT03U1PU534171.52501.07851.94631.66390.700",
+ "#s-info": "9 tokens. At-ref values are as delivered in the CSV; raw values are unnormalised class measurements.Plot subset: 10000 of 283687 units are drawn (deterministic random sample); N, fits, medians, percentiles, boxes and tables use all 283687 units.",
+ "#d-tbl": "CornerGHzModuleNMinP25MedianP75Max>100C %Test program: NVLAX62A0H25M10S649 [standard-name]FMIN0.4ARR_ATOM_CXX164294.595.596.097.0101.00.61FMIN0.4FUN_ATOM_CX816317094.095.596.597.0106.52.49FMIN0.4SCN_ATOM_CX816156792.095.095.596.0101.00.19F11.2ARR_ATOM_CXX12389.091.593.094.598.50.00F11.2FUN_ATOM_CX816488889.596.5101.5105.5114.054.21F11.2SCN_ATOM_CX816137292.594.095.095.5102.52.11F22.8ARR_ATOM_CXX1393.595.095.095.595.50.00F22.8FUN_ATOM_CX816608194.0109.0111.0113.0123.096.28F22.8SCN_ATOM_CX81629194.596.597.599.0104.512.37F33.8ARR_ATOM_CXX1895.095.597.098.599.50.00F33.8FUN_ATOM_CX8167106.5106.5109.0109.0109.0100.00F33.8SCN_ATOM_CX816636096.098.5100.0101.0106.540.74F44.3ARR_ATOM_CXX1996.598.0100.5102.3103.552.63F44.3FUN_ATOM_CX8165100.5101.0101.0102.0104.0100.00F44.3SCN_ATOM_CX816636195.599.5101.0103.0110.566.59F54.4SCN_ATOM_CX81658597.5102.5104.5107.5118.595.90F64.5SCN_ATOM_CX81675298.0104.5107.5111.5124.598.80F74.6ARR_ATOM_CXX2198.098.5100.0103.5147.042.86F74.6FUN_ATOM_CX81666100.5104.0106.3110.8122.5100.00F74.6SCN_ATOM_CX816622699.5105.5108.5113.0143.099.81",
+ "#d-info": "Atom: 39567 observations in 20 buckets (corner | GHz | module), one chart per selected test program. Box = IQR, line = median, whiskers = 1.5 IQR.Plot subset: 10000 of 283687 units are drawn (deterministic random sample); N, fits, medians, percentiles, boxes and tables use all 283687 units.",
+ "#o-upm": "Class test programTagGT median UPM (U1PU4)HUB median UPM (U1PU2)Cdie median UPM (U1PU5)NVLAX62A0H25M10S649standard-name0.9917 n=3417; (tgt=1)0.9138 n=3417; (tgt=0.915)0.9384 n=3417; (tgt=0.95)",
+ "#o-units": "Class test programTagGood units (Bin 100)Bin 14 unitsAll units under TPOther-bin units (not kept)Good % (of all units under TP)NVLAX62A0H25M10S649standard-name3417474999138568.3%",
+ "#o-minfo": "Median UPM of all good units with a UPM reading (no outlier removal; the +-3 sigma window is used for the UPM-vs-parameter fits only). GT: U1PU4, target 1; HUB: U1PU2, target 0.915; Cdie: U1PU5, target 0.95.Plot subset: 10000 of 283687 units are drawn (deterministic random sample); N, fits, medians, percentiles, boxes and tables use all 283687 units.",
+ "svg #m-grid": 1,
+ "svg #v-dts": 1,
+ "svg #s-box": 1,
+ "svg #s-sc": 1,
+ "svg #o-cap": 1
+}
