@@ -67,6 +67,17 @@ class ExactStatsTests(unittest.TestCase):
         x = np.array([0.9, 0.91, 0.92])
         self.assertIsNone(ex.Pooled([ex.make_block(x, kind=ex.LIN, scale=1e4, x=x, fy=x)], ex.LIN, 1e4).fit(5))
 
+    def test_group_index_aligns_ratio_subset_with_program_subset(self):
+        ratio = np.array([1.1, 1.2, 1.3, 1.4])
+        program = np.array([0, 1, 0, 1], dtype=np.int16)
+        grouped = ex.group_index(program)
+        pooled_by_program = {
+            int(pi): np.median(ratio[pos])
+            for pi, pos in grouped
+        }
+        self.assertAlmostEqual(pooled_by_program[0], 1.2, places=12)
+        self.assertAlmostEqual(pooled_by_program[1], 1.3, places=12)
+
 
 if __name__ == "__main__":
     unittest.main()

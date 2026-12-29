@@ -72,6 +72,14 @@ class DailyReportMainTests(unittest.TestCase):
             self.assertEqual(calls[0][calls[0].index("--input-parquet") + 1], str(root / "Parquet_store_full"))
             self.assertNotIn("--input-csv", calls[0])
 
+    def test_read_source_returns_skip_reason_for_malformed_csv(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / "Vmin_20261226.csv"
+            source.write_text('VISUAL_ID,LOTFROMFS\n"unterminated,lot', encoding="utf-8")
+            df, reason = report.read_source(source)
+            self.assertIsNone(df)
+            self.assertTrue(reason)
+
 
 if __name__ == "__main__":
     unittest.main()

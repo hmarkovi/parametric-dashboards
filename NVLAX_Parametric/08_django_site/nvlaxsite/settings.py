@@ -31,7 +31,7 @@ if LOCAL_DEV and not SECRET_KEY:
 
 ALLOWED_HOSTS = _env_list(
     "NVLAX_ALLOWED_HOSTS",
-    "binsplit-parametric.intel.com,nvlax-parametric.intel.com,localhost,127.0.0.1",
+    "binsplit-parametric.intel.com,localhost,127.0.0.1",
 )
 
 INSTALLED_APPS = [
@@ -93,7 +93,7 @@ NVLAX = {
     "CONTACT_EMAIL": os.environ.get("NVLAX_CONTACT_EMAIL", "hodayah.hadar.markovits@intel.com"),
     # Live mode only. Parquet store written by weekly_parquet_store.py: <root>/parquet/TP=<tp>/data.parquet
     "PARQUET_ROOT": os.environ.get(
-        "NVLAX_PARQUET_ROOT", r"R:\Products\NVL\NVL-AX\Weekly data pull\Parquet_store"
+        "NVLAX_PARQUET_ROOT", r"R:\Products\NVL\NVL-AX\Weekly data pull\Parquet_store_full"
     ),
     # Folder written by build_daily_report.py (LATEST html + PPT-enabled\ variant)
     "PUBLISHED_DIR": os.environ.get(

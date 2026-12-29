@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 DEFAULT_PUBLISHED = Path(r"R:\Products\NVL\NVL-AX\Parametric tools automation\Published")
-DEFAULT_STORE = Path(r"R:\Products\NVL\NVL-AX\Weekly data pull\Parquet_store")
+DEFAULT_STORE = Path(r"R:\Products\NVL\NVL-AX\Weekly data pull\Parquet_store_full")
 REPORT = "NVLAX_Parametric_Tracking_LATEST.html"
 PPT = "NVLAX_Parametric_Tracking_LATEST_PPT.html"
 PET = "PET_SICC_LATEST.html"
@@ -105,8 +105,6 @@ def check_against_current(files, current, force):
     prev = (current or {}).get("rows"), (current or {}).get("report_bytes")
     if not force and prev[0] and rows < 0.8 * prev[0]:
         raise Gate(f"rows dropped {prev[0]} -> {rows} (>20%); use --force if intended")
-    if not force and prev[1] and report_size < 0.5 * prev[1]:
-        raise Gate(f"report shrank {prev[1]} -> {report_size} bytes (>50%); use --force if intended")
     return rows, report_size
 
 

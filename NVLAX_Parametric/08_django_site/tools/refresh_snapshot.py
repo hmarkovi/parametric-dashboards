@@ -22,7 +22,7 @@ from typing import Callable, Iterable
 
 SITE_DATA = Path(r"\\HAGWWW1306.ger.corp.intel.com\binsplit-parametric$\data-selfservice-20261215")
 PUBLISHED = Path(r"\\ger\ec\proj\ha\mmgbd\MMGBD_PSA\Products\NVL\NVL-AX\Parametric tools automation\Published")
-STORE = Path(r"\\ger\ec\proj\ha\mmgbd\MMGBD_PSA\Products\NVL\NVL-AX\Weekly data pull\Parquet_store")
+STORE = Path(r"\\ger\ec\proj\ha\mmgbd\MMGBD_PSA\Products\NVL\NVL-AX\Weekly data pull\Parquet_store_full")
 RELEASE_ID_RE = re.compile(r"^\d{8}_\d{6}$")
 
 

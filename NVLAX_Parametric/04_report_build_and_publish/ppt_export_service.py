@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ppt_builder import build_deck  # noqa: E402
 
 DEFAULT_OUT = Path(r"R:\Products\NVL\NVL-AX\Automatic PPT")
-DEFAULT_TEMPLATE = Path(r"R:\Products\NVL\NVL-AX\Parametric tools automation\2026_42_NVL-AX_Parametric_rollup.pptx")
+DEFAULT_TEMPLATE = Path(r"R:\Products\NVL\NVL-AX\Parametric tools automation\Parametric dashboard\2026_46_NVL-AX_Parametric_rollup.pptx")
 DEFAULT_GROUP = "mpe.cdg.idc.pbs@intel.com"
 MAX_BODY = 400 * 1024 * 1024
 LOCK = threading.Lock()
