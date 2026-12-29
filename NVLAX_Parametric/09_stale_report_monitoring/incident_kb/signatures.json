@@ -1,5 +1,19 @@
 [
   {
+    "id": "SIG-BUILD-CRASH-STALE-MASK",
+    "codes": [
+      "PET_STALE",
+      "REPORT_STALE",
+      "SITE_STALE"
+    ],
+    "reason": "report_build_crash_IndexError",
+    "cause": "Nightly report build crashed with IndexError (boolean index did not match) in the S2T block of build_parametric_tabs.py: a boolean mask (okq) left over from the earlier SICC quadrant loop (commit b33f5695, 12-23) was applied to the differently sized prog_v array. Build exits 1 and keeps the previous report, so report, PET and site went stale (55h) while the pull itself succeeded.",
+    "fix": "Use exact_stats.group_index(prog_v) (no stale mask). Rebuild with build_daily_report.py, then refresh_snapshot.py --poll-once (never --force). Not auto-fixable: needs a code fix; triage must report build stderr (IndexError) to the owner instead of retrying.",
+    "count": 39,
+    "status": "confirmed",
+    "last_seen": "2026-12-29T14:30:00"
+  },
+  {
     "id": "SIG-NO-SCHEDULED-REFRESH",
     "codes": [
       "SITE_STALE"
@@ -7,9 +21,88 @@
     "reason": "parquet_row_shrink_gate",
     "cause": "Site release is only refreshed by refresh_snapshot.py; if no task runs it the site stays on the old release while R: Published is rebuilt. The default R: Parquet_store contains the NVLAX partitions only, so a plain refresh is refused by the row-shrink gate (site has cross-product partitions).",
     "fix": "Run the scheduled refresh task; for the shrink gate use stage_complete_store.py (live release partitions + latest aggregate) into a NEW folder and publish with --store <staged>. Never --force.",
-    "count": 2,
+    "count": 8,
     "status": "confirmed",
-    "last_seen": "2026-12-18T22:05:00"
+    "last_seen": "2026-12-27T08:22:31"
+  },
+  {
+    "id": "SIG-INPUT-GATE-TRANSIENT",
+    "codes": [],
+    "reason": "publisher_input_gate_refused",
+    "cause": "Publisher gate refused while inputs were being rewritten or report/PET pair differed by more than 2 h.",
+    "fix": "Wait for the stability window and retry the poll-once refresh; if it repeats, compare report/PET mtimes.",
+    "count": 6,
+    "status": "suspected",
+    "last_seen": "2026-12-23T18:15:25"
+  },
+  {
+    "id": "SIG-AUTO-PET_STALE-SITE_BEHIND_REPORT-SITE_STALE-none",
+    "codes": [
+      "PET_STALE",
+      "SITE_BEHIND_REPORT",
+      "SITE_STALE"
+    ],
+    "reason": null,
+    "cause": "unknown - review needed",
+    "fix": "unknown",
+    "status": "needs_review",
+    "count": 5,
+    "last_seen": "2026-12-24T14:15:03"
+  },
+  {
+    "id": "SIG-AUTO-PET_STALE-REPORT_STALE-SITE_BEHIND_REPORT-SITE_STALE-none",
+    "codes": [
+      "PET_STALE",
+      "REPORT_STALE",
+      "SITE_BEHIND_REPORT",
+      "SITE_STALE"
+    ],
+    "reason": null,
+    "cause": "unknown - review needed",
+    "fix": "unknown",
+    "status": "needs_review",
+    "count": 5,
+    "last_seen": "2026-12-26T18:15:43"
+  },
+  {
+    "id": "SIG-AUTO-SITE_BEHIND_REPORT-none",
+    "codes": [
+      "SITE_BEHIND_REPORT"
+    ],
+    "reason": null,
+    "cause": "unknown - review needed",
+    "fix": "unknown",
+    "status": "needs_review",
+    "count": 4,
+    "last_seen": "2026-12-19T12:17:05"
+  },
+  {
+    "id": "SIG-AUTO-PET_STALE-REPORT_STALE-SITE_STALE-none",
+    "codes": [
+      "PET_STALE",
+      "REPORT_STALE",
+      "SITE_STALE"
+    ],
+    "reason": null,
+    "cause": "unknown - review needed",
+    "fix": "unknown",
+    "status": "needs_review",
+    "count": 3,
+    "last_seen": "2026-12-22T08:22:51"
+  },
+  {
+    "id": "SIG-AUTO-PULL_STALE-SITE_BEHIND_REPORT-SITE_STALE-daily_pull_stale (rerun needs --allow-pull and the signed-in session)",
+    "codes": [
+      "PULL_STALE",
+      "SITE_BEHIND_REPORT",
+      "SITE_STALE"
+    ],
+    "reason": "daily_pull_stale (rerun needs --allow-pull and the signed-in session)",
+    "cause": "unknown - review needed",
+    "fix": "unknown",
+    "status": "needs_review",
+    "count": 3,
+    "last_seen": "2026-12-27T04:15:02"
   },
   {
     "id": "SIG-WATCHDOG-BLIND",
@@ -22,6 +115,34 @@
     "last_seen": "2026-12-18T22:30:00"
   },
   {
+    "id": "SIG-AUTO-SITE_BEHIND_REPORT-publisher_input_gate_refused",
+    "codes": [
+      "SITE_BEHIND_REPORT"
+    ],
+    "reason": "publisher_input_gate_refused",
+    "cause": "unknown - review needed",
+    "fix": "unknown",
+    "status": "needs_review",
+    "count": 2,
+    "last_seen": "2026-12-23T14:23:03"
+  },
+  {
+    "id": "SIG-AUTO-PET_STALE-PULL_STALE-REPORT_STALE-SITE_BEHIND_REPORT-SITE_STALE-daily_pull_stale (rerun needs --allow-pull and the signed-in session)",
+    "codes": [
+      "PET_STALE",
+      "PULL_STALE",
+      "REPORT_STALE",
+      "SITE_BEHIND_REPORT",
+      "SITE_STALE"
+    ],
+    "reason": "daily_pull_stale (rerun needs --allow-pull and the signed-in session)",
+    "cause": "unknown - review needed",
+    "fix": "unknown",
+    "status": "needs_review",
+    "count": 2,
+    "last_seen": "2026-12-26T22:15:02"
+  },
+  {
     "id": "SIG-REPORT-NOT-REBUILT",
     "codes": [
       "REPORT_STALE"
@@ -32,16 +153,6 @@
     "count": 1,
     "status": "confirmed",
     "last_seen": "2026-12-08T07:09:00"
-  },
-  {
-    "id": "SIG-INPUT-GATE-TRANSIENT",
-    "codes": [],
-    "reason": "publisher_input_gate_refused",
-    "cause": "Publisher gate refused while inputs were being rewritten or report/PET pair differed by more than 2 h.",
-    "fix": "Wait for the stability window and retry the poll-once refresh; if it repeats, compare report/PET mtimes.",
-    "count": 1,
-    "status": "suspected",
-    "last_seen": "2026-12-15T20:41:05"
   },
   {
     "id": "SIG-SESSION-LOGGED-OFF",
@@ -68,6 +179,80 @@
     "last_seen": "2026-11-14T00:00:00"
   },
   {
+    "id": "SIG-AUTO-SITE_STALE-none",
+    "codes": [
+      "SITE_STALE"
+    ],
+    "reason": null,
+    "cause": "unknown - review needed",
+    "fix": "unknown",
+    "status": "needs_review",
+    "count": 1,
+    "last_seen": "2026-12-19T13:23:01"
+  },
+  {
+    "id": "SIG-AUTO-SITE_STALE-parquet_row_shrink_gate",
+    "codes": [
+      "SITE_STALE"
+    ],
+    "reason": "parquet_row_shrink_gate",
+    "cause": "unknown - review needed",
+    "fix": "unknown",
+    "status": "needs_review",
+    "count": 1,
+    "last_seen": "2026-12-19T19:53:37"
+  },
+  {
+    "id": "SIG-AUTO-SITE_BEHIND_REPORT-SITE_STALE-refresh_blocked",
+    "codes": [
+      "SITE_BEHIND_REPORT",
+      "SITE_STALE"
+    ],
+    "reason": "refresh_blocked",
+    "cause": "unknown - review needed",
+    "fix": "unknown",
+    "status": "needs_review",
+    "count": 1,
+    "last_seen": "2026-12-20T14:15:01"
+  },
+  {
+    "id": "SIG-AUTO-SITE_BEHIND_REPORT-SITE_STALE-parquet_row_shrink_gate",
+    "codes": [
+      "SITE_BEHIND_REPORT",
+      "SITE_STALE"
+    ],
+    "reason": "parquet_row_shrink_gate",
+    "cause": "unknown - review needed",
+    "fix": "unknown",
+    "status": "needs_review",
+    "count": 1,
+    "last_seen": "2026-12-20T14:16:50"
+  },
+  {
+    "id": "SIG-AUTO-SITE_BEHIND_REPORT-parquet_row_shrink_gate",
+    "codes": [
+      "SITE_BEHIND_REPORT"
+    ],
+    "reason": "parquet_row_shrink_gate",
+    "cause": "unknown - review needed",
+    "fix": "unknown",
+    "status": "needs_review",
+    "count": 1,
+    "last_seen": "2026-12-20T20:32:04"
+  },
+  {
+    "id": "SIG-AUTO-SITE_BEHIND_REPORT-report_size_shrink_gate",
+    "codes": [
+      "SITE_BEHIND_REPORT"
+    ],
+    "reason": "report_size_shrink_gate",
+    "cause": "unknown - review needed",
+    "fix": "unknown",
+    "status": "needs_review",
+    "count": 1,
+    "last_seen": "2026-12-27T06:48:11"
+  },
+  {
     "id": "SIG-AUTOMATION-BLIND-TO-CHILD-OUTPUT",
     "codes": [
       "SITE_STALE",
@@ -76,7 +261,7 @@
     "reason": "refresh_no_json_rc2",
     "cause": "Our own triage/ensure_site_current parsed only stdout of refresh_snapshot, whose BLOCKED json goes to stderr (exit 2). Reason read as null, so the shrink-gate staging path never ran and every run ended needs_human (2026-12-19).",
     "fix": "Read stdout then stderr and exit code; treat missing/unparseable child output as an explicit failure. Test the real subprocess channel layout, not hand-written strings.",
-    "count": 1,
+    "count": 0,
     "status": "confirmed",
     "last_seen": "2026-12-19T00:00:00"
   }
