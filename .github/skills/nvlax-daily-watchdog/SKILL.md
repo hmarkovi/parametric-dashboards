@@ -80,6 +80,18 @@ The CSV records the exact verification results, including the failure class, tim
 - `merge`: status or final output indicates the merge did not complete
 - `aqua_outage`: no fresh result arrived from AQUA within the threshold
 - `stale_run`: the current run is older than the allowed freshness window
+- `coverage_gap`: artifacts are fresh, but an independent AQUA verification pull (same flags as the daily pull, scratch dir) contains lots that are missing from the latest `Vmin_*.csv` (e.g. IDC `Y*` lots that AQUA loaded after the 05:00 pull)
+
+## Lot Coverage Check
+
+AQUA can load lots from some sites (IDC `Y*`, PG `P*`, A04 `D*`/`T*`) later than 05:00, so a fresh run can still be incomplete. When the freshness checks pass, the watchdog:
+
+1. Runs a verification AQUA pull into `%TEMP%\nvlax_watchdog_coverage_<ts>\verify_raw.csv` (never the output share).
+2. Applies the daily pull post-filters (`*MV` lots dropped, empty `DevRevStep_CLASSHOT` dropped) and compares the kept lots with the lots in the latest `Vmin_*.csv`.
+3. If lots are missing: failure class `coverage_gap`, the missing lots are listed in the warning log with a per-site summary (`CoverageCheck: aqua_lots=.. vmin_lots=.. missing=.. [site: aqua_lots=N missing=M]`).
+4. Recovery re-runs `run_nvlax62a0h25_daily_full_analysis.ps1 -RawInputFile <verify_raw.csv>`, reusing the verification pull instead of a second AQUA pull.
+
+If the verification pull itself fails, a `CoverageCheckError` note is logged and the run is not failed. Use `-SkipCoverageCheck` to disable; `-DryRun` / `-SkipRecovery` detect and log without recovering.
 
 ## Example Run
 

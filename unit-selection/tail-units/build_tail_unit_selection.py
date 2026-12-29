@@ -9,6 +9,7 @@ Each parameter is plotted against the UPM of the domain's power unit.  Per-unit 
 domain (Core / Atom) = worst (max) instance.  Every point carries its Visual ID in the hover label.
 Output: one self-contained HTML (+ CSVs) next to the selection CSV.
 """
+# IMPLEMENTATION-TAG: TAIL-STORE-CONSUMER; STATUS: DONE-UNVALIDATED; SNAPSHOT: store-flow-20261223
 from __future__ import annotations
 
 import argparse
@@ -27,6 +28,7 @@ WEEKLY = Path(r"R:\Products\NVL\NVL-AX\Weekly data pull")
 SEL_CSV = Path(r"R:\Products\NVL\NVL-AX\Analysis\Unit selection PVT\2026_46_units for selection raw data.csv")
 POP_CSVS = [WEEKLY / "By-Class-TP-final" / "NVLAX62A0H25H00S6.csv", WEEKLY / "By-Class-TP-final" / "NVLAX62A0H25G0.csv"]
 ALL_DIR = WEEKLY / "By-Class-TP-final_ALL"
+STORE_DIR = WEEKLY / "Parquet_store_full"
 POP_PROGRAM_RX = re.compile(r"25(?:H|G)00")  # rows of the ALL file that belong to the population TPs
 
 VID_C, LOT_C, PROG_C = ["VISUAL_ID", "Visual ID"], ["Lot_CLASSHOT", "LOTFROMFS", "Lot"], ["Program Name_CLASSHOT", "Program Name"]
@@ -74,9 +76,28 @@ def rowmax(df, cols, valid=None):
         return np.nanmax(a, axis=1)
 
 
+def _header(path: Path) -> list[str]:
+    """Column names of a CSV, or of the union of the partitions of a per-unit store folder."""
+    if path.is_dir():
+        import pyarrow.parquet as pq
+        return list(dict.fromkeys(n for p in sorted((path / "parquet").glob("TP=*/data.parquet")) for n in pq.read_schema(p).names))
+    return pd.read_csv(path, nrows=0).columns.tolist()
+
+
+def _read_cols(path: Path, cols: list[str]) -> pd.DataFrame:
+    if path.is_dir():
+        import pyarrow.parquet as pq
+        frames = []
+        for p in sorted((path / "parquet").glob("TP=*/data.parquet")):
+            have = set(pq.read_schema(p).names)
+            frames.append(pq.read_table(p, columns=[c for c in cols if c in have]).to_pandas())
+        return pd.concat(frames, ignore_index=True)
+    return pd.read_csv(path, usecols=cols, low_memory=False)
+
+
 def build_metrics(path: Path) -> pd.DataFrame:
-    """One row per CSV row: VID/Lot/Prog + <dom>|upm, <dom>|sicc, <dom>|vmin|<f>, <dom>|dts|<f>."""
-    hdr = pd.read_csv(path, nrows=0).columns.tolist()
+    """One row per CSV row (or per unit of a store folder): VID/Lot/Prog + <dom>|upm, <dom>|sicc, <dom>|vmin|<f>, <dom>|dts|<f>."""
+    hdr = _header(path)
     hs = set(hdr)
     vid, lot, prog = first(VID_C, hs), first(LOT_C, hs), first(PROG_C, hs)
     found = {d["name"]: {"sicc": [], "vmin": defaultdict(list), "dts": defaultdict(list)} for d in DOMAINS}
@@ -100,7 +121,7 @@ def build_metrics(path: Path) -> pd.DataFrame:
     use |= {c for c, _ in UPM.values() if c in hs}
     for f in found.values():
         use |= set(f["sicc"]) | {c for v in f["vmin"].values() for c in v} | {c for v in f["dts"].values() for c in v}
-    df = pd.read_csv(path, usecols=sorted(use), low_memory=False)
+    df = _read_cols(path, sorted(use))
     out = {"VID": df[vid].astype(str).str.strip().to_numpy(),
            "Lot": (df[lot].fillna("").astype(str).str.strip().to_numpy() if lot else np.full(len(df), "")),
            "Prog": (df[prog].fillna("").astype(str).str.strip().to_numpy() if prog else np.full(len(df), ""))}
@@ -330,7 +351,7 @@ def extreme_select(unit, metrics, stats, n_pick, extreme_p, prio_domains, prio_n
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--selection-csv", default=str(SEL_CSV))
-    ap.add_argument("--all-csv", default=None, help="CSV that holds the selected units (default: latest By-Class-TP-final_ALL file)")
+    ap.add_argument("--all-csv", default=None, help="CSV or per-unit store folder that holds the selected units (default: the Parquet_store_full store, else the latest By-Class-TP-final_ALL file)")
     ap.add_argument("--out-dir", default=str(SEL_CSV.parent))
     ap.add_argument("--n-suggest", type=int, default=15)
     ap.add_argument("--units-file", default=None, help="text file with one candidate Visual ID per line; selection rows are then taken from the ALL csv (Group = 'To choose from') instead of --selection-csv")
@@ -346,7 +367,7 @@ def main() -> int:
     args = ap.parse_args()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    all_csv = Path(args.all_csv) if args.all_csv else sorted(ALL_DIR.glob("Vmin_ByClassTP_ALL_*.csv"))[-1]
+    all_csv = Path(args.all_csv) if args.all_csv else (STORE_DIR if (STORE_DIR / "parquet").is_dir() else sorted(ALL_DIR.glob("Vmin_ByClassTP_ALL_*.csv"))[-1])
     pop_desc = "By-Class-TP-final NVLAX62A0H25H00S6 and NVLAX62A0H25G0 (+ matching rows of %s)" % all_csv.name
 
     print("Loading selection list / data ...")

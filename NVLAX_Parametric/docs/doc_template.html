@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NVLAX Parametric Analysis - Documentation v{{VERSION}}</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 "Segoe UI",Arial,sans-serif;color:#1d2733;background:#f4f6f9}
+  header{background:#0b3a6f;color:#fff;padding:14px 24px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+  header h1{margin:0;font-size:20px}
+  header .ver{font-size:13px;opacity:.9}
+  .wrap{display:flex;align-items:flex-start}
+  nav{position:sticky;top:0;width:230px;flex:none;padding:16px 8px 16px 16px;max-height:100vh;overflow:auto}
+  nav a{display:block;padding:4px 8px;color:#0b3a6f;text-decoration:none;border-radius:4px;font-size:13px}
+  nav a:hover{background:#dfe8f3}
+  nav a.sub{padding-left:22px;font-size:12px;color:#44546a}
+  main{flex:1;min-width:0;padding:8px 28px 60px;max-width:1180px}
+  section{background:#fff;border:1px solid #d6dde6;border-radius:6px;padding:6px 22px 16px;margin:18px 0}
+  h2{font-size:18px;color:#0b3a6f;border-bottom:2px solid #0b3a6f;padding-bottom:4px}
+  h3{font-size:15px;color:#0b3a6f;margin:18px 0 4px}
+  table{border-collapse:collapse;margin:8px 0;width:100%;font-size:13px}
+  th,td{border:1px solid #cfd8e3;padding:4px 8px;vertical-align:top;text-align:left}
+  th{background:#e8eef6}
+  td.mono,.mono,code{font-family:Consolas,monospace;font-size:12px}
+  code{background:#eef2f7;padding:0 4px;border-radius:3px}
+  .note{border-left:4px solid #e0a100;background:#fff7e0;padding:6px 12px;margin:10px 0}
+  .gap{border-left:4px solid #b00020;background:#fdeceb;padding:6px 12px;margin:10px 0}
+  .ok{border-left:4px solid #2e7d32;background:#eaf5ea;padding:6px 12px;margin:10px 0}
+  .tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:8px;background:#0b3a6f;color:#fff}
+  .tag.r{background:#b00020}.tag.g{background:#2e7d32}.tag.o{background:#b36b00}
+  svg text{font-family:"Segoe UI",Arial,sans-serif}
+  ol li,ul li{margin:2px 0}
+  footer{padding:10px 28px 30px;font-size:12px;color:#5a6b80}
+</style>
+</head>
+<body>
+<header>
+  <h1>NVLAX Parametric Analysis - Documentation</h1>
+  <span class="ver">Version {{VERSION}} &middot; released {{RELEASED}} &middot; generated {{GENERATED}} &middot; {{PACKAGED_COUNT}} packaged files</span>
+</header>
+<div class="wrap">
+<nav>
+  <a href="#overview">1. What this is</a>
+  <a href="#roles">2. Skills and scripts</a>
+  <a href="#growth">3. How the data grows</a>
+  <a class="sub" href="#growth-diagram">Scheme</a>
+  <a class="sub" href="#growth-schedule">Schedule</a>
+  <a class="sub" href="#growth-content">What UPSVF / ILAS contain</a>
+  <a class="sub" href="#growth-newtp">New / growing test programs</a>
+  <a class="sub" href="#growth-cross">Other NVL products</a>
+  <a href="#tabs">4. The tabs</a>
+  <a href="#units">5. Which units are included</a>
+  <a href="#filters">6. Filters, tab by tab</a>
+  <a href="#ppt">7. Export to PPT access</a>
+  <a href="#runbook">8. Run-book</a>
+  <a href="#reconcile">9. Open items to reconcile</a>
+  <a href="#release">10. Release and changelog</a>
+</nav>
+<main>
+
+<section id="overview">
+<h2>1. What this is</h2>
+<p>The NVLAX Parametric Analysis compares, per released Class test program (TP), the parametric behaviour of NVL-AX units: <b>Vmin</b> (minimum voltage per domain, corner, flow, frequency and core), <b>SICC</b> (leakage current at reference), <b>DTS</b> (maximum die temperature during the Vmin search), the <b>limiting pattern / module</b> that sets Vmin, and the <b>UPM</b> performance metric used for normalisation. The result is one self-contained HTML report with six tabs, rebuilt every morning from data pulled from Aqua.</p>
+<table>
+  <tr><th>Report for everybody</th><td class="mono">R:\Products\NVL\NVL-AX\Parametric tools automation\Published\NVLAX_Parametric_Tracking_LATEST.html</td></tr>
+  <tr><th>Report with Export to PPT</th><td class="mono">R:\Products\NVL\NVL-AX\Parametric tools automation\Published\PPT-enabled\NVLAX_Parametric_Tracking_LATEST_PPT.html (folder restricted to mpe.cdg.idc.pbs@intel.com)</td></tr>
+  <tr><th>This documentation</th><td class="mono">R:\Products\NVL\NVL-AX\Parametric tools automation\Documentation\NVLAX_Parametric_Documentation_LATEST.html</td></tr>
+  <tr><th>Script package (latest versions)</th><td class="mono">parametric-dashboards\NVLAX_Parametric\ (see section 2)</td></tr>
+</table>
+<p>The report is a static file: open it from the share in Edge or Chrome. Nothing is installed. The header shows when the data was built and published; it turns red when the publish is older than 30 hours.</p>
+</section>
+
+<section id="roles">
+<h2>2. Skills and scripts, and their role</h2>
+<p>All files below are saved, in their latest version, in <span class="mono">parametric-dashboards\NVLAX_Parametric\</span>, grouped by pipeline stage. The package is a reference snapshot: the live scripts used by the scheduled tasks stay in <span class="mono">Scripts\</span>. <span class="mono">Update-NVLAXParametricPackage.ps1</span> refreshes the snapshot from the live files (<span class="mono">-Check</span> only compares). <span class="mono">MANIFEST.csv</span> maps every package file to its source.</p>
+{{MANIFEST_TABLES}}
+<div class="note"><b>Naming note.</b> A few historical names are misleading. <span class="mono">start_nvlh_weekly_pilot_cleanup.ps1</span> is the per-Class-TP merge engine that NVLAX uses; <span class="mono">schedule-daily-5am-automation.ps1</span> registers an NVLH task, not NVLAX. File names inside the package are kept identical to the live ones because the scripts call each other by name; the stage folders and the Role column carry the clear naming.</div>
+</section>
+
+<section id="growth">
+<h2>3. How the data grows</h2>
+
+<h3 id="growth-diagram">3.1 Scheme</h3>
+<svg viewBox="0 0 1060 640" width="100%" role="img" aria-label="Data flow scheme">
+  <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#44546a"/></marker></defs>
+  <g font-size="12" fill="#1d2733">
+    <rect x="30" y="20" width="400" height="74" rx="6" fill="#e8f0fb" stroke="#0b3a6f"/>
+    <text x="42" y="40" font-weight="bold">Every day 05:00 - Aqua UPS report (UPSVF)</text>
+    <text x="42" y="58">AQUA all-bin config (op 6248 only) - program NVLAX62A0H25*</text>
+    <text x="42" y="76">last 7 days of test end; Vmin, SICC, CDYN, UPM, bins</text>
+    <rect x="620" y="20" width="400" height="74" rx="6" fill="#e8f0fb" stroke="#0b3a6f"/>
+    <text x="632" y="40" font-weight="bold">Every day 05:00 - Aqua ILAS report</text>
+    <text x="632" y="58">ILAS_VMIN_DTS - only the Visual IDs / lots of the UPS pull</text>
+    <text x="632" y="76">Vmin, Setter, MaxDTS_C, LP per domain/corner/flow/freq/core</text>
+
+    <rect x="260" y="140" width="540" height="62" rx="6" fill="#fff3d6" stroke="#b36b00"/>
+    <text x="272" y="160" font-weight="bold">Merge on VISUAL_ID + LOTFROMFS  &#8594;  Vmin_YYYYMMDD.csv  (one file per day)</text>
+    <text x="272" y="178">Weekly data pull\ - ILAS blanked where UPSVF has no data for that domain/frequency</text>
+    <text x="272" y="194">Weekly_Run_Status.csv / Vmin_health.csv get a status row</text>
+
+    <rect x="30" y="260" width="400" height="86" rx="6" fill="#eaf5ea" stroke="#2e7d32"/>
+    <text x="42" y="280" font-weight="bold">Every Thursday 05:00 - cleanup per Class TP</text>
+    <text x="42" y="298">current + 2 previous ISO weeks &#8594; By-Class-TP-final\&lt;Class TP&gt;.csv</text>
+    <text x="42" y="316">newest cell wins, gaps filled from older rows; validated</text>
+    <text x="42" y="334">(no unit lost, per-TP/lot unit-count gate); conflicts logged</text>
+
+    <rect x="620" y="260" width="400" height="86" rx="6" fill="#f3e8fb" stroke="#6a1b9a"/>
+    <text x="632" y="280" font-weight="bold">On request - other NVL products</text>
+    <text x="632" y="298">run_nvl_family_pull.py --product &lt;X&gt; (latest released TP)</text>
+    <text x="632" y="316">Cross product comper\&lt;PROD&gt;_&lt;TP&gt;_UPS_ILAS_&lt;date&gt;.parquet</text>
+    <text x="632" y="334">HX, P, S8C, S16C, S28C, S28C_bLLC, S52C_bLLC</text>
+
+    <rect x="230" y="400" width="600" height="86" rx="6" fill="#fde9e7" stroke="#b00020"/>
+    <text x="242" y="420" font-weight="bold">Every day after the pull - build_daily_report.py</text>
+    <text x="242" y="438">merges cross-product (oldest) + By-Class-TP-final + daily Vmin_YYYYMMDD.csv (newest)</text>
+    <text x="242" y="456">one row per unit key: newest source wins cell by cell, gaps filled from older rows</text>
+    <text x="242" y="474">&#8594; By-Class-TP-final_ALL\Vmin_ByClassTP_ALL_&lt;date&gt;.csv + report (all TPs in one file)</text>
+
+    <rect x="130" y="545" width="360" height="62" rx="6" fill="#e8f0fb" stroke="#0b3a6f"/>
+    <text x="142" y="565" font-weight="bold">Published\NVLAX_Parametric_Tracking_LATEST.html</text>
+    <text x="142" y="583">everybody - no Export-to-PPT feature in the file</text>
+    <text x="142" y="599">7 dated copies kept in archive\</text>
+    <rect x="570" y="545" width="360" height="62" rx="6" fill="#fff3d6" stroke="#b36b00"/>
+    <text x="582" y="565" font-weight="bold">Published\PPT-enabled\..._LATEST_PPT.html</text>
+    <text x="582" y="583">folder ACL = mpe.cdg.idc.pbs@intel.com</text>
+    <text x="582" y="599">button shown only if the local service confirms membership</text>
+  </g>
+  <g stroke="#44546a" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+    <path d="M230,94 L400,140"/><path d="M820,94 L650,140"/>
+    <path d="M360,202 L260,260"/>
+    <path d="M530,202 L530,400"/>
+    <path d="M230,346 L330,400"/>
+    <path d="M820,346 L720,400"/>
+    <path d="M400,486 L310,545"/><path d="M660,486 L750,545"/>
+  </g>
+  <g font-size="11" fill="#44546a">
+    <text x="262" y="228" text-anchor="end">Thursday only</text>
+    <text x="540" y="320">every day</text>
+  </g>
+</svg>
+<p>Reading the scheme: the daily file is the newest layer and the per-Class-TP files are the consolidated history. The report is rebuilt <b>every day</b> from all layers, so a new or growing test program appears the morning after its first data is pulled, without waiting for Thursday. Thursday only moves the daily files into the permanent per-TP files.</p>
+
+<h3 id="growth-schedule">3.2 Schedule</h3>
+<table>
+<tr><th>When</th><th>Task / script</th><th>What happens</th><th>Output</th></tr>
+<tr><td>Daily 05:00</td><td class="mono">NVLAX62A0H25 Daily Full Analysis 5AM<br>run_nvlax62a0h25_daily_full_analysis.ps1</td><td>UPSVF pull, clean, ILAS pull for the same units, merge, then report build and publish</td><td class="mono">Weekly data pull\Vmin_YYYYMMDD.csv, Published\*.html, Daily_report_logs\</td></tr>
+<tr><td>Daily 06:30</td><td class="mono">NVLAX_TP_Characterization_Daily</td><td>Refreshes the TP characterization table (release mails, fuse folders, Atlas dates)</td><td class="mono">TP_characterization.csv</td></tr>
+<tr><td>Daily 13:00</td><td class="mono">NVLAX62A0H25 Daily Health Check 1300</td><td>Checks the 05:00 run is fresh (&lt; 12 h) and complete; triggers recovery; writes warning log and audit row</td><td class="mono">NVLAX_daily_watchdog_audit.csv</td></tr>
+<tr><td>Thursday 05:00</td><td class="mono">NVLAX_Weekly_Cleanup_Thu_0500<br>run_nvlax_weekly_cleanup_scheduled.ps1</td><td>Per-Class-TP consolidation of the current and 2 previous ISO weeks, with validation. Never deletes originals unless asked.</td><td class="mono">By-Class-TP-final\&lt;Class TP&gt;.csv, pilot_cleanup_manifests\WWnn_YYYY_validation.json / _conflicts.csv</td></tr>
+<tr><td>On request</td><td class="mono">run_nvl_family_pull.py --product &lt;X&gt;</td><td>Pulls the latest released TP of another NVL product (UPS + ILAS), merged to CSV and Parquet</td><td class="mono">Cross product comper\*.parquet + .manifest.json</td></tr>
+</table>
+
+<h3 id="growth-content">3.3 What UPSVF and ILAS contain</h3>
+<table>
+<tr><th style="width:140px"></th><th>UPSVF (Aqua UPS report)</th><th>ILAS (Aqua ILAS report)</th></tr>
+<tr><th>Scope</th><td>Program <span class="mono">NVLAX62A0H25*</span>, operation 6248, tests ended in the last 7 days, lots ending in <span class="mono">MV</span> excluded, Classhot units only (<span class="mono">DevRevStep_CLASSHOT</span> not empty), at most 100000 units</td><td>Only the Visual IDs / lots present in that day's UPS pull; operation group <span class="mono">6248_CLASSHOT</span>; no date filter</td></tr>
+<tr><th>Columns</th><td>
+ <b>Vmin:</b> <span class="mono">UPSVFPASSFLOW&lt;pu&gt;_&lt;flow&gt;_&lt;domain&gt;_&lt;GHz&gt;_&lt;core&gt;</span><br>
+ <b>SICC / CDYN:</b> AT_REF tester and system values (collapsed from '~'-joined strings to one number; exceptions noted in <span class="mono">AtRef_Parse_Comment</span>), <span class="mono">PP_SICC_*</span> values<br>
+ <b>UPM:</b> median UPM columns (U1.U5, U1.U4, U1.U2)<br>
+ <b>Bins:</b> <span class="mono">INTERFACE_BIN_CLASSHOT</span> and related<br>
+ <b>Session:</b> program name, DevRevStep, test end time, <span class="mono">LOTFROMFS</span>, <span class="mono">VISUAL_ID</span></td>
+<td>
+ <span class="mono">ILAS_&lt;Domain&gt;_&lt;Corner&gt;_Flow&lt;F&gt;_Freq&lt;GHz&gt;_C&lt;core&gt;_</span> followed by:<br>
+ <b>Vmin</b> - the Vmin found by the ILAS search (0.2 - 2.0 V, max wins per key)<br>
+ <b>Setter</b> - the test instance that set it<br>
+ <b>MaxDTS_C</b> - maximum die-temperature sensor reading<br>
+ <b>LP</b> - the limiting pattern<br>
+ plus <span class="mono">ILAS_&lt;Domain&gt;_FMIN_...</span> columns for FMIN instances</td></tr>
+<tr><th>Joined by</th><td colspan="2"><span class="mono">VISUAL_ID + LOTFROMFS</span>. ILAS values are cleared where UPSVF has no data for that domain and frequency. The ILAS status is recorded as SUCCESS, WAITING_FOR_DATA (a UPSVF-only file is saved), SKIPPED or FAILED.</td></tr>
+<tr><th>Bins</th><td colspan="2">The pull does not filter on bin: every bin reaches the files, including <b>bin 14</b> (backfilled into the database). Which units count as "good" is decided in the report (section 5).</td></tr>
+</table>
+
+<h3 id="growth-newtp">3.4 New and growing test programs</h3>
+<ul>
+<li><b>Growing TP:</b> every day's pull adds units (new keys) or fills cells of existing keys; the next report build shows them. Counts per TP can only grow or stay the same: a key present in several sources collapses to one row, newest source winning cell by cell.</li>
+<li><b>New TP:</b> the first time a new program name appears in the data, it gets its own entry in the Class TP list of the report. Nothing has to be configured. Thursday then creates its <span class="mono">By-Class-TP-final\&lt;Class TP&gt;.csv</span>.</li>
+<li><b>Integrity:</b> the Thursday validator proves that the per-TP files equal the previous state overlaid with the week's sources and that no unit count per TP/lot dropped. The report build verifies unique keys and that no source key was lost.</li>
+</ul>
+
+<h3 id="growth-cross">3.5 Other NVL products</h3>
+<p>The latest released TP of other NVL products is added <b>only on request</b>. <span class="mono">count_tp_units.py</span> counts Class units per TP to choose the TP (rule used so far: newest released TP ending <span class="mono">S6##</span> with more than 1000 units in the last 30 days); the choice is stored in <span class="mono">products.json</span> and <span class="mono">run_nvl_family_pull.py --product &lt;X&gt;</span> pulls it. The report automatically picks the newest complete Parquet of HX, P, S8C, S16C, S28C, S28C_bLLC and S52C_bLLC; these programs are <b>unticked by default</b> in the Class TP list. H and U can be pulled but are not included in the report. There is no scheduled refresh: the files are as old as the last manual run.</p>
+</section>
+
+<section id="tabs">
+<h2>4. What each tab presents</h2>
+<table>
+<tr><th style="width:130px">Tab</th><th>What it presents</th></tr>
+<tr><td><b>Overview</b></td><td>
+ <ol>
+ <li><b>Good units</b> - rows, good units and good % per program.</li>
+ <li><b>Median UPM per program</b> and the UPM distribution per die (good units, outliers beyond median &plusmn; 3&sigma; removed).</li>
+ <li><b>Capability</b> - SICC (or the chosen measure) against UPM with the PreSi target and a log-linear fit.</li>
+ <li><b>Flow matrix</b> - which frequencies are tested per program, domain and corner (from the ILAS columns and the TP release files).</li>
+ <li><b>Units landed per flow</b> - the highest frequency at which each good unit has a Vmin.</li></ol></td></tr>
+<tr><td><b>Tracking Table</b></td><td>KPI chips, a heat map of domain &times; (Vmin, SICC, DTS, PreSi gap) and a table of flags in four categories: <i>Gap vs PreSi</i>, <i>Shift between TPs</i>, <i>Not per spec</i>, <i>Distribution</i>. Below: shift summary, UPM vs target, and the editable issue register (known / new issues, owners, status).</td></tr>
+<tr><td><b>Vmin</b></td><td>VF curve (Vmin at the UPM target per program vs the PreSi model), MaxDTS box plot per corner/frequency/module, Vmin vs UPM scatter with a fit per program, Vmin distribution and statistics, fit table, <b>Module Pareto</b> (which module limits Vmin) and <b>Limiting Pattern by Plist</b>.</td></tr>
+<tr><td><b>SICC</b></td><td>Per-domain normalised table (raw SICC at the UPM target, tester and system at-ref values, S2T multiplier, PreSi target and system/PreSi ratio), SICC distribution box plot, SICC vs UPM scatter and a summary table.</td></tr>
+<tr><td><b>DTS</b></td><td>MaxDTS box plot per selected program, with the 90 and 110 &deg;C limit lines; table of buckets above limit (median above 100 &deg;C or max above 110 &deg;C) and a bucket summary.</td></tr>
+<tr><td><b>TP characterization</b></td><td>One row per test program: release date, milestone, stepping, fuse folder, Atlas milestone and date, weeks from release to Atlas, and a summary of what changed in the TP.</td></tr>
+</table>
+</section>
+
+<section id="units">
+<h2>5. Which units are included</h2>
+<div class="ok"><b>Good-bin units = bin 1 and bin 14.</b> Bin 14 units are in the database (backfilled) and are counted as good together with bin 1. All other bins are "not good".</div>
+<table>
+<tr><th style="width:140px">Tab / panel</th><th>Units used</th></tr>
+<tr><td>Overview: Good units, Median UPM, UPM distribution</td><td>Good-bin units (bin 1 and bin 14). The Good units table also shows all rows so the good % is visible.</td></tr>
+<tr><td>Overview: Flow matrix, Units landed</td><td>Good-bin units with a valid Vmin.</td></tr>
+<tr><td>Vmin: Module Pareto, Limiting Pattern</td><td>Good-bin units with a valid Vmin.</td></tr>
+<tr><td>Vmin: VF curve, MaxDTS, scatter, distribution, fit table</td><td>Every unit with a valid value (Vmin between 0.2 and 1.8 V), whatever its bin.</td></tr>
+<tr><td>SICC, DTS</td><td>Every unit with a valid value.</td></tr>
+<tr><td>Tracking Table</td><td>Computed from the Vmin, SICC and DTS data above (every unit with a valid value).</td></tr>
+<tr><td>TP characterization</td><td>Not unit based.</td></tr>
+</table>
+<div class="gap"><b>Open point.</b> Today the good-bin rule in <span class="mono">build_parametric_tabs.py</span> (<span class="mono">good_units()</span>) counts only bin 1, and the Vmin curves, SICC, DTS and Tracking Table are not filtered by bin. The table above describes the intended state with bin 14 included; see section 9 for the code and data steps that remain.</div>
+</section>
+
+<section id="filters">
+<h2>6. Filters and how to use every tab</h2>
+
+<h3>6.1 Header (all tabs)</h3>
+<ol>
+<li><b>Class TP</b> drop-down: tick the test programs to analyse. Type in the search box to filter by TP name, milestone, stepping or release date; <i>Select all</i> / <i>Select shown</i> and <i>Clear</i> / <i>Clear shown</i> act on the whole list, or only on the programs shown while a search is active.</li>
+<li><b>Aggregate all as 1 sample</b> pools the ticked TPs into one program (the Tracking Table ignores it).</li>
+<li>The header stamp shows the data file, build time and publish time (red = older than 30 hours).</li>
+<li>To open the report directly on a tab, add <span class="mono">#ovw</span>, <span class="mono">#iss</span>, <span class="mono">#vmin</span>, <span class="mono">#sicc</span>, <span class="mono">#dts</span> or <span class="mono">#tpc</span> to the address.</li>
+<li>Cross-product programs (HX, P, S) start unticked: tick them to compare.</li>
+</ol>
+
+<h3>6.2 Overview</h3>
+<ol>
+<li>Tick the programs in the header. Read <i>Good units</i> first to see how many units each program has.</li>
+<li>In <i>Capability</i> choose <b>Domain</b> and <b>Measure</b>; the <b>log Y</b> check box (on by default) switches the axis.</li>
+<li>Use the flow matrix and <i>Units landed</i> to see up to which frequency units reach a Vmin.</li>
+</ol>
+
+<h3>6.3 Vmin</h3>
+<ol>
+<li><b>Domain</b> selects the voltage domain for every panel of the tab.</li>
+<li><b>Core</b>: All, or one core index.</li>
+<li><b>Frequency (GHz)</b> drives the scatter, distribution, Pareto and Limiting Pattern.</li>
+<li><b>Flows: top only / top + downflows</b> toggles the downflow corners (hidden when the domain has none).</li>
+<li>Limiting Pattern filters: <b>Corner</b>, <b>Module</b>, <b>Plist</b> and <b>Min count</b> (default 1).</li>
+</ol>
+
+<h3>6.4 SICC</h3>
+<ol>
+<li><b>Family</b> and <b>Measure</b> choose what is plotted; <b>log Y</b> switches the axis.</li>
+<li><b>Fit token</b> selects the fit (hidden for the SA family); <b>Sub domain</b> is shown for SA only.</li>
+</ol>
+
+<h3>6.5 DTS</h3>
+<ol><li><b>Domain</b> selects the box plots. The table of buckets above the limit lists where the median is above 100 &deg;C or the max above 110 &deg;C.</li></ol>
+
+<h3>6.6 Tracking Table</h3>
+<ol>
+<li>Filter the flags with <b>Category</b>, <b>Die</b>, <b>Domain</b>, <b>Parameter</b>, <b>Min severity</b> and <b>Register</b> (all / known / new), or type in the search box.</li>
+<li>Tick <b>only flags present in the latest ticked TP</b> to hide flags of older TPs.</li>
+<li>Click a heat-map cell to drill into that domain and parameter (the chip clears it); click a KPI chip to toggle its category, severity or register filter.</li>
+<li>Click a flag row to jump to the matching tab; use <i>+ register</i> to add the flag to the register; set a flag's severity or move it up and down; <i>Reset manual order and severity</i> restores the defaults.</li>
+<li><i>Export flags CSV</i> saves the table.</li>
+<li><b>Issue register:</b> <i>Owner edit mode</i> allows editing (add, sort, delete, import/export JSON, export CSV, reset). Edits live in the browser until the owner uses <i>Save for publishing</i>; the published file embeds the owner's register read-only for everybody else.</li>
+</ol>
+
+<h3>6.7 TP characterization</h3>
+<ol><li>Tick <b>only the test programs selected in the header</b> to restrict the table; otherwise all programs are listed.</li></ol>
+</section>
+
+<section id="ppt">
+<h2>7. Export to PPT - who can use it</h2>
+<ul>
+<li>The <b>general report</b> (<span class="mono">Published\NVLAX_Parametric_Tracking_LATEST.html</span>) does not contain the Export to PPT feature at all: no button, no code.</li>
+<li>The <b>PPT-enabled report</b> is published to <span class="mono">Published\PPT-enabled\</span>. An administrator limits that folder's permissions to <b>mpe.cdg.idc.pbs@intel.com</b> (one-time step, section 8). Only people who can open the folder can use that copy.</li>
+<li>In that copy the button is always visible. Pressing it requires the local export service: if the service is not running, the page says so; if the signed-in Windows user is not a member of mpe.cdg.idc.pbs@intel.com (directory lookup, nested groups included; any failure counts as not a member), the service refuses the export.</li>
+<li>To export: run <span class="mono">start_ppt_export_service.ps1</span> from the <span class="mono">PPT-enabled</span> folder (right-click, Run with PowerShell; leave the window open). It finds Python 3 on your PC and installs python-pptx once if missing. Then open the PPT-enabled report, set the filters you want in the slides, press <b>Export to PPT</b>. The deck follows the current filters (Overview, one slide per Vmin domain, SICC) and is saved in <span class="mono">R:\Products\NVL\NVL-AX\Automatic PPT\</span> using the rollup template. The message "Export service not reachable" means the service window is not running on your PC.</li>
+</ul>
+</section>
+
+<section id="runbook">
+<h2>8. Run-book</h2>
+<table>
+<tr><th>Item</th><th>Where / how</th></tr>
+<tr><td>Data root</td><td class="mono">R:\Products\NVL\NVL-AX\Weekly data pull (daily Vmin_YYYYMMDD.csv, By-Class-TP-final, By-Class-TP-final_ALL, Weekly_Run_Status.csv, Vmin_health.csv, TP_characterization.csv)</td></tr>
+<tr><td>Cross products</td><td class="mono">R:\Products\NVL\NVL-AX\Cross product comper</td></tr>
+<tr><td>Logs</td><td class="mono">Daily_report_logs\ (30 days), Weekly_cleanup_logs\, NVLAX_daily_watchdog_warning_*.log, NVLAX_daily_watchdog_audit.csv</td></tr>
+<tr><td>Retention</td><td>Daily files and status rows older than 366 days are removed. <span class="mono">_ilas_weekly_*</span> folders and leftover temporary files are not pruned automatically.</td></tr>
+<tr><td>Rebuild only</td><td class="mono">python build_daily_report.py --root "R:\Products\NVL\NVL-AX\Weekly data pull"</td></tr>
+<tr><td>Re-publish only</td><td class="mono">python build_daily_report.py --publish-only (re-embeds tracking_register.json; writes both the general and the PPT-enabled copy)</td></tr>
+<tr><td>One-time ACL step</td><td>Limit the permissions of <span class="mono">Published\PPT-enabled\</span> to mpe.cdg.idc.pbs@intel.com. The scripts create the folder but cannot set group permissions.</td></tr>
+<tr><td>Missing day</td><td>Run the pull for the missing day with the same parameters as the 05:00 task (<span class="mono">aqua_nvlax_weekly_pull.ps1</span>), then rebuild.</td></tr>
+</table>
+<h3>Known issues</h3>
+<ul>
+<li><span class="tag r">bug</span> The 13:00 watchdog's recovery passes a parameter array instead of a hashtable, so it fails with <i>Cannot convert value "-LastNDaysTestEnd" to type Int32</i>; a failed 05:00 run is therefore not recovered automatically (14 Nov 2026 has no daily file).</li>
+<li><span class="tag o">paths</span> <span class="mono">schedule-weekly-run.ps1</span>, <span class="mono">register_aqua_nvlh_weekly_task.ps1</span>, <span class="mono">invoke_nvlax_validation_probe.ps1</span> and <span class="mono">schedule-daily-5am-automation.ps1</span> still point to the older NVLH copy.</li>
+<li><span class="tag o">logs</span> No Thursday log was found for a scheduled (non-manual) run; confirm the Thursday task fires.</li>
+<li><span class="tag o">files</span> Temporary <span class="mono">_raw_</span>, <span class="mono">_clean_</span>, <span class="mono">_merged_work_</span> files of 15 Nov remain in the weekly folder.</li>
+<li><span class="tag o">cross</span> Cross-product files are refreshed manually only (last pulled 7-8 Nov).</li>
+</ul>
+</section>
+
+<section id="reconcile">
+<h2>9. Open items to reconcile</h2>
+<p>Points where the intended behaviour and the current code or data differ. Close each one and remove it at the next release.</p>
+<table>
+<tr><th>#</th><th>Topic</th><th>Intended</th><th>Current state</th></tr>
+<tr><td>1</td><td>Good-bin definition</td><td>Bin 1 and bin 14</td><td><span class="mono">good_units()</span> accepts only bin 1.</td></tr>
+<tr><td>2</td><td>Bin 14 in the data</td><td>Bin 14 units present in the Vmin_*.csv / By-Class-TP-final files</td><td>Backfill in progress; confirm which bin column holds the value (the report reads <span class="mono">INTERFACE_BIN_CLASSHOT</span>, then <span class="mono">INTERFACE_BIN</span>).</td></tr>
+<tr><td>3</td><td>Bin filter on Vmin / SICC / DTS / Tracking Table</td><td>Good-bin units only (to be decided)</td><td>These tabs use every unit with a valid value.</td></tr>
+<tr><td>4</td><td>Thursday vs daily</td><td>HTML includes all changed, growing and new TPs</td><td>Done by the <i>daily</i> rebuild; Thursday does not rebuild the HTML.</td></tr>
+<tr><td>5</td><td>Cross-product freshness</td><td>Latest TP of other products on request</td><td>Manual only; H and U are not in the report.</td></tr>
+<tr><td>6</td><td>Stale text in the report</td><td>-</td><td>The legend under the Overview flow matrix says "Bin is not part of the CSV", which contradicts the bin column logic.</td></tr>
+</table>
+</section>
+
+<section id="release">
+<h2>10. Release procedure and changelog</h2>
+<ol>
+<li>Update the scripts in <span class="mono">Scripts\</span> and test them.</li>
+<li>Refresh the package: <span class="mono">NVLAX_Parametric\Update-NVLAXParametricPackage.ps1</span> (use <span class="mono">-Check</span> first to see what changed).</li>
+<li>Edit <span class="mono">NVLAX_Parametric\docs\doc_meta.json</span>: raise <i>version</i>, set <i>released</i>, add a changelog entry at the top. Edit <span class="mono">docs\doc_template.html</span> if behaviour changed (tabs, filters, schedule, open items).</li>
+<li>Build: <span class="mono">python NVLAX_Parametric\docs\build_parametric_doc.py --publish</span>. It writes <span class="mono">NVLAX_Parametric_Documentation_v&lt;version&gt;.html</span> and <span class="mono">..._LATEST.html</span> to <span class="mono">docs\output\</span> and, with <span class="mono">--publish</span>, to the Documentation folder on R:.</li>
+<li>Commit the package, the manifest and the documentation together.</li>
+</ol>
+<h3>Changelog</h3>
+{{CHANGELOG}}
+</section>
+</main>
+</div>
+<footer>NVLAX Parametric Analysis documentation v{{VERSION}} - generated by build_parametric_doc.py from doc_template.html, doc_meta.json and MANIFEST.csv.</footer>
+</body>
+</html>

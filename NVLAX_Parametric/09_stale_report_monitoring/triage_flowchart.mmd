@@ -1,0 +1,34 @@
+flowchart TD
+    P[5AM wrapper after report build, and 13:00 watchdog: ensure_site_current.py] --> Q{Site behind a fresh report?}
+    Q -- no --> QZ[Exit 0, nothing to do]
+    Q -- upstream stale --> QS[Exit 2 skip: sentinel and triage handle it]
+    Q -- yes --> S1
+    A[Sentinel: check_freshness.py every 30 min] --> B{Any finding?}
+    B -- no --> Z[Recovered mail if state had open findings]
+    B -- yes --> C[Send ALERT email, reminder every 6 h]
+    C --> D[triage_and_fix.py]
+    D --> E{Shares readable?<br/>site, R: output, Published}
+    E -- no --> H1[needs_human: R: not mapped / session logged off / share ACL]
+    E -- yes --> F{PULL_STALE?<br/>no Vmin_YYYYMMDD.csv within 30 h}
+    F -- yes --> H2[needs_human unless --allow-pull:<br/>5AM task not run, AQUA failure, session logged off]
+    F -- no --> G{REPORT_STALE / PET_STALE?}
+    G -- yes --> R1[rebuild_report: build_daily_report.py]
+    R1 --> V[Re-probe]
+    G -- no --> S{SITE_STALE or SITE_BEHIND_REPORT?}
+    S -- yes --> S1[refresh_snapshot --poll-once --dry-run]
+    S1 --> S2{Result}
+    S2 -- dry-run-ready --> S3[refresh_snapshot --poll-once]
+    S2 -- parquet_row_shrink_gate --> S4[stage_complete_store.py to NEW folder,<br/>dry-run with --store, then publish]
+    S2 -- other gate --> H3[needs_human: report age, pair tolerance,<br/>publisher_input_gate_refused, unstable inputs]
+    S3 --> V
+    S4 --> V
+    V --> W{Findings cleared?}
+    W -- yes --> K[Record incident outcome=fixed, RECOVERED mail]
+    W -- "no, attempts < 2" --> D
+    W -- "no, attempts = 2" --> H4[Record outcome=unresolved, email with steps]
+    H1 --> L[Record incident for learning]
+    H2 --> L
+    H3 --> L
+    H4 --> L
+    K --> L
+    L --> M[learn_from_incidents.py updates signatures.json]

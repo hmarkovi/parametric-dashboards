@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NVL family SICC vs FEM (PET)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:13px Segoe UI,Arial,sans-serif;color:#222;display:flex;height:100vh;overflow:hidden}
+#side{width:270px;min-width:270px;background:#f3f5f8;border-right:1px solid #d5dae2;padding:10px;overflow-y:auto}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#tabs{display:flex;background:#e8ecf2;border-bottom:1px solid #d5dae2}
+#tabs button{border:0;background:none;padding:9px 16px;cursor:pointer;font-size:13px}
+#tabs button.on{background:#fff;border-bottom:2px solid #0b5cab;font-weight:600}
+.pane{display:none;flex:1;overflow:auto;padding:6px}
+.pane.on{display:block}
+h4{margin:10px 0 4px;font-size:12px;text-transform:uppercase;color:#556}
+select,input[type=number]{width:100%;margin-bottom:4px;padding:2px}
+label{display:block;margin:1px 0}
+table{border-collapse:collapse;margin:6px 0}
+th,td{border:1px solid #ccd;padding:3px 7px;text-align:right}
+th{background:#eef1f6}
+td.l,th.l{text-align:left}
+.sw{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px}
+.note{color:#667;font-size:12px;margin:4px 0}
+.ph{color:#999}
+.doc{max-width:1150px;padding:6px 18px 40px;line-height:1.45;font-size:13.5px}
+.doc h2{margin:6px 0 4px;font-size:22px}
+.doc h3{margin:26px 0 6px;font-size:17px;border-bottom:2px solid #0b5cab;padding-bottom:3px;color:#0b3d73}
+.doc h4{margin:16px 0 4px;font-size:13px;text-transform:none;color:#223}
+.doc code{background:#eef1f6;padding:0 4px;border-radius:3px;font-size:12px;word-break:break-all}
+.doc .toc{background:#f3f5f8;border:1px solid #d5dae2;padding:8px 12px;margin:8px 0}
+.doc .toc a{display:inline-block;margin:2px 14px 2px 0}
+.doc a{color:#0b5cab;cursor:pointer}
+.doc table.dt td,.doc table.dt th{vertical-align:top;text-align:left}
+.doc table.dt td:first-child:not(.l){text-align:center}
+.doc .eq{background:#f8f9fb;border-left:3px solid #0b5cab;padding:6px 10px;font-family:Consolas,monospace}
+.doc figure{margin:12px 0;display:inline-block;max-width:100%;vertical-align:top}
+.doc figure img{max-width:100%;border:1px solid #bbc;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.doc figcaption{font-size:12px;color:#445;margin-top:3px;max-width:1100px}
+.doc figure.missing{color:#a00;border:1px dashed #a00;padding:8px}
+.bd{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:10px;background:#d32f2f;color:#fff;font-weight:bold;font-size:12px;text-align:center;padding:0 4px}
+</style></head><body>
+<div id="side">
+ <h4>Products</h4><div id="prods"></div>
+ <h4>Domain</h4><select id="dom"></select>
+ <h4>SICC measure</h4>
+ <label><input type="radio" name="meas" value="sys" checked> System at ref</label>
+ <label><input type="radio" name="meas" value="tester"> Tester at ref</label>
+ <label><input type="radio" name="meas" value="raw"> Raw (GSDS)</label>
+ <label id="normL"><input type="checkbox" id="norm" checked> Raw: normalise to 100 C</label>
+ <label><input type="checkbox" id="s2t" checked> Tester/Raw: x S2T (to system level)</label>
+ <label id="axprintL" title="Checked: NVLAX System at ref = printed SYSTEM_AT_REF token. Unchecked: Tester at ref x the AX column of the S2T multipliers tab (then PET to V1/V2)."><input type="checkbox" id="axprint" checked> NVLAX System at ref: use printed tokens</label>
+ <h4>X axis (UPM FEM)</h4>
+ <select id="fem"></select>
+ <div class="note" id="femnote"></div>
+ <h4>Sort SICC (X of Sort to Class tab)</h4>
+ <select id="sortv"></select>
+ <select id="sortagg"><option value="mean">Mean per rail</option><option value="sum">Sum of the domain rails</option></select>
+ <div class="note" id="sortnote"></div>
+ <h4>Display</h4>
+ <label><input type="checkbox" id="logy" checked> Log SICC axis (Class Y)</label>
+ <label><input type="checkbox" id="logx" checked> Log Sort SICC axis (Sort tab X)</label>
+ <label><input type="checkbox" id="fit" checked> Fit line</label>
+ <label><input type="checkbox" id="ell" checked> Ellipse</label>
+ <div class="note">Ellipse probability %</div><input type="number" id="ellp" value="90" min="50" max="99">
+ <label><input type="checkbox" id="pts" checked> Points</label>
+ <div class="note">Dashed = converted with PET from the native voltage.</div>
+</div>
+<div id="main">
+ <div id="tabs"></div>
+ <div class="pane on" id="p_V1"><div id="g_V1" style="height:calc(100vh - 60px)"></div></div>
+ <div class="pane" id="p_V2"><div id="g_V2" style="height:calc(100vh - 60px)"></div></div>
+ <div class="pane" id="p_sort"><div style="display:flex;height:calc(100vh - 60px)"><div id="g_sV1" style="flex:1;min-width:0"></div><div id="g_sV2" style="flex:1;min-width:0"></div></div></div>
+ <div class="pane" id="p_fit"></div>
+ <div class="pane" id="p_dies"></div>
+ <div class="pane" id="p_pet"></div>
+ <div class="pane" id="p_s2t"></div>
+ <div class="pane" id="p_doc"><div class="doc">/*DOCHTML*/</div></div>
+</div>
+<script>/*PLOTLYJS*/</script>
+<script>
+const D=/*DATA*/;
+const COL={H:"#1f77b4",HX:"#17becf",P:"#2ca02c",U:"#9467bd",S8C:"#ff7f0e",S16C:"#d62728",S28C:"#8c564b",S28C_bLLC:"#e377c2",S52C_bLLC:"#7f7f7f",AX:"#bcbd22",AM:"#aec7e8"};
+const VOLT={V1:0.70,V2:0.95};
+const P=JSON.parse(JSON.stringify(D.params));      // editable PET params
+const VT=JSON.parse(JSON.stringify(D.vt_ref));     // editable Vref/Tref
+const S2T=JSON.parse(JSON.stringify(D.s2t));       // editable system-to-tester multipliers
+const base=n=>n.split(":")[0];
+const isAx=n=>n.startsWith("AX:");
+const AXPAL=["#bcbd22","#000000","#b8860b","#00695c","#1a237e","#880e4f","#827717","#ffc107","#33691e","#aeea00","#4a148c","#004d40"]; /* disjoint from product COL: olive/gold/black/dark-teal/navy/wine family */
+const AGG="AX:AGG";
+const selAx=()=>(D.ax_tps||[]).filter(n=>on[n]);
+const aggOn=()=>{const e=document.getElementById("axagg");return !!(e&&e.checked)&&selAx().length>0;};
+const col=n=>n===AGG?AXPAL[0]:isAx(n)?AXPAL[(D.ax_tps||[]).indexOf(n)%AXPAL.length]:COL[n];
+const disp=n=>n===AGG?`NVLAX aggregated (${selAx().length} TP${selAx().length>1?"s":""})`:isAx(n)?"NVLAX "+D.products[n].tp.replace(/^NVLAX/,""):n;
+const plotNames=()=>{const a=aggOn();return names.filter(n=>on[n]&&!(a&&isAx(n))).concat(a?[AGG]:[]);};
+function s2tMult(n,dom){const r=S2T.vals[D.s2t_row[dom]],g=D.s2t_group[base(n)];return r&&g&&r[g]!=null?r[g]:1;}
+const names=Object.keys(D.products);
+const on={};names.forEach(n=>on[n]=!D.products[n].placeholder&&(!isAx(n)||n===D.ax_default));
+const $=id=>document.getElementById(id);
+
+// ---------- PET
+function expo(c,sref,v,t){const q=P[c],r=VT[c],ln=Math.log(sref),dv=v-r[0],dtt=t-r[1];
+ return (q.SV+q.SRV*ln)*dv+(q.ST+q.SRT*ln)*dtt+q.SVT*dtt*dv;}
+function pet(c,s,va,ta,vb,tb){let sr=s;for(let i=0;i<15;i++)sr=s/Math.exp(expo(c,sr,va,ta));return sr*Math.exp(expo(c,sr,vb,tb));}
+
+// ---------- controls
+// x axis: Auto = POR speed token per product (aqua-token-selection s20, NVLH); the user can override per domain group
+const AUTO={cdie:["U5:UPM_0107_DPMH156P48ULVTINVD4_FULLDIE_0950_MED","U5:LVT_FULLDIE_PDK0P9GA_0950MV"],
+ gt:["U4:UPM_2007_DPMH130P48ULVTINVD4_FULLDIE_0950_MED","U4:ULVT_FULLDIE_PDK0P9_0950MV"],
+ soc:["U2:LVT_ATOMALL_PDK0P9_0950MV"]};
+const grp=dom=>dom==="GT"?"gt":["Core","Atom","Ring"].includes(dom)?"cdie":"soc";
+const pick={cdie:"auto",gt:"auto",soc:"auto"};
+const DIV={"UPM_2007_DPMH130P48ULVTINVD4_FULLDIE_0950_MED":7694,"UPM_0107_DPMH156P48ULVTINVD4_FULLDIE_0950_MED":9154};
+const ALLFEM=[...new Set(names.flatMap(n=>Object.keys(D.products[n].fem)))].sort();
+function femKeys(dom){const g=grp(dom);return pick[g]==="auto"?AUTO[g]:[pick[g],...AUTO[g]];}
+const GU={cdie:"U5",gt:"U4",soc:"U2"};
+function femLabel(k){const i=k.indexOf(":"),d=DIV[k.slice(i+1)];return k.slice(0,i)+" UPM/"+k.slice(i+1)+(d?" / "+d:"");}
+function fillFem(){const g=grp($("dom").value),o=k=>`<option value="${k}">${femLabel(k)}</option>`;
+ $("fem").innerHTML=`<option value="auto">Auto (per product: TSMC GT = UPM_2007, Intel GT = ULVT PDK0P9)</option>`
+  +`<optgroup label="${GU[g]} (this domain)">`+ALLFEM.filter(k=>k.startsWith(GU[g]+":")).map(o).join("")+`</optgroup>`
+  +`<optgroup label="Other sub-dies">`+ALLFEM.filter(k=>!k.startsWith(GU[g]+":")).map(o).join("")+`</optgroup>`;
+ $("fem").value=pick[g];}
+const doms=D.domain_order.filter(d=>names.some(n=>D.products[n].domains[d]));
+$("dom").innerHTML=doms.map(d=>`<option>${d}</option>`).join("");
+$("prods").innerHTML=names.filter(n=>!isAx(n)).map(n=>{const p=D.products[n];
+ return `<label class="${p.placeholder?'ph':''}"><input type="checkbox" data-p="${n}" ${on[n]?'checked':''} ${p.placeholder?'disabled':''}><span class="sw" style="background:${COL[n]}"></span>${n}${p.placeholder?' (no data)':` <span class="note">${p.n}/${p.units}</span>`}</label>`}).join("")
+ +((D.ax_tps||[]).length?`<label><input type="checkbox" id="axon" checked><span class="sw" style="background:${AXPAL[0]}"></span>NVLAX by Class TP</label>
+ <label title="Pool all selected NVLAX TPs into one series (one fit, one ellipse)"><input type="checkbox" id="axagg">Aggregate selected TPs</label>
+ <select id="axtp" multiple size="${Math.min(8,D.ax_tps.length)}" title="Ctrl/Shift for several TPs">`
+  +D.ax_tps.map(n=>`<option value="${n}" ${on[n]?'selected':''} style="border-left:8px solid ${col(n)}">${D.products[n].tp} (${D.products[n].n}/${D.products[n].units})</option>`).join("")+`</select>`:"");
+function syncAx(){const s=$("axtp");if(!s)return;const m=$("axon").checked,sel=new Set([...s.selectedOptions].map(o=>o.value));
+ (D.ax_tps||[]).forEach(n=>on[n]=m&&sel.has(n));}
+syncAx();
+document.querySelectorAll("#side input,#side select").forEach(e=>e.addEventListener("change",ev=>{
+ if(ev.target.dataset&&ev.target.dataset.p)on[ev.target.dataset.p]=ev.target.checked;
+ if(ev.target.id==="fem")pick[grp($("dom").value)]=ev.target.value;
+ if(ev.target.id==="axon"||ev.target.id==="axtp")syncAx();
+ if(ev.target.id==="dom"){fillFem();fillSort();}
+ draw();}));
+const meas=()=>document.querySelector("input[name=meas]:checked").value;
+if(!(D.ax_tps||[]).length)$("axprintL").style.display="none";
+
+// ---------- data for one product / voltage
+function series(n,V,sx){
+ if(n!==AGG)return series1(n,V,sx);
+ const parts=selAx().map(t=>series1(t,V,sx)).filter(s=>s&&s.x.length);if(!parts.length)return null;
+ const x=[],y=[];parts.forEach(s=>{for(let i=0;i<s.x.length;i++){x.push(s.x[i]);y.push(s.y[i]);}});
+ return {x,y,conv:parts[0].conv,from:parts[0].from,femName:parts[0].femName,fb:parts.some(s=>s.fb)};
+}
+function series1(n,V,sx){
+ const p=D.products[n],dom=$("dom").value,e=p.domains[dom];if(!e)return null;
+ let m=meas(),c=e.comp,femName,fx;
+ const calcSys=m==="sys"&&isAx(n)&&!$("axprint").checked;   // NVLAX System at ref calculated from Tester at ref x S2T tab
+ if(calcSys)m="tester";
+ if(sx){const a=sortX(n,V);if(!a)return null;femName=a.name;fx=a.x;}
+ else{femName=femKeys(dom).find(k=>p.fem[k]);fx=femName&&p.fem[femName];}
+ if(!fx)return null;
+ let pts,from=null;
+ if(m==="raw"){pts=e["raw"+V];if(!pts)return null;}
+ else{pts=e[m];if(!pts)return null;from=m==="sys"?p.sys_native:p.tester_native;if(!from)return null;}
+ const x=[],y=[],vv=p.volt,dv=sx?1:(DIV[femName.slice(femName.indexOf(":")+1)]||1),k2=(m!=="sys"&&($("s2t").checked||calcSys))?s2tMult(n,dom):1;
+ for(let i=0;i<pts.u.length;i++){const u=pts.u[i],f0=fx[u],f=f0==null?null:f0/dv;if(f==null)continue;let s=pts.v[i]*k2;
+  if(m==="raw"){if($("norm").checked){const t=p.temp[V][u];if(t==null)continue;
+     s=pet(c,s,vv[V][c]||VOLT[V],t,vv[V][c]||VOLT[V],100);}}
+  else if(from!==V)s=pet(c,s,vv[from][c]||VOLT[from],100,vv[V][c]||VOLT[V],100);
+  x.push(f);y.push(s);}
+ return {x,y,conv:m!=="raw"&&from!==V,from,femName,fb:!sx&&pick[grp(dom)]!=="auto"&&femName!==pick[grp(dom)]};
+}
+// ll=false: ln(y)=a+b*x (X = FEM).  ll=true: ln(y)=a+b*ln(x) (X = SICC, log-log fit like JMP 'Transformed Fit Log to Log')
+function fitStats(x,y,ll){if(ll){const X=[],Y=[];for(let i=0;i<x.length;i++)if(x[i]>0&&y[i]>0){X.push(Math.log(x[i]));Y.push(y[i]);}x=X;y=Y;}
+ const n=x.length;if(n<3)return null;const ly=y.map(Math.log);
+ const mx=x.reduce((a,b)=>a+b)/n,my=ly.reduce((a,b)=>a+b)/n;let sxx=0,sxy=0,syy=0;
+ for(let i=0;i<n;i++){const a=x[i]-mx,b=ly[i]-my;sxx+=a*a;sxy+=a*b;syy+=b*b;}
+ const b=sxy/sxx;return {n,mx,my,sxx:sxx/(n-1),sxy:sxy/(n-1),syy:syy/(n-1),b,a:my-b*mx,r2:sxy*sxy/(sxx*syy),ll:!!ll};}
+function ellipse(f,pr){const k=-2*Math.log(1-pr/100),tr=f.sxx+f.syy,dt=f.sxx*f.syy-f.sxy*f.sxy,
+ l1=tr/2+Math.sqrt(Math.max(tr*tr/4-dt,0)),l2=tr/2-Math.sqrt(Math.max(tr*tr/4-dt,0));
+ const th=0.5*Math.atan2(2*f.sxy,f.sxx-f.syy),X=[],Y=[];
+ for(let i=0;i<=90;i++){const a=2*Math.PI*i/90,ex=Math.sqrt(k*l1)*Math.cos(a),ey=Math.sqrt(k*Math.max(l2,0))*Math.sin(a);
+  const xx=f.mx+ex*Math.cos(th)-ey*Math.sin(th);X.push(f.ll?Math.exp(xx):xx);Y.push(Math.exp(f.my+ex*Math.sin(th)+ey*Math.cos(th)));}
+ return {X,Y};}
+const med=a=>{const s=[...a].sort((p,q)=>p-q),k=s.length>>1;return s.length?(s.length%2?s[k]:(s[k-1]+s[k])/2):NaN;};
+const fmt=(v,d=3)=>Number.isFinite(v)?v.toPrecision(d):"-";
+
+// ---------- plots
+function draw(){drawV("V1");drawV("V2");drawS("V1");drawS("V2");drawFit();}
+// Sort-to-Class traces: both axes are SICC, so the fit is log-log: ln(Class)=a+b*ln(Sort)
+function addTr(tr,n,s){
+  const lab=disp(n)+(s.conv?` (PET from ${s.from})`:"");
+  if($("pts").checked)tr.push({type:"scattergl",mode:"markers",x:s.x,y:s.y,name:lab,legendgroup:n,
+   marker:{size:4,color:col(n),opacity:0.35}});
+  const f=fitStats(s.x,s.y,true);if(!f)return;const dash=s.conv?"dash":"solid";
+  if($("fit").checked){let lo=Infinity,hi=-Infinity;for(let i=0;i<s.x.length;i++){const v=s.x[i];if(v>0){if(v<lo)lo=v;if(v>hi)hi=v;}}
+   const l0=Math.log(lo),l1=Math.log(hi),pd=0.15*(l1-l0),xs=Array.from({length:80},(_,i)=>Math.exp(l0-pd+(l1-l0+2*pd)*i/79));
+   tr.push({type:"scatter",mode:"lines",x:xs,y:xs.map(v=>Math.exp(f.a+f.b*Math.log(v))),legendgroup:n,showlegend:!$("pts").checked,name:lab,
+    line:{color:col(n),width:2.5,dash}});}
+  if($("ell").checked){const e=ellipse(f,+$("ellp").value);
+   tr.push({type:"scatter",mode:"lines",x:e.X,y:e.Y,legendgroup:n,showlegend:false,line:{color:col(n),width:1.5,dash},hoverinfo:"skip"});}
+}
+// SICC axis: log scale with plain-number ticks (1..9 x 10^k), range from the plotted data
+function sicAxis(title,isLog,tr,key){
+ const ax={title:{text:title,font:{size:14}},automargin:true,zeroline:false,type:isLog?"log":"linear"};
+ if(!isLog)return ax;
+ let lo=Infinity,hi=-Infinity;
+ tr.forEach(t=>{const a=t[key];if(a)for(let i=0;i<a.length;i++){const v=a[i];if(v>0){if(v<lo)lo=v;if(v>hi)hi=v;}}});
+ if(!(hi>=lo))return ax;
+ lo/=1.08;hi*=1.08;ax.range=[Math.log10(lo),Math.log10(hi)];
+ const e0=Math.floor(Math.log10(lo)),e1=Math.ceil(Math.log10(hi));let tv=[];
+ for(const mants of [[1,2,3,4,5,6,7,8,9],[1,2,5],[1]]){tv=[];
+  for(let e=e0;e<=e1;e++)mants.forEach(m=>{const t=m*Math.pow(10,e);if(t>=lo&&t<=hi)tv.push(t);});
+  if(tv.length<=14)break;}
+ if(tv.length>=2){ax.tickmode="array";ax.tickvals=tv;ax.ticktext=tv.map(t=>String(parseFloat(t.toPrecision(2))));}
+ ax.showgrid=true;ax.gridcolor="#e5e5e5";ax.ticks="outside";
+ return ax;}
+const sysTag=m=>m==="sys"&&selAx().length&&!$("axprint").checked?" (NVLAX = Tester x S2T)":"";
+const yTitle=(dom,m,V)=>{const lbl={sys:"System",tester:"Tester",raw:"Raw"}[m]+(m!=="sys"&&$("s2t").checked?" x S2T":"")+sysTag(m);
+ return `<b>Y: ${dom} SICC</b> - ${lbl} at ref, ${V} (${VOLT[V].toFixed(2)} V, 100 C)${$("logy").checked?" [log]":""}`;};
+// ---- Sort to Class: X = Sort SICC of the same domain and voltage, Y = Class SICC
+function sortX(n,V){const p=D.products[n],dom=$("dom").value,lab=$("sortv").value,
+ e=p.sort&&p.sort[dom]&&p.sort[dom][lab]&&p.sort[dom][lab][V];if(!e)return null;
+ const mean=$("sortagg").value==="mean";return {name:lab+" "+V,x:e.s.map(s=>s==null?null:(mean?s/e.k:s)),k:e.k};}
+function fillSort(){const dom=$("dom").value,keep=$("sortv").value,labs=[];
+ names.forEach(n=>{const s=D.products[n].sort&&D.products[n].sort[dom];if(s)Object.keys(s).forEach(l=>{if(!labs.includes(l))labs.push(l);});});
+ $("sortv").innerHTML=labs.length?labs.map(l=>`<option>${l}</option>`).join(""):"<option value=''>no Sort SICC mapped</option>";
+ if(labs.includes(keep))$("sortv").value=keep;}
+function drawS(V){
+ const tr=[],dom=$("dom").value,m=meas(),lab=$("sortv").value,miss=[];let any=false;
+ plotNames().forEach(n=>{const s=series(n,V,true);if(!s||!s.x.length){miss.push(disp(n));return;}any=true;addTr(tr,n,s);});
+ if(V==="V1")$("sortnote").textContent=miss.length?"No Sort SICC for: "+miss.join(", ")+".":"";
+ Plotly.react("g_s"+V,tr,{
+  xaxis:sicAxis(`<b>X: ${dom} Sort SICC</b> (${lab}, ${V}, ${$("sortagg").value==="mean"?"mean per rail":"sum of rails"})${$("logx").checked?" [log]":""}`,$("logx").checked,tr,"x"),
+  yaxis:sicAxis(yTitle(dom,m,V),$("logy").checked,tr,"y"),
+  margin:{l:80,r:20,t:20,b:70},legend:{orientation:"v",x:1.0,xanchor:"right",y:1,bgcolor:"rgba(255,255,255,0.6)"},
+  annotations:any?[]:[{text:"No data for this selection",showarrow:false,x:0.5,y:0.5,xref:"paper",yref:"paper"}],
+  plot_bgcolor:"#fff"},{responsive:true,displaylogo:false});
+}
+function drawV(V){
+ const tr=[],dom=$("dom").value,m=meas(),xs_=new Set(),fbk=[];let any=false;
+ plotNames().forEach(n=>{const s=series(n,V);if(!s||!s.x.length)return;any=true;xs_.add(femLabel(s.femName));if(s.fb)fbk.push(disp(n));
+  const lab=disp(n)+(s.conv?` (PET from ${s.from})`:"");
+  if($("pts").checked)tr.push({type:"scattergl",mode:"markers",x:s.x,y:s.y,name:lab,legendgroup:n,
+   marker:{size:4,color:col(n),opacity:0.35}});
+  const f=fitStats(s.x,s.y);if(!f)return;const dash=s.conv?"dash":"solid";
+  if($("fit").checked){const xs=[Math.min(...s.x),Math.max(...s.x)];
+   tr.push({type:"scatter",mode:"lines",x:xs,y:xs.map(v=>Math.exp(f.a+f.b*v)),legendgroup:n,showlegend:!$("pts").checked,name:lab,
+    line:{color:col(n),width:2.5,dash}});}
+  if($("ell").checked){const e=ellipse(f,+$("ellp").value);
+   tr.push({type:"scatter",mode:"lines",x:e.X,y:e.Y,legendgroup:n,showlegend:false,line:{color:col(n),width:1.5,dash},hoverinfo:"skip"});}
+ });
+ if(V==="V1")$("femnote").textContent=fbk.length?"Column not in data for "+fbk.join(", ")+"; Auto used for those.":"";
+ const lbl={sys:"System",tester:"Tester",raw:"Raw"}[m]+(m!=="sys"&&$("s2t").checked?" x S2T":"")+sysTag(m);
+ Plotly.react("g_"+V,tr,{
+  xaxis:{title:{text:`<b>X: ${dom} FEM</b> (${[...xs_].join("  |  ")||femLabel(femKeys(dom)[0])})`,font:{size:14}},automargin:true,zeroline:false},
+  yaxis:sicAxis(`<b>Y: ${dom} SICC</b> - ${lbl} at ref, ${V} (${VOLT[V].toFixed(2)} V, 100 C)${$("logy").checked?" [log]":""}`,$("logy").checked,tr,"y"),
+  margin:{l:80,r:20,t:20,b:70},legend:{orientation:"v",x:1.0,xanchor:"right",y:1,bgcolor:"rgba(255,255,255,0.6)"},
+  annotations:any?[]:[{text:"No data for this selection",showarrow:false,x:0.5,y:0.5,xref:"paper",yref:"paper"}],
+  plot_bgcolor:"#fff"},{responsive:true,displaylogo:false});
+}
+function drawFit(){
+ let h=`<div class="note">Fit: ln(SICC) = a + b*FEM. Slope = % SICC change per +0.01 FEM. Domain ${$("dom").value}, ${meas()} measure${sysTag(meas())}.</div>`;
+ ["V1","V2"].forEach(V=>{h+=`<h4>${V} (${VOLT[V].toFixed(2)} V)</h4><table><tr><th class=l>Product</th><th class=l>Source</th><th>n</th><th>Median FEM</th><th>Median SICC</th><th>Slope %/0.01</th><th>R2</th></tr>`;
+  plotNames().forEach(n=>{const s=series(n,V);if(!s||!s.x.length)return;const f=fitStats(s.x,s.y);
+   h+=`<tr><td class=l><span class=sw style="background:${col(n)}"></span>${disp(n)}</td><td class=l>${s.conv?"PET from "+s.from:"native"}</td><td>${s.x.length}</td><td>${fmt(med(s.x))}</td><td>${fmt(med(s.y))}</td><td>${f?fmt(100*(Math.exp(f.b*0.01)-1)):"-"}</td><td>${f?fmt(f.r2):"-"}</td></tr>`;});
+  h+="</table>";});
+ h+=`<h4>Sort to Class (both axes SICC): log-log fit</h4><div class="note">ln(Class SICC) = a + b*ln(Sort SICC), ${$("sortv").value}, ${$("sortagg").value==="mean"?"mean per rail":"sum of rails"}. b = power-law exponent.</div>`;
+ ["V1","V2"].forEach(V=>{h+=`<h4>${V} (${VOLT[V].toFixed(2)} V)</h4><table><tr><th class=l>Product</th><th>n</th><th>Intercept a</th><th>Slope b</th><th>R2 (log-log)</th></tr>`;
+  plotNames().forEach(n=>{const s=series(n,V,true);if(!s||!s.x.length)return;const f=fitStats(s.x,s.y,true);
+   h+=`<tr><td class=l><span class=sw style="background:${col(n)}"></span>${disp(n)}</td><td>${f?f.n:s.x.length}</td><td>${f?fmt(f.a,5):"-"}</td><td>${f?fmt(f.b,5):"-"}</td><td>${f?fmt(f.r2,4):"-"}</td></tr>`;});
+  h+="</table>";});
+ $("p_fit").innerHTML=h;
+}
+
+// ---------- static tabs
+function dies(){
+ let h=`<table><tr><th class=l>Product</th><th class=l>Program</th><th class=l>Step</th><th class=l>CPU</th><th class=l>CPU2</th><th class=l>GT</th><th>GT EU</th><th class=l>PCD</th><th class=l>HUB</th></tr>`;
+ D.dies.forEach(r=>{h+=`<tr><td class=l>${r.product}</td><td class=l>${r.program}</td><td class=l>${r.step}</td><td class=l>${r.CPU1}</td><td class=l>${r.CPU2||""}</td><td class=l>${r.GT}</td><td>${D.products[r.product].gt_eu||""}</td><td class=l>${r.PCD}</td><td class=l>${r.HUB}</td></tr>`;});
+ h+=(D.products.AX?`<tr class=ph><td class=l>AX</td><td class=l colspan=8>placeholder, no PostSi data (512 EU GT)</td></tr>`:"")+`<tr class=ph><td class=l>AM</td><td class=l colspan=8>placeholder, no PostSi data (256 EU GT)</td></tr></table>`;
+ h+=`<h4>Voltage rules</h4><table><tr><th class=l>Product</th><th class=l>Type</th><th>System at ref native V</th><th>Tester at ref native V (detected)</th><th>Units used / total</th></tr>`;
+ names.forEach(n=>{const p=D.products[n];if(p.placeholder)return;h+=`<tr><td class=l>${disp(n)}</td><td class=l>${D.mobile.includes(base(n))?"mobile":"desktop"}</td><td>${p.sys_native}</td><td>${p.tester_native||"not available"}</td><td>${p.n} / ${p.units}</td></tr>`;});
+ $("p_dies").innerHTML=h+"</table><div class=note>Generated "+D.generated+"</div>";
+}
+function petTab(){
+ let h=`<div class="note">S' = S_ref*exp(PETV*dv+PETT*dt+PETVT*dt*dv); PETV=SV+SRV*ln(S_ref), PETT=ST+SRT*ln(S_ref), PETVT=SVT. Edit values and the plots update.</div><table><tr><th class=l>Component</th><th>Vref</th><th>Tref</th>`;
+ ["SV","SRV","ST","SRT","SVT"].forEach(a=>h+=`<th>${a}</th>`);h+="</tr>";
+ Object.keys(P).forEach(c=>{h+=`<tr><td class=l>${c}</td><td><input type=number step=0.01 data-c="${c}" data-a="Vref" value="${VT[c][0]}"></td><td><input type=number step=1 data-c="${c}" data-a="Tref" value="${VT[c][1]}"></td>`;
+  ["SV","SRV","ST","SRT","SVT"].forEach(a=>h+=`<td><input type=number step=any data-c="${c}" data-a="${a}" value="${P[c][a]}"></td>`);h+="</tr>";});
+ h+="</table>";
+ h+=`<h4>Validation on Core IA00 (median of converted / measured at 100 C, 1.0 = perfect)</h4><table><tr><th class=l>Product</th><th>n</th><th>raw V1 to V2</th><th>raw V2 to V1</th></tr>`;
+ D.validation.forEach(r=>h+=`<tr><td class=l>${r.product}</td><td>${r.n}</td><td>${r.v1_to_v2_ratio}</td><td>${r.v2_to_v1_ratio}</td></tr>`);
+ $("p_pet").innerHTML=h+"</table>";
+ $("p_pet").querySelectorAll("input").forEach(i=>i.addEventListener("change",()=>{const v=parseFloat(i.value),c=i.dataset.c,a=i.dataset.a;
+  if(a==="Vref")VT[c][0]=v;else if(a==="Tref")VT[c][1]=v;else P[c][a]=v;draw();}));
+}
+
+// ---------- tabs
+function s2tTab(){
+ let h=`<div class="note">System at ref = tester at ref x S2T multiplier. Tester at ref = raw SICC corrected to 100 C (PET, using the measured temperature). Source: WW46 S2T multipliers.xlsx. Edit values and the plots update. NVLAX System at ref uses the printed tokens unless "NVLAX System at ref: use printed tokens" is unchecked; then it is Tester at ref x the AX column below. ${D.s2t_group.AM?"AM uses the AX column. ":""}Plotted domain to row: Core=IA, Atom=AT, Ring=CCF, GT=GT, SAAT and LP Atom=LPATOM, NPU, DE, Media=MEDIA, IPU, SA Rest=SAREST. S products (S8C to S52C_bLLC) use the S column.</div><table><tr><th class=l>Domain</th>`;
+ S2T.groups.forEach(g=>h+=`<th>${g}</th>`);h+="</tr>";
+ S2T.rows.forEach(r=>{h+=`<tr><td class=l>${r}</td>`;S2T.groups.forEach(g=>h+=`<td><input type=number step=any data-r="${r}" data-g="${g}" value="${S2T.vals[r][g]}"></td>`);h+="</tr>";});
+ $("p_s2t").innerHTML=h+"</table>";
+ $("p_s2t").querySelectorAll("input").forEach(i=>i.addEventListener("change",()=>{S2T.vals[i.dataset.r][i.dataset.g]=parseFloat(i.value);draw();}));
+}
+
+// ---------- documentation tab (static text is injected at build time; the data scope table is built from D)
+function docTab(){
+ const g=$("doc_gen");if(g)g.textContent="Generated "+D.generated+".";
+ let h=`<table class="dt"><tr><th class=l>Product</th><th class=l>Class TP</th><th class=l>Step</th><th class=l>Source file</th><th>Units used / total</th><th>System at ref native V</th><th>Tester native V</th><th>S2T column</th></tr>`;
+ names.forEach(n=>{const p=D.products[n],b=base(n);
+  h+=`<tr${p.placeholder?' class=ph':''}><td class=l>${isAx(n)?"NVLAX":n}</td><td class=l>${p.tp||"-"}</td><td class=l>${p.step||""}</td><td class=l>${p.file||"no data (placeholder)"}</td><td>${p.placeholder?"-":p.n+" / "+p.units}</td><td>${p.placeholder?"-":p.sys_native}</td><td>${p.placeholder?"-":(p.tester_native||"none")}</td><td>${D.s2t_group[b]||"-"}</td></tr>`;});
+ if($("doc_scope"))$("doc_scope").innerHTML=h+"</table>";
+ const pn=$("p_doc");pn.addEventListener("click",e=>{const a=e.target.closest("a[data-go]");if(a){e.preventDefault();const t=$(a.dataset.go);if(t)t.scrollIntoView({block:"start"});}});
+}
+
+// ---------- tabs
+const TABS=[["V1","V1 (0.70 V)"],["V2","V2 (0.95 V)"],["sort","Sort to Class"],["fit","Fit summary"],["dies","Products & dies"],["pet","PET model"],["s2t","S2T multipliers"],["doc","Documentation"]];
+$("tabs").innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join("");
+function show(t){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+ document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p_"+t));
+ if(t==="V1"||t==="V2")Plotly.Plots.resize("g_"+t);
+ if(t==="sort"){Plotly.Plots.resize("g_sV1");Plotly.Plots.resize("g_sV2");}}
+$("tabs").addEventListener("click",e=>{if(e.target.dataset.t)show(e.target.dataset.t);});
+fillFem();fillSort();dies();petTab();s2tTab();docTab();show("V1");draw();
+</script></body></html>

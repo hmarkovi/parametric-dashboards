@@ -1,0 +1,57 @@
+@ Report : BURNT_UNITS_CLASSHOT_DTS
+
+####################
+@ FilterSet : BURNT_UNITS_CLASSHOT_DTS
+####################
+
+@ Domain : PostAssembly
+@ Apply all to Parameter : NO
+@ Attributes : 
+        @@ Operation :
+                 = 6248, = CLASSHOT
+        ;
+        @@ VisualId :
+                 = D6EK776700528,
+                 = D6EK776700529,
+                 = D6EK776700638,
+                 = D6EK776701136,
+                 = D67Y1M9600189,
+                 = D6FV249100461,
+                 = D6FV249100509,
+                 = D6GR881200063,
+                 = D6GR881200223,
+                 = D6GR881200289,
+                 = D6GR881200291,
+                 = D6H0J17500517,
+                 = D6GS936400156,
+                 = D6GR881200089,
+                 = D6GR881200048,
+                 = D6H0J17500707,
+                 = D6H0J17500505
+        ;
+
+####################
+@ Parameters : BURNT_UNITS_CLASSHOT_DTS
+####################
+
+@ Operations :
+        @@ 6248|CLASSHOT : Alias = CLASSHOT; Data Domain = CLASS; SubFlow Step = CLASSHOT; Show Latest = Yes; Lots From Filterset = No; Display Index = 1;
+
+@ Sorting Direction : NONE
+
+@ Parameters Group : String
+# Group Settings :  [ Data Type Position = None; Spm Option = False;  ]
+        @@ "0|*DTS*" : Operations = 6248|CLASSHOT;
+        @@ "1|*Temperature*" : Operations = 6248|CLASSHOT;
+
+####################
+@ Report Format
+####################
+
+@ Data Tracking Level : Units
+@ Format : Raw Data
+@ Report Output Format : Csv
+@ Naming Convention : Test Name, Operation
+@ Pivot SSID : NO
+@ Stack Session Data : NO
+@ Chunk Files : NO

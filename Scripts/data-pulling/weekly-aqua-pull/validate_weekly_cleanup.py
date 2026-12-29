@@ -16,7 +16,8 @@ Checks (any failure -> exit code 1):
   * no '~' placeholders in AT_REF columns (SUMMARY-RESULTS excluded)
   * program name -> retained file mapping, checked independently (longest retained-file-stem prefix vs engine regex)
   * no source row with a blank program name or blank VISUAL_ID + LOTFROMFS (nothing silently dropped)
-  * per (TP, lot) accounting: unique source units vs retained rows
+  * per (TP, lot) accounting (hard gate): every unique source unit of the lot is in the retained file, and the retained file
+    never holds fewer units for the lot than the pre-merge baseline (check lot_count_mismatch)
 
 Usage:
   python validate_weekly_cleanup.py --retained-dir DIR --sources FILE [FILE ...]
@@ -115,6 +116,7 @@ def main() -> int:
     expected: dict[str, pd.DataFrame] = {}
     expected_headers: dict[str, list[str]] = {}
     source_units: dict[tuple[str, str], set[str]] = {}
+    baseline_lots: dict[str, dict[str, int]] = {}  # tp -> {lot: unit rows before the merge}
     tp_has_source: set[str] = set()
 
     def note_headers(tp: str, cols):
@@ -134,6 +136,7 @@ def main() -> int:
             continue
         note_headers(tp, df.columns)
         expected[tp] = collapse(add_key(df, vid, lot))
+        baseline_lots[tp] = expected[tp].index.to_series().str.split("||", regex=False).str[1].value_counts().to_dict()
 
     # Sources, oldest -> newest.
     for src in sources:
@@ -254,13 +257,25 @@ def main() -> int:
             entry["status"] = "FAIL"
 
         # Lot accounting for lots that appear in sources.
+        # Hard gate: every (TP, lot) unit count must be preserved.
+        #   - all unique source units of the lot are in the retained file
+        #   - the retained file never holds fewer units for the lot than it did before the merge (baseline)
         ret_lots = ret.index.to_series().str.split("||", regex=False).str[1].value_counts()
-        for (stp, lot_name), keys in sorted(source_units.items()):
-            if stp != tp:
-                continue
+        base_lots = baseline_lots.get(tp, {})
+        src_lots = {lot_name: keys for (stp, lot_name), keys in source_units.items() if stp == tp}
+        lot_fail = False
+        for lot_name in sorted(set(src_lots) | set(base_lots)):
+            keys = src_lots.get(lot_name, set())
             in_ret = int(ret_lots.get(lot_name, 0))
             present = int(sum(1 for k in keys if k in ret.index))
-            rep.lots.append({"tp": tp, "lot": lot_name, "source_units": len(keys), "source_units_in_retained": present, "retained_rows_for_lot": in_ret, "status": "OK" if present == len(keys) else "FAIL"})
+            base_n = int(base_lots.get(lot_name, 0))
+            ok = present == len(keys) and in_ret >= base_n
+            rep.lots.append({"tp": tp, "lot": lot_name, "baseline_units": base_n, "source_units": len(keys), "source_units_in_retained": present, "retained_rows_for_lot": in_ret, "status": "OK" if ok else "FAIL"})
+            if not ok:
+                lot_fail = True
+                rep.fail(tp, "lot_count_mismatch", {"lot": lot_name, "baseline_units": base_n, "source_units": len(keys), "source_units_in_retained": present, "retained_rows_for_lot": in_ret})
+        if lot_fail:
+            entry["status"] = "FAIL"
         del ret_df, ret, exp
 
     # Sources with a TP that has no expected frame cannot happen (every source TP creates one); retained TPs not in scope are untouched.

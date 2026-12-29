@@ -1,0 +1,11 @@
+dt1 = Open("R:\\Products\\NVL\\NVL-AX\\Analysis\\2026_51_DTS Cores and Atom uniformity\\2026_52_NVLAX_Yaniv TF units dts data.jmp");
+If(Is Scriptable(dt1),
+dt1 << Save("R:\\Products\\NVL\\NVL-AX\\Analysis\\2026_51_DTS Cores and Atom uniformity\\2026_52_NVLAX_Yaniv TF units dts data.csv", CSVFile("UTF-8"));
+Close(dt1, NoSave);
+);
+
+dt2 = Open("R:\\Products\\NVL\\NVL-AX\\Analysis\\2026_51_DTS Cores and Atom uniformity\\2026_52_final dataset DTS_ and HW.jmp");
+If(Is Scriptable(dt2),
+dt2 << Save("R:\\Products\\NVL\\NVL-AX\\Analysis\\2026_51_DTS Cores and Atom uniformity\\2026_52_final dataset DTS_ and HW.csv", CSVFile("UTF-8"));
+Close(dt2, NoSave);
+);

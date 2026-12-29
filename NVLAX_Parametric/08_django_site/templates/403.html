@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Access required</title></head>
+<body style="font-family:Segoe UI,Arial,sans-serif;margin:3em;max-width:40em">
+<h2>Access required</h2>
+<p>{% if username %}User <b>{{ username }}</b> is{% else %}You are{% endif %} not on the access list for the NVLAX Parametric Tracking site.</p>
+{% if requested %}
+<p><b>Your request was sent to the site owner.</b> You will be able to open the site once it is approved.</p>
+{% elif username %}
+<form method="post" action="/request-access/">{% csrf_token %}
+  <p>Request access from the site owner:</p>
+  <textarea name="message" rows="3" cols="50" maxlength="500" placeholder="Optional: team and reason"></textarea><br>
+  <button type="submit">Request access</button>
+</form>
+{% endif %}
+{% if contact %}<p>Or write to <a href="mailto:{{ contact }}?subject=NVLAX%20Parametric%20site%20access">{{ contact }}</a>.</p>{% endif %}
+</body></html>

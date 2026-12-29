@@ -52,27 +52,44 @@ def load_domains(csv_path):
             except ValueError:
                 continue  # skip unparseable rows rather than aborting the whole build
             at_floor = parse_bool(row.get("At_Sweep_Floor", ""))
+            is_outlier = parse_bool(row.get("Outlier", ""))
+            detail = (row.get("Outlier_Detail") or "").strip()
 
-            raw.setdefault(domain, {}).setdefault((vid, core), {})[freq] = (vmin, at_floor)
+            raw.setdefault(domain, {}).setdefault((vid, core), {})[freq] = (vmin, at_floor, is_outlier, detail)
             freqs_by_domain.setdefault(domain, set()).add(freq)
 
     domains = []
     for domain, units in raw.items():
         freqs = sorted(freqs_by_domain[domain])
         unit_list = []
+        n_outlier_pts = 0
         for (vid, core), by_freq in sorted(units.items()):
             vmin_arr = []
             at_floor_arr = []
+            outlier_arr = []
             complete = True
             for f in freqs:
                 if f in by_freq:
-                    v, af = by_freq[f]
+                    v, af, out, detail = by_freq[f]
                     vmin_arr.append(v)
                     at_floor_arr.append(af)
+                    outlier_arr.append((detail or "flagged outlier") if out else None)
+                    n_outlier_pts += 1 if out else 0
                 else:
                     vmin_arr.append(None)
                     at_floor_arr.append(False)
+                    outlier_arr.append(None)
                     complete = False
+            # non-monotonic: Vmin falls although frequency rises (adjacent available points)
+            dips = []
+            prev = None
+            for i, v in enumerate(vmin_arr):
+                if v is None:
+                    continue
+                if prev is not None and v < vmin_arr[prev] - 1e-9:
+                    dips.append({"from": prev, "to": i, "drop": round(vmin_arr[prev] - v, 4),
+                                 "toAtFloor": bool(at_floor_arr[i])})
+                prev = i
             sample_id = vid if core == "" else f"{vid}#C{core}"
             unit_list.append({
                 "id": sample_id,
@@ -80,12 +97,16 @@ def load_domains(csv_path):
                 "core": core,
                 "vmin": vmin_arr,
                 "atFloor": at_floor_arr,
+                "outlier": outlier_arr,
+                "dips": dips,
                 "complete": complete,
             })
         domains.append({
             "name": domain,
             "frequencies": freqs,
             "units": unit_list,
+            "outlierPoints": n_outlier_pts,
+            "nonMonoSamples": sum(1 for u in unit_list if u["dips"]),
         })
 
     domains.sort(key=lambda d: d["name"])
@@ -125,8 +146,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   svg { background: #fff; }
   .legend-item { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; margin-right: 14px; }
   .legend-swatch { width: 12px; height: 12px; display: inline-block; border-radius: 2px; }
+  .legend-item.toggle { cursor: pointer; user-select: none; padding: 1px 4px; border-radius: 3px; }
+  .legend-item.toggle:hover { background: #eef2f7; }
+  .legend-item.off { opacity: 0.45; text-decoration: line-through; }
   .combo-table td.use-cell { text-align: center; }
   .snapshot { border-top: 1px dashed #c7cbd4; margin-top: 12px; padding-top: 12px; }
+  .issue-line { font-size: 13px; margin: 6px 0; padding: 6px 10px; border-radius: 6px; border-left: 4px solid #9ca3af; background: #f3f4f6; }
+  .issue-line.out { border-left-color: #dc2626; background: #fef2f2; }
+  .issue-line.dip { border-left-color: #ea580c; background: #fff7ed; }
+  .issue-line.ok { border-left-color: #16a34a; background: #f0fdf4; }
+  .scroll-box { max-height: 300px; overflow: auto; border: 1px solid #e0e3e8; margin-bottom: 12px; }
+  .scroll-box th { position: sticky; top: 0; }
+  .scroll-box td.txt { text-align: left; }
+  .flag-out { color: #dc2626; font-weight: bold; }
+  .flag-dip { color: #ea580c; font-weight: bold; }
 </style>
 </head>
 <body>
@@ -243,10 +276,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <div class="card">
   <b>Graph Builder</b>
   <div class="muted" style="margin-bottom:6px;">Top: Actual vs Interpolated Vmin by frequency (full-range box whiskers). Bottom: Penalty by frequency.</div>
+  <label style="display:inline-block; margin-bottom:6px;"><input type="checkbox" id="cursorToggle" checked> <b>Cursor readout</b> - hover over a graph to see the frequency (X), the cursor Y value and the Vmin / penalty statistics at that frequency</label>
   <div id="legendTop" style="margin-bottom:4px;"></div>
   <svg id="chartTop" width="900" height="260"></svg>
+  <div id="issueNotes" style="margin:6px 0 10px 0;"></div>
   <div id="legendBottom" style="margin:10px 0 4px 0;"></div>
   <svg id="chartBottom" width="900" height="260"></svg>
+</div>
+
+<div class="card">
+  <b>Data-Quality Review (outliers &amp; non-monotonic curves)</b>
+  <div class="muted" style="margin:4px 0 8px 0;">Flagged points are KEPT in all statistics and the optimization - nothing is removed. Use this list to decide whether a DOE re-run is needed.</div>
+  <div id="issueTables"></div>
 </div>
 
 <div class="card">
@@ -686,16 +727,26 @@ function renderComboTable(container, results, sortKey, domain) {
   container.innerHTML = h;
 }
 
+// Display-only visibility: legend items toggle series / markers in the charts. Statistics, tables, the
+// optimization and the data-quality review always use every data point regardless of this set.
+const hiddenSeries = new Set();
+const isHidden = (key) => !!key && hiddenSeries.has(key);
+function toggleSeries(key) {
+  if (hiddenSeries.has(key)) hiddenSeries.delete(key); else hiddenSeries.add(key);
+  recompute();
+}
+
 function drawBoxChart(svgEl, freqs, series, options) {
   const svg = svgEl;
   while (svg.firstChild) svg.removeChild(svg.firstChild);
   const W = +svg.getAttribute('width'), H = +svg.getAttribute('height');
-  const padL = 55, padR = 20, padT = 15, padB = 35;
+  const padL = 55, padR = 20, padT = 15, padB = 50;
   const plotW = W - padL - padR, plotH = H - padT - padB;
 
   let allVals = [];
-  series.forEach(s => s.stats.forEach(st => { if (st) allVals.push(st.min, st.max); }));
-  options.extraLines && options.extraLines.forEach(l => l.values.forEach(v => { if (v !== null) allVals.push(v); }));
+  series.forEach(s => { if (!isHidden(s.key)) s.stats.forEach(st => { if (st) allVals.push(st.min, st.max); }); });
+  options.extraLines && options.extraLines.forEach(l => { if (!isHidden(l.key)) l.values.forEach(v => { if (v !== null) allVals.push(v); }); });
+  (options.markers || []).forEach(m => { if (!isHidden(m.kind)) allVals.push(m.v); });
   if (allVals.length === 0) allVals = [0, 1];
   let yMin = Math.min(...allVals), yMax = Math.max(...allVals);
   if (yMin === yMax) { yMin -= 0.1; yMax += 0.1; }
@@ -704,7 +755,19 @@ function drawBoxChart(svgEl, freqs, series, options) {
 
   function ns(tag) { return document.createElementNS('http://www.w3.org/2000/svg', tag); }
   function yPix(v) { return padT + plotH - (v - yMin) / (yMax - yMin) * plotH; }
-  function xCluster(i) { return padL + (i + 0.5) / freqs.length * plotW; }
+  // Linear X axis: position proportional to the frequency value (the sweeps are not evenly spaced).
+  const fNum = freqs.map(Number);
+  const fLo = Math.min(...fNum), fHi = Math.max(...fNum);
+  const xMargin = 28;
+  function xCluster(i) {
+    if (!(fHi > fLo)) return padL + plotW / 2;
+    return padL + xMargin + (fNum[i] - fLo) / (fHi - fLo) * (plotW - 2 * xMargin);
+  }
+  let minGapPx = plotW;
+  for (let i = 1; i < fNum.length; i++) {
+    const g = Math.abs(xCluster(i) - xCluster(i - 1));
+    if (g > 0.5 && g < minGapPx) minGapPx = g;
+  }
 
   // axes
   const axis = ns('g');
@@ -726,20 +789,37 @@ function drawBoxChart(svgEl, freqs, series, options) {
     txt.textContent = v.toFixed(3);
     axis.appendChild(txt);
   }
+  const rowEnd = [-1e9, -1e9, -1e9];  // tick labels use up to three rows when they would overlap
   freqs.forEach((f, i) => {
     const txt = ns('text');
-    txt.setAttribute('x', xCluster(i)); txt.setAttribute('y', padT + plotH + 14);
+    const lx = xCluster(i), lw = String(f).length * 6 + 8;
+    let row = rowEnd.findIndex(e => lx - lw / 2 >= e);
+    if (row < 0) row = rowEnd.indexOf(Math.min(...rowEnd));
+    rowEnd[row] = lx + lw / 2;
+    txt.setAttribute('x', lx); txt.setAttribute('y', padT + plotH + 14 + row * 12);
     txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('font-size', '10');
+    const tick = ns('line');
+    tick.setAttribute('x1', lx); tick.setAttribute('x2', lx);
+    tick.setAttribute('y1', padT + plotH); tick.setAttribute('y2', padT + plotH + 4);
+    tick.setAttribute('stroke', '#999');
+    axis.appendChild(tick);
     txt.textContent = f;
+    const xm = options.xMarks && options.xMarks[i];
+    if (xm) {
+      const ts = ns('tspan');
+      ts.setAttribute('fill', xm.color); ts.setAttribute('font-weight', 'bold'); ts.setAttribute('font-size', '13');
+      ts.textContent = xm.text;
+      txt.appendChild(ts);
+    }
     axis.appendChild(txt);
   });
   svg.appendChild(axis);
 
   const nSeries = series.length;
-  const clusterW = plotW / freqs.length;
-  const boxW = Math.min(18, clusterW / (nSeries + 1));
+  const boxW = Math.max(3, Math.min(18, minGapPx / (nSeries + 1) - 1));
 
   series.forEach((s, si) => {
+    if (isHidden(s.key)) return;
     const offset = (si - (nSeries - 1) / 2) * (boxW + 4);
     const g = ns('g');
     const meanPts = [];
@@ -779,7 +859,26 @@ function drawBoxChart(svgEl, freqs, series, options) {
     svg.appendChild(g);
   });
 
+  (options.markers || []).forEach(m => {
+    if (isHidden(m.kind)) return;
+    const cx = xCluster(m.i), cy = yPix(m.v);
+    let el;
+    if (m.kind === 'out') {
+      el = ns('circle');
+      el.setAttribute('cx', cx); el.setAttribute('cy', cy); el.setAttribute('r', 5);
+      el.setAttribute('fill', '#dc2626');
+    } else {
+      el = ns('polygon');
+      el.setAttribute('points', `${cx - 5},${cy - 4} ${cx + 5},${cy - 4} ${cx},${cy + 6}`);
+      el.setAttribute('fill', '#ea580c');
+    }
+    el.setAttribute('stroke', '#fff'); el.setAttribute('stroke-width', '1');
+    const tt = ns('title'); tt.textContent = m.tip; el.appendChild(tt);
+    svg.appendChild(el);
+  });
+
   (options.extraLines || []).forEach(l => {
+    if (isHidden(l.key)) return;
     const pts = [];
     l.values.forEach((v, i) => { if (v !== null) pts.push([xCluster(i), yPix(v)]); });
     if (pts.length > 1) {
@@ -790,10 +889,152 @@ function drawBoxChart(svgEl, freqs, series, options) {
       svg.appendChild(poly);
     }
   });
+
+  // ---- Cursor readout: crosshair + XY label (toggle: #cursorToggle) ----
+  const cur = ns('g');
+  cur.setAttribute('pointer-events', 'none');
+  cur.style.display = 'none';
+  const vLine = ns('line'), hLine = ns('line');
+  [vLine, hLine].forEach(l => {
+    l.setAttribute('stroke', '#6b7280'); l.setAttribute('stroke-width', '1'); l.setAttribute('stroke-dasharray', '3,3');
+    cur.appendChild(l);
+  });
+  const yTag = ns('rect'), yTagTxt = ns('text');
+  yTag.setAttribute('fill', '#374151'); yTag.setAttribute('rx', 3);
+  yTagTxt.setAttribute('fill', '#fff'); yTagTxt.setAttribute('font-size', '10');
+  const lblBox = ns('rect');
+  lblBox.setAttribute('fill', '#111827'); lblBox.setAttribute('fill-opacity', '0.92'); lblBox.setAttribute('rx', 5);
+  cur.appendChild(yTag); cur.appendChild(yTagTxt); cur.appendChild(lblBox);
+  const lblLines = [];
+  for (let k = 0; k < 14; k++) {
+    const t = ns('text');
+    t.setAttribute('font-size', '11'); t.setAttribute('font-family', 'Consolas, monospace'); t.setAttribute('fill', '#fff');
+    cur.appendChild(t); lblLines.push(t);
+  }
+  svg.appendChild(cur);
+
+  svg.onmouseleave = () => { cur.style.display = 'none'; };
+  svg.onmousemove = (ev) => {
+    const tog = document.getElementById('cursorToggle');
+    const r = svg.getBoundingClientRect();
+    const px = (ev.clientX - r.left) * (W / r.width), py = (ev.clientY - r.top) * (H / r.height);
+    if ((tog && !tog.checked) || px < padL || px > padL + plotW || py < padT || py > padT + plotH) {
+      cur.style.display = 'none'; return;
+    }
+    let idx = 0, bestD = Infinity;  // nearest frequency point on the linear axis
+    for (let k = 0; k < freqs.length; k++) {
+      const d = Math.abs(px - xCluster(k));
+      if (d < bestD) { bestD = d; idx = k; }
+    }
+    const yVal = yMin + (padT + plotH - py) / plotH * (yMax - yMin);
+    const cx = xCluster(idx);
+    vLine.setAttribute('x1', cx); vLine.setAttribute('x2', cx); vLine.setAttribute('y1', padT); vLine.setAttribute('y2', padT + plotH);
+    hLine.setAttribute('x1', padL); hLine.setAttribute('x2', padL + plotW); hLine.setAttribute('y1', py); hLine.setAttribute('y2', py);
+
+    const yStr = yVal.toFixed(4);
+    yTagTxt.textContent = yStr;
+    yTagTxt.setAttribute('x', padL + 3); yTagTxt.setAttribute('y', Math.max(padT + 10, py - 3));
+    yTag.setAttribute('x', padL); yTag.setAttribute('y', Math.max(padT, py - 13));
+    yTag.setAttribute('width', yStr.length * 6 + 8); yTag.setAttribute('height', 13);
+
+    const lines = [`X (frequency): ${freqs[idx]} GHz`, `Y (cursor):    ${yStr}`];
+    series.forEach(s => {
+      if (isHidden(s.key)) return;
+      const st = s.stats[idx];
+      lines.push(st
+        ? `${s.label || 'series'}: mean ${fmt(st.mean)} med ${fmt(st.median)}`
+        : `${s.label || 'series'}: no data`);
+      if (st) lines.push(`   min ${fmt(st.min)} max ${fmt(st.max)} n=${st.n}`);
+    });
+    (options.extraLines || []).forEach(l => {
+      if (isHidden(l.key)) return;
+      lines.push(`${l.label || 'line'}: ${fmt(l.values[idx])}`);
+    });
+    const mk = (options.markers || []).filter(m => m.i === idx && !isHidden(m.kind));
+    const nOut = mk.filter(m => m.kind === 'out').length, nDip = mk.filter(m => m.kind === 'dip').length;
+    if (nOut) lines.push(`* ${nOut} outlier point(s) here`);
+    if (nDip) lines.push(`\u2020 ${nDip} non-monotonic dip(s) end here`);
+
+    const shown = lines.slice(0, lblLines.length);
+    const lh = 14, boxW2 = Math.max(...shown.map(s => s.length)) * 6.6 + 14, boxH = shown.length * lh + 8;
+    let bx = cx + 14, by = py + 14;
+    if (bx + boxW2 > W - 4) bx = cx - 14 - boxW2;
+    if (bx < 2) bx = 2;
+    if (by + boxH > H - 4) by = Math.max(2, py - 14 - boxH);
+    lblBox.setAttribute('x', bx); lblBox.setAttribute('y', by);
+    lblBox.setAttribute('width', boxW2); lblBox.setAttribute('height', boxH);
+    lblLines.forEach((t, k) => {
+      if (k < shown.length) {
+        t.textContent = shown[k];
+        t.setAttribute('x', bx + 7); t.setAttribute('y', by + 4 + (k + 1) * lh - 3);
+        t.style.display = '';
+        t.setAttribute('fill', (shown[k].startsWith('*')) ? '#fca5a5' : (shown[k].startsWith('\u2020')) ? '#fdba74' : '#fff');
+      } else {
+        t.style.display = 'none';
+      }
+    });
+    cur.style.display = '';
+  };
 }
 
 function legendHtml(items) {
-  return items.map(it => `<span class="legend-item"><span class="legend-swatch" style="background:${it.color}"></span>${it.label}</span>`).join('');
+  return items.map(it => {
+    const style = it.shape === 'dot' ? 'border-radius:50%;' : it.shape === 'tri' ? 'clip-path:polygon(0 0,100% 0,50% 100%);' : '';
+    const tog = it.key ? ` toggle${isHidden(it.key) ? ' off' : ''}" onclick="toggleSeries('${it.key}')" title="Click to show / hide in the graph (display only; statistics keep all data)` : '';
+    return `<span class="legend-item${tog}"><span class="legend-swatch" style="background:${it.color};${style}"></span>${it.label}</span>`;
+  }).join('');
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// Outlier points and non-monotonic dips of the current domain (all kept in the data).
+function collectIssues(domain) {
+  const outs = [], dips = [];
+  domain.units.forEach(u => {
+    u.outlier.forEach((d, i) => { if (d) outs.push({ id: u.id, i, v: u.vmin[i], detail: d }); });
+    u.dips.forEach(dp => dips.push({ id: u.id, from: dp.from, to: dp.to, drop: dp.drop, toAtFloor: dp.toAtFloor,
+      vFrom: u.vmin[dp.from], vTo: u.vmin[dp.to] }));
+  });
+  return { outs, dips };
+}
+
+function renderIssues(domain, issues) {
+  const f = domain.frequencies;
+  const nUnits = domain.units.length;
+  const outSamples = new Set(issues.outs.map(o => o.id)).size;
+  const dipSamples = new Set(issues.dips.map(d => d.id)).size;
+  const floorDips = issues.dips.filter(d => d.toAtFloor).length;
+  let notes = '';
+  notes += issues.outs.length
+    ? `<div class="issue-line out"><span class="flag-out">*</span> <b>${issues.outs.length} outlier point(s)</b> in ${outSamples} of ${nUnits} samples - red dots on the graph, <span class="flag-out">*</span> on the frequency axis. Details below; consider re-running the DOE for these samples / frequencies.</div>`
+    : `<div class="issue-line ok"><span class="flag-out">*</span> No outlier points flagged in this domain.</div>`;
+  notes += issues.dips.length
+    ? `<div class="issue-line dip"><span class="flag-dip">&dagger;</span> <b>${dipSamples} of ${nUnits} samples are non-monotonic</b> (${issues.dips.length} dip(s): Vmin falls although frequency rises; ${floorDips} end at the sweep floor) - orange triangles on the graph, <span class="flag-dip">&dagger;</span> on the frequency axis. Details below.</div>`
+    : `<div class="issue-line ok"><span class="flag-dip">&dagger;</span> All samples are monotonic (Vmin never falls as frequency rises).</div>`;
+  document.getElementById('issueNotes').innerHTML = notes;
+
+  let t = '';
+  t += `<b class="flag-out">* Outlier points (${issues.outs.length})</b>`;
+  if (issues.outs.length) {
+    const rows = issues.outs.slice().sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : a.i - b.i);
+    t += '<div class="scroll-box"><table><tr><th>Sample</th><th>Frequency (GHz)</th><th>Vmin (V)</th><th>Why flagged</th></tr>' +
+      rows.map(o => `<tr><td>${esc(o.id)}</td><td>${f[o.i]}</td><td>${fmt(o.v, 3)}</td><td class="txt">${esc(o.detail)}</td></tr>`).join('') +
+      '</table></div>';
+  } else {
+    t += '<div class="muted" style="margin:4px 0 12px 0;">none</div>';
+  }
+  t += `<b class="flag-dip">&dagger; Non-monotonic dips (${issues.dips.length} in ${dipSamples} samples)</b>`;
+  if (issues.dips.length) {
+    const rows = issues.dips.slice().sort((a, b) => b.drop - a.drop);
+    t += '<div class="scroll-box"><table><tr><th>Sample</th><th>From (GHz @ V)</th><th>To (GHz @ V)</th><th>Drop (V)</th><th>Note</th></tr>' +
+      rows.map(d => `<tr><td>${esc(d.id)}</td><td>${f[d.from]} @ ${fmt(d.vFrom, 3)}</td><td>${f[d.to]} @ ${fmt(d.vTo, 3)}</td><td>${fmt(d.drop, 3)}</td><td class="txt">${d.toAtFloor ? 'lower point is at the sweep floor (censored)' : ''}</td></tr>`).join('') +
+      '</table></div>';
+  } else {
+    t += '<div class="muted" style="margin:4px 0 12px 0;">none</div>';
+  }
+  document.getElementById('issueTables').innerHTML = t;
 }
 
 // ---- App state ----
@@ -808,7 +1049,11 @@ function initDomainSelect() {
   const sel = document.getElementById('domainSelect');
   VF_DATA.domains.forEach(d => {
     const o = document.createElement('option');
-    o.value = d.name; o.textContent = `${d.name} (${d.units.length} units, ${d.frequencies.length} freqs)`;
+    o.value = d.name;
+    const flags = [];
+    if (d.outlierPoints) flags.push(`${d.outlierPoints} outlier pts`);
+    if (d.nonMonoSamples) flags.push(`${d.nonMonoSamples} non-monotonic`);
+    o.textContent = `${d.name} (${d.units.length} units, ${d.frequencies.length} freqs)` + (flags.length ? ` \u26A0 ${flags.join(', ')}` : '');
     sel.appendChild(o);
   });
   sel.addEventListener('change', () => loadDomain(sel.value));
@@ -877,23 +1122,41 @@ function recompute() {
   const actualStats = currentDomain.frequencies.map((f, i) => boxStats(unitResults.map(u => u.vmin[i])));
   const interpStats = currentDomain.frequencies.map((f, i) => boxStats(unitResults.map(u => u.interp[i])));
   document.getElementById('legendTop').innerHTML = legendHtml([
-    { color: '#2563eb', label: 'Actual Vmin' },
-    { color: '#f59e0b', label: 'Interpolated Vmin' },
+    { key: 'actual', color: '#2563eb', label: 'Actual Vmin' },
+    { key: 'interp', color: '#f59e0b', label: 'Interpolated Vmin' },
+    { key: 'out', color: '#dc2626', shape: 'dot', label: 'Outlier point *' },
+    { key: 'dip', color: '#ea580c', shape: 'tri', label: 'Non-monotonic dip &dagger;' },
   ]);
+  const issues = collectIssues(currentDomain);
+  const markers = [];
+  const xMarks = currentDomain.frequencies.map(() => ({ out: false, dip: false }));
+  issues.outs.forEach(o => {
+    markers.push({ i: o.i, v: o.v, kind: 'out', tip: `OUTLIER ${o.id} @ ${currentDomain.frequencies[o.i]} GHz = ${fmt(o.v, 3)} V: ${o.detail}` });
+    xMarks[o.i].out = true;
+  });
+  issues.dips.forEach(d => {
+    markers.push({ i: d.to, v: d.vTo, kind: 'dip', tip: `NON-MONOTONIC ${d.id}: ${currentDomain.frequencies[d.from]} GHz ${fmt(d.vFrom, 3)} V -> ${currentDomain.frequencies[d.to]} GHz ${fmt(d.vTo, 3)} V (drop ${fmt(d.drop, 3)} V)` });
+    xMarks[d.to].dip = true;
+  });
+  const xMarkSpec = xMarks.map(m => {
+    const o = m.out && !isHidden('out'), d = m.dip && !isHidden('dip');
+    return (o || d) ? { text: (o ? '*' : '') + (d ? '\u2020' : ''), color: o ? '#dc2626' : '#ea580c' } : null;
+  });
   drawBoxChart(document.getElementById('chartTop'), currentDomain.frequencies, [
-    { stats: actualStats, color: '#2563eb' },
-    { stats: interpStats, color: '#f59e0b' },
-  ], {});
+    { key: 'actual', stats: actualStats, color: '#2563eb', label: 'Actual Vmin' },
+    { key: 'interp', stats: interpStats, color: '#f59e0b', label: 'Interp Vmin' },
+  ], { markers, xMarks: xMarkSpec });
+  renderIssues(currentDomain, issues);
 
   // bottom chart: penalty
   const maxPenaltyLine = fStats.map(s => s ? s.max : null);
   document.getElementById('legendBottom').innerHTML = legendHtml([
-    { color: '#16a34a', label: 'Penalty (box + mean)' },
-    { color: '#7c3aed', label: 'Max Penalty (line)' },
+    { key: 'pen', color: '#16a34a', label: 'Penalty (box + mean)' },
+    { key: 'maxpen', color: '#7c3aed', label: 'Max Penalty (line)' },
   ]);
   drawBoxChart(document.getElementById('chartBottom'), currentDomain.frequencies, [
-    { stats: fStats, color: '#16a34a' },
-  ], { extraLines: [{ values: maxPenaltyLine, color: '#7c3aed' }] });
+    { key: 'pen', stats: fStats, color: '#16a34a', label: 'Penalty' },
+  ], { extraLines: [{ key: 'maxpen', values: maxPenaltyLine, color: '#7c3aed', label: 'Max penalty' }] });
 
   document.getElementById('generalStats').innerHTML =
     `<span class="stat-pill">General Mean(Mean_Penalty_by_Freq): ${fmt(g.generalMean)}</span>` +

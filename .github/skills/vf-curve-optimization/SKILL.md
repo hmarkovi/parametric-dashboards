@@ -177,6 +177,67 @@ has no sweep-floor/censoring field (unlike the GT CSV's `At_Sweep_Floor`)
 - acceptable to leave blank/False for TRACE-sourced datasets unless a
 future need requires pulling per-instance floor/status data separately.
 
+## GT Shmoo HTML Workflow (100 MHz DOE)
+
+Input: `R:\Products\NVL\NVL-AX\Analysis\100MHZ DOE` - three
+`SCN_GT_Shmoo_*.html` files plus `read_me_please.xlsx`. Run
+`parse_gt_shmoo_html.py -o data/GT_100MHz_DOE_all_units.csv`, then
+`build_vf_curve_optimizer.py` on that CSV.
+
+- Frequency map comes from `read_me_please.xlsx` (index 0..9 -> 0.1..1.0,
+  1.1..2.0 GHz; 0..8 -> 2.1..2.9 GHz) and is cross-checked against the file
+  name; any mismatch or unexpected strip length aborts the parse.
+- Vmin per point = value of the summary-strip cell: `#83FF33` (Good VMin) is
+  the Vmin; `green` (All pass) is kept as a floor-censored point
+  (`At_Sweep_Floor=True`, 0.50 V); yellow / pink / red cells are dropped
+  (leaves that sample incomplete at that frequency).
+- The VID `(n)` suffix is not a core and differs per file for the same unit;
+  units are keyed by base VID. A base VID repeated inside a file becomes
+  repeat samples `Core=1..K`; files with fewer runs re-use their last run.
+- Flagged, not fixed: non-monotonic strips, incomplete samples, repeats.
+
+## HUB / SA-Atom DOE Workflow (100 MHz DOEs, per-domain dropdown)
+
+Input: the `BAKE Combined DOE Report ... .msg` mail. `msg_extract.py "<file.msg>" -o <dir>`
+(stdlib OLE reader) writes `body.txt` and the 4 per-DOE CSV attachments
+(DOE1A SCN_HUB, DOE1B ARR_HUB, DOE2 ARR_ATOM, DOE3 FUN_ATOM) plus the
+`..._ALL_DOEs_Combined_By_VID_Master.csv`. The parser reads the MASTER (columns
+`<DOE>|<BLOCK>|<f>MHz`); it is a superset of the per-DOE files (verified: identical where both
+have a value; the per-DOE FUN summary lacks 2 units that the master has). `--per-doe-files`
+falls back to the 4 attachments. Then
+`parse_doe_vmin_csv.py --input-dir <dir> --gt-csv data/GT_100MHz_DOE_all_units.csv
+-o data/HUB_ATOM_GT_100MHz_DOE_all_domains.csv` and `build_vf_curve_optimizer.py`
+on that CSV. The domain dropdown is the builder's `Test_Name` selector (GT included).
+
+- Domains: SACD_CDCLK, SAC_CCLK, SAPS_PSCLK, SAM_MEDIA, DPU, SAQ_QCLK
+  (block-name prefix; scan + array blocks of the same domain are merged), NCLK as
+  separate SAN_NCLK_SCN and SAN_NCLK_ARR (`SPLIT_SCAN_ARRAY` in the parser), SA_ATOM
+  (ARR_ATOM ALL_RAW/COMBINED/ECCON_L2_DATA/L2_TAG, FMIN+F2 joined, plus FUN
+  SAAT_E_COMBINED/TAPCOMBINED), and the GT shmoo domain.
+- Rule: Vmin per (unit, domain, frequency) = MAX over all modules that have a
+  valid value there; missing modules are simply not used. `Notes` records the
+  module(s) that set the max. Baseline F1/F2 columns of the FUN CSV are not used.
+- Sentinels (blank, `-9999`, `-9999_-9999`, non-numeric) = no data. Sweep floor
+  0.45 V; `At_Sweep_Floor=True` where the max is at/below it.
+- Frequencies measured on fewer than 50 % of a domain's units are dropped and
+  reported (`--min-freq-coverage`). Per-DOE CSVs have one row per VID, so there
+  are no repeats to keep (`Core` blank).
+- Flagged, not fixed (all data stays in the statistics): CSV columns `Outlier` /
+  `Outlier_Detail` mark (a) module outliers - the max module exceeds the next-highest
+  module by > 0.10 V - and (b) population outliers - > 0.20 V from the domain median
+  at that frequency. The builder computes non-monotonic dips (Vmin falls as frequency
+  rises) itself. In the HTML: red dots / orange triangles on the top graph, `*` / `†`
+  on the frequency axis, asterisk notes under the graph, a "Data-Quality Review" card
+  with the full lists, and flag counts in the domain dropdown. Incomplete samples
+  (units present in only some DOEs) are also reported.
+- POR comparison table: `python build_por_vs_doe_table.py` compares the DOE median
+  Vmin per domain with the POR normalized VF (Vmin at UPM target, `vmin_fits.csv` of
+  `build_parametric_tabs.py`, Selection containing `25H00`) at every POR corner F1..Fn
+  (F1 = LFM, highest = TFM, below it = HFM). DOE value = exact frequency, else linear
+  interpolation between neighbours, else `Missing` (DOE does not reach the POR
+  frequency). Delta = DOE - POR in mV. Writes `NVL_100MHz_DOE_vs_POR_VF_table.html/.csv`
+  to `R:\Products\NVL\NVL-AX\Analysis\100MHZ DOE\`. SAIOC / SAVPU have no DOE data.
+
 ## How to Run
 
 ```powershell

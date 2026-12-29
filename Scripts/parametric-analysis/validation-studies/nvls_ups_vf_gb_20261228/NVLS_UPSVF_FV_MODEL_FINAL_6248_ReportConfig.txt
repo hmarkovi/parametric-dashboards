@@ -1,0 +1,88 @@
+@ Report : NVLS_UPSVF_FV_MODEL_FINAL_6248
+
+####################
+@ FilterSet : NVLS_UPSVF_FV_MODEL_FINAL_6248_FilterSet
+####################
+
+@ Domain : PostAssembly
+@ Apply all to Parameter : NO
+@ Attributes :
+	@@ Operation :
+		 = 6248, = CLASSHOT
+	;
+
+####################
+@ Parameters : NVLS_UPSVF_FV_MODEL_FINAL_6248_Parameters
+####################
+
+@ Operations :
+	@@ 6248|CLASSHOT : Alias = CLASSHOT; Data Domain = CLASS; SubFlow Step = CLASSHOT; Show Latest = Yes; Lots From Filterset = Yes; Display Index = 1;
+
+@ Sorting Direction : NONE
+
+@ Parameters Group : Session Data
+	@@ "0|Lot" : Operations = 6248|CLASSHOT;
+	@@ "1|LOTS End Date Time" : Operations = 6248|CLASSHOT;
+	@@ "2|Operation" : Operations = 6248|CLASSHOT;
+	@@ "3|Product" : Operations = 6248|CLASSHOT;
+	@@ "4|Program Name" : Operations = 6248|CLASSHOT;
+	@@ "5|DevRevStep" : Operations = 6248|CLASSHOT;
+
+@ Parameters Group : String
+# Group Settings :  [ Data Type Position = None; Spm Option = False; ]
+	@@ "0|VA-IN*UPSVFPASSFLOW*" : ParsingSchema = "/{*}_:/{*}%^/[:@1]V/"; Operations = 6248|CLASSHOT;
+	@@ "1|VA-NA-*-FV_MODEL_FINAL[*]" : Operations = 6248|CLASSHOT;
+
+####################
+@ Report Format
+####################
+
+@ Data Tracking Level : Units
+@ Format : Split
+@ Report Output Format : Csv
+@ Naming Convention : Test Name
+@ Columns Order : Type = Original;
+@ Pivot SSID : NO
+@ Chunk Files : NO
+@ Stack Session Data : NO
+@ Drop Original Unparsed Column : NO
+
+####################
+@ Post Processing Definition - Please IGNORE
+####################
+
+@ "0|VA-IN*UPSVFPASSFLOW*" :
+<?xml version="1.0" encoding="utf-16"?>
+<ParseDefinition xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Preset>
+    <Delimiter>95</Delimiter>
+    <Action>List</Action>
+    <Children>
+      <DelimiterWithActionElement>
+        <Delimiter>58</Delimiter>
+        <Action>KeyValue</Action>
+        <Children>
+          <DelimiterWithActionElement>
+            <Delimiter>37</Delimiter>
+            <Action>List</Action>
+            <Children>
+              <DelimiterWithActionElement>
+                <Delimiter>94</Delimiter>
+                <Action>KeyValue</Action>
+                <Children>
+                  <DelimiterWithActionElement>
+                    <Delimiter>86</Delimiter>
+                    <Action>List</Action>
+                    <Children />
+                  </DelimiterWithActionElement>
+                </Children>
+              </DelimiterWithActionElement>
+            </Children>
+          </DelimiterWithActionElement>
+        </Children>
+      </DelimiterWithActionElement>
+    </Children>
+  </Preset>
+  <ExplicitFields />
+  <IsDropOriginalValues>false</IsDropOriginalValues>
+</ParseDefinition>

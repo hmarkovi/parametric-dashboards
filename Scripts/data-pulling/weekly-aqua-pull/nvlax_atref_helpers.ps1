@@ -17,7 +17,7 @@ Rule per cell:
 Dot-source this file (. .\nvlax_atref_helpers.ps1).
 #>
 
-$script:AtRefColumnRegex = '^VA-NA-(?<Domain>[A-Za-z0-9_]+)-(?<Measure>SICC_TESTER_AT_REF|SICC_SYSTEM_AT_REF|CDYN_AT_REF)(?<Suffix>_CLASSHOT)?$'
+$script:AtRefColumnRegex = '^VA-NA-(?<Domain>[A-Za-z0-9_]+)-(?<Measure>SICC_TESTER_AT_REF|SICC_SYSTEM_AT_REF|CDYN_AT_REF|CDYN_TESTER_AT_REF|CDYN_SYSTEM_AT_REF)(?<Suffix>_CLASSHOT)?$'
 $script:LegacyAtRefColumnRegex = '^VA-NA-SUMMARY-RESULTS\[[A-Za-z0-9_]+::SICC_(SYSTEM|TESTER)_AT_REF\](_CLASSHOT)?$'
 $script:AtRefCommentColumn = 'AtRef_Parse_Comment'
 

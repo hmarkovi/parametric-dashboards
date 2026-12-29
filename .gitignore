@@ -2,3 +2,31 @@ __pycache__/
 *.pyc
 .vscode/
 development/validation/
+
+.env
+
+# Generated reports and analysis output
+**/atom_dts_output/
+**/atom_dts_compare_output/
+**/output/
+db.sqlite3
+*.log
+*.bak
+*.tmp
+
+# NVLH-derived patterns
+development/**/_automation_logs/
+development/**/_ilas_weekly_*/
+development/**/*_raw_*.csv
+development/**/*.csv.gz
+course/
+
+# Heavy local artifacts at repo root (offloaded/pruned via the Parametric Dashboards project ops scripts)
+/snapshots/
+/local_review/
+/local_backfill/
+/parity_store_*/
+/full_*_cap*/
+/smoke_*
+/full_smoke.json
+/retention_dryrun.txt

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NVLAX Parametric Tracking</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/static/portal/landing.css">
+</head>
+<body data-role="{{ role }}">
+<div class="topbar">
+  <b>NVLAX Parametric Tracking</b>
+  <span>Data release {{ release_id }}{% if published %} (published {{ published }}){% endif %} | {{ user }} ({{ role }})
+  {% if role == "owner" %} | <a href="/access/">Manage access{% if pending %} ({{ pending }} pending){% endif %}</a>{% endif %}</span>
+</div>
+
+<div class="tabs" role="tablist">
+  <button role="tab" id="tab-home" aria-selected="true" aria-controls="home" data-tab="home">Home</button>
+  <button role="tab" id="tab-explore" aria-selected="false" aria-controls="explore" data-tab="explore">Explore data &amp; lots</button>
+</div>
+
+<main id="home" class="tab on" role="tabpanel" aria-labelledby="tab-home" style="max-width:none;padding:0">
+  <section class="hero">
+    <h1>NVL-AX Parametric Tracking</h1>
+    <p class="aim">Follow how NVL-AX test programs behave across lots: Vmin, SICC and DTS against UPM targets and the PreSi model, with every unit traced to its program.</p>
+    <p class="aim">One report for the whole team to compare programs, spot shifts and limiters early, and decide what needs attention.</p>
+    <div class="cta">
+      <a class="btn btn-green" href="/report/latest/" target="_blank" rel="noopener">Open latest published report</a>
+      {% if role == "owner" %}
+      <a class="btn btn-black" href="/report/latest-ppt/" target="_blank" rel="noopener">PPT-enabled variant<small>Owners only &middot; you have access</small></a>
+      {% else %}
+      <a class="btn btn-black disabled" aria-disabled="true" role="link" title="The PPT-enabled variant can be opened by owners only" href="#" onclick="return false">PPT-enabled variant<small>Owners only &middot; ask the team for access</small></a>
+      {% endif %}
+    </div>
+    <div class="sub">Also available: <a href="/report/pet-sicc/" target="_blank" rel="noopener">SICC&ndash;PET report</a></div>
+  </section>
+
+  <div class="tab on" style="display:block">
+    <h2 class="sec">How to use the report</h2>
+    <p class="lead">Five quick steps. Click any picture to enlarge it.</p>
+    <div class="steps">
+      <div class="step"><img src="/static/portal/img/step1-select-programs.png" alt="Class TP selector open at the top of the report" loading="lazy">
+        <div class="txt"><h3><span class="n">1</span>Select test programs</h3>
+        <p>Open the <b>Class TP</b> list at the top, search by program or milestone (for example 25h00 or PRQ), then tick the programs to compare. Every tab follows your selection.</p></div></div>
+
+      <div class="step"><img src="/static/portal/img/step2-overview.png" alt="Overview tab" loading="lazy">
+        <div class="txt"><h3><span class="n">2</span>Overview</h3>
+        <p>Summarizes good units and Bin 14 units per test program and per lot, the median UPM per program, and capability (SICC vs UPM) against targets.</p></div></div>
+
+      <div class="step"><img src="/static/portal/img/step4-vmin.png" alt="Vmin tab" loading="lazy">
+        <div class="txt"><h3><span class="n">3</span>Vmin</h3>
+        <p>Choose a domain, core and frequency to see the VF curve against the PreSi model, DTS per corner and Vmin against UPM for each program.</p></div></div>
+
+      <div class="step"><img src="/static/portal/img/step5-sicc.png" alt="SICC tab" loading="lazy">
+        <div class="txt"><h3><span class="n">4</span>SICC</h3>
+        <p>Pick a family and measure to compare normalized SICC per domain with the UPM and PreSi targets, plus the distribution for each program.</p></div></div>
+
+      <div class="step"><img src="/static/portal/img/step6-dts.png" alt="DTS tab" loading="lazy">
+        <div class="txt"><h3><span class="n">5</span>DTS</h3>
+        <p>MaxDTS distribution per corner, frequency and module for each program, with the upper and lower limits and Bin 14 units marked.</p></div></div>
+
+      <div class="step text-only">
+        <div class="txt"><h3>Looking at the data itself?</h3>
+        <p>Use the <b>Explore data &amp; lots</b> tab: pick a test program, a metric and a lot to see a summary, a histogram and the unit-level table, and read the team comments.</p>
+        <button type="button" data-tab="explore">Open Explore data</button></div></div>
+    </div>
+  </div>
+</main>
+
+<main id="explore" class="tab" role="tabpanel" aria-labelledby="tab-explore">
+<div class="card">
+  <b>Explore</b><br>
+  TP <select id="tp"></select>
+  Metric <select id="metric"></select>
+  Lot <input id="lot" size="12" placeholder="all lots">
+  <button id="go">Load</button>
+  <div id="status" class="muted"></div>
+  <div id="summary"></div>
+  <canvas id="hist" width="640" height="180" style="max-width:100%"></canvas>
+</div>
+
+<div class="card">
+  <b>Units</b> (server-side paging)
+  <button id="prev">&lt;</button><span id="pageinfo"></span><button id="next">&gt;</button>
+  <div style="overflow:auto"><table id="units"></table></div>
+</div>
+
+<div class="card">
+  <b>Comments</b>
+  <div id="comments"></div>
+  {% if role == "owner" %}
+  <textarea id="ctext" rows="2" cols="60" placeholder="Comment for the selected TP / metric / lot"></textarea>
+  <button id="cadd">Add comment</button>
+  {% endif %}
+</div>
+</main>
+
+<div class="lightbox" id="lightbox" aria-hidden="true"><img alt=""></div>
+<footer>NVLAX Parametric Tracking</footer>
+<script src="/static/portal/app.js"></script>
+</body></html>

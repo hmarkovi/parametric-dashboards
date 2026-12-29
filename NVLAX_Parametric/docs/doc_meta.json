@@ -1,0 +1,22 @@
+{
+  "version": "1.1",
+  "released": "2026-11-15",
+  "changelog": [
+    {
+      "version": "1.1",
+      "date": "2026-11-15",
+      "changes": [
+        "PPT-enabled report: the Export to PPT button is now always visible (it was hidden until the local service answered). Membership is enforced by the folder permissions and by the local export service at export time."
+      ]
+    },
+    {
+      "version": "1.0",
+      "date": "2026-11-15",
+      "changes": [
+        "First release of the documentation: roles of skills and scripts, data-growth scheme, tab contents, unit inclusion (bin 1 and bin 14 as good bins), filters per tab, run-book, open items.",
+        "Export to PPT: the general report no longer contains the feature; a separate PPT-enabled report is published to Published\\PPT-enabled\\ (folder limited to mpe.cdg.idc.pbs@intel.com); the local export service checks the distribution-list membership.",
+        "Latest NVLAX scripts and skills saved in NVLAX_Parametric\\ grouped by pipeline stage, with MANIFEST.csv and Update-NVLAXParametricPackage.ps1."
+      ]
+    }
+  ]
+}
