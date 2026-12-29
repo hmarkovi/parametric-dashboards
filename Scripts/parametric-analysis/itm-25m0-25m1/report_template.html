@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>ITD model - Classhot vs Classcold VF (NVLAX 25M0+25M1)</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:0;color:#222;background:#fafafa}
+header{background:#0b3d91;color:#fff;padding:12px 22px}
+header h1{margin:0;font-size:20px} header div{font-size:12px;opacity:.85}
+.tabs{display:flex;gap:2px;background:#dde3ee;padding:0 16px}
+.tabs button{border:0;background:#dde3ee;padding:10px 18px;cursor:pointer;font-size:14px}
+.tabs button.on{background:#fff;font-weight:600;border-top:3px solid #0b3d91}
+.pane{display:none;padding:18px 24px;background:#fff;min-height:70vh}.pane.on{display:block}
+h2{font-size:17px;margin:18px 0 8px;color:#0b3d91} h3{font-size:14px;margin:14px 0 6px}
+.kpis{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 14px}
+.kpi{background:#f0f4fb;border-left:4px solid #0b3d91;padding:8px 14px;min-width:130px}
+.kpi b{font-size:22px;display:block}.kpi span{font-size:12px;color:#555}
+table.tbl{border-collapse:collapse;font-size:12px;margin:6px 0 14px}
+table.tbl th{background:#0b3d91;color:#fff;padding:4px 8px;text-align:left}
+table.tbl td{padding:3px 8px;border-bottom:1px solid #e3e3e3}
+.note{background:#fff8e1;border-left:4px solid #f0a500;padding:8px 12px;font-size:13px;margin:10px 0}
+.src{background:#eef7ee;border-left:4px solid #3a8a3a;padding:8px 12px;font-size:13px;margin:10px 0}
+select{font-size:14px;padding:3px 6px;margin-right:14px}
+.ctl{margin:6px 0 10px}.small{font-size:12px;color:#555}
+code{background:#f1f1f1;padding:1px 4px}
+</style></head><body>
+<header><h1>ITD model vs data: Classhot vs Classcold (CSM) VF curves - NVLAX 25M0 + 25M1</h1>
+<div>Generated %%STAMP%% | Classhot = 6248_CLASSHOT (100C) | Classcold = 6248_CSM (-5C) | per-instance maximum logic (ILAS)</div></header>
+<div class="tabs">
+<button class="on" data-p="p1">Summary</button><button data-p="p2">ITD model per domain</button>
+<button data-p="p3">Data sample</button><button data-p="p4">VF analysis</button><button data-p="p5">Method &amp; caveats</button></div>
+
+<div id="p1" class="pane on">
+<div class="kpis" id="kpis"></div>
+<h2>What this report shows</h2>
+<ul>
+<li><b>ITD model used per domain</b> (vstart, slope, vcutoff, tcutoff, allowNegativeItd) read from <code>UPS_ITD_MODEL</code> in the Classhot data - tab "ITD model per domain".</li>
+<li><b>Data sample</b>: size, Class TP, UPM distribution per die - tab "Data sample".</li>
+<li><b>VF analysis</b>: per domain, one VF curve overlaying Classhot and Classcold (Vmin vs frequency, mean +/- 1 sigma across units), with a Classcold-minus-Classhot delta plot and an empirical estimate of cutoff and slope - tab "VF analysis" (domain drop-down).</li></ul>
+<div class="src"><b>Hot data source.</b> Classhot Vmin comes from the weekly per-TP files <code>By-Class-TP-final\NVLAX62A0H25M0/M1.csv</code> (built from the daily 5am pulls). Paired hot+cold volume is below 1000 units (see KPIs), so the daily <code>Vmin_20261228.csv</code> was also checked: it adds no 25M0/M1 units with a Classcold (CSM) session (its other TPs are out of the 25M0+M1 scope), so the paired set is unchanged.</div>
+<div class="note"><b>Open points.</b> (1) The ILAS-domain to ITD-model-domain mapping (IA=CR, AT=AT, GT=GT, CCF=CCF, LPATOM=SAAT; HUB unmapped) is an assumption. (2) The numeric units/formula of <code>slope</code> are not documented in the sources found; empirical slope is reported in V/C for like-for-like magnitude comparison only. (3) Cold results only exist for units that were tested in CSM.</div>
+<h2>Estimated cutoff and slope - all domains (instance option = ALL)</h2>
+%%FIT_TABLE%%
+<div class="small">n = unit-frequency points. break_V = best single-breakpoint (hinge) voltage of dVmin vs hot Vmin; hinge_gain = SSE reduction vs one straight line; slope_* = median(dVmin)/105C in V/C; frac_negative = share of points with cold Vmin below hot Vmin.</div>
+</div>
+
+<div id="p2" class="pane">
+<h2>ITD model used per domain</h2>
+<div class="src">Source: <code>DS-IN-NA-GSDS_D_S::UPS_ITD_MODEL_CLASSHOT_Original</code> in the 25M0/M1 Classhot data. Format: <code>DOMAIN:line1%line2_DOMAIN:...</code>; each line = <code>vstart^slope^vcutoff^tcutoff^allowNegativeItd</code> (field names from the project's ITD model documentation screenshot). Two-line models: the first line applies below the crossover and the second above; HUB and LPATOM have a single line. Variants = distinct strings seen in the data.</div>
+%%MODEL_TABLE%%
+<div class="note">The documentation does not give units or the exact formula, and does not define <code>vstart=-1</code>; no meaning is assumed here.</div>
+</div>
+
+<div id="p3" class="pane">
+<h2>Data sample</h2>
+<div class="kpis" id="kpis2"></div>
+<h3>By Class TP</h3>
+%%TP_TABLE%%
+<div class="small">Hot_sessions = unique VID+lot+program Classhot rows; With_cold_CSM_session = matching 6248_CSM session found; Paired_sessions = at least one ILAS Vmin point present in both flows.</div>
+<h3>UPM distribution per die (all hot units vs paired units)</h3>
+<div class="small">UPM columns are on sort die U1.U5 (one on U1.U4): the FULLDIE UPM medians and the mean of the COREB slice medians at 0950.</div>
+%%UPM_DIV%%
+%%UPM_TABLE%%
+</div>
+
+<div id="p4" class="pane">
+<h2>VF analysis</h2>
+<div class="ctl">Domain: <select id="dom"></select> Instance: <select id="inst"></select>
+<span class="small">Instance ALL = per-unit maximum over the domain's instances at each frequency.</span></div>
+<div id="vf" style="height:480px"></div>
+<div id="modelbox" class="src"></div>
+<h3>Classcold minus Classhot vs Classhot Vmin (paired units)</h3>
+<div id="dl" style="height:420px"></div>
+<div id="fitbox" class="note"></div>
+<h3>Per-frequency table</h3>
+<div id="vtab"></div>
+</div>
+
+<div id="p5" class="pane">
+<h2>Method</h2>
+<ol>
+<li><b>Cohort</b>: all Classhot units in 25M0 and 25M1 (no cap), keyed by VID + lot + Class TP.</li>
+<li><b>Classhot VF</b>: ILAS per-instance Vmin columns (<code>ILAS_&lt;domain&gt;_&lt;corner&gt;_Flow1_Freq&lt;GHz&gt;_C&lt;n&gt;_Vmin</code>), already the maximum over test instances.</li>
+<li><b>Classcold VF</b>: raw AQUA ILAS pull (operation 6248, subflow 6248_CSM), then the same logic as the Classhot pipeline: only <code>_VMIN_</code> tests (<code>_it</code>/<code>_scrb</code> dropped); first <code>|</code> segment of the result split by <code>_</code> and matched by position to <code>_VMINFWCFG</code> (<code>DOMAIN@corner:flow:freq</code>); values 0.2-2.0 V; per (unit, lot, domain, corner, flow, freq, instance) the maximum across tests wins (tie: has limiter pattern, then has DTS). FMIN tests are kept apart, keyed by the frequency in the test name.</li>
+<li><b>Pairing</b>: cold session must match hot VID + lot + Class TP; only points present in both flows are compared.</li>
+<li><b>Domain curve</b>: per unit, maximum over the domain's instances (or one instance) at each frequency; plotted as mean +/- 1 sigma across units.</li>
+<li><b>Empirical cutoff and slope</b>: per paired point, dVmin = Vmin_cold - Vmin_hot and dVmin/105C (CLASSHOT 100C, CSM -5C). The cutoff estimate is the breakpoint of a continuous two-segment fit of dVmin versus hot Vmin (accepted only when it clearly beats a single line, see hinge_gain); slope = median dVmin/105C below and above that breakpoint, in V/C. These are compared to the model's vcutoff (vertical line) and slope x 105C (horizontal line), assuming slope is in V/C - that unit is not documented.</li></ol>
+<h2>Caveats</h2>
+<ul>
+<li>Cold data is only available for units run in CSM (see KPIs), so paired conclusions apply to that subset.</li>
+<li>Duplicate hot sessions with the same VID+lot+program were reduced to the first (count in KPIs); cold duplicates of the same test in a session: the last row wins (same as the Classhot pipeline).</li>
+<li>The delta-vs-hot-Vmin fit is biased by regression to the mean (hot measurement noise appears in both axes, giving a negative slope even without a real crossover) and Vmin is quantized (10 mV steps), so the breakpoint is an indication only; hinge_gain should be read together with the delta plot. Several SA domains share identical Vmin vectors (e.g. SAC and SAQ show identical statistics).</li>
+<li>Domain mapping model to ILAS (IA=CR, AT=AT, GT=GT, CCF=CCF, LPATOM=SAAT) is an inference.</li>
+<li>Test name: the request mentions <code>ITDVA-IN-NA-GSDS_D_S::UPS_ITD_MODEL</code>; the data contains <code>DS-IN-NA-GSDS_D_S::UPS_ITD_MODEL</code>, which is what is reported.</li></ul>
+</div>
+
+<script>%%PLOTLYJS%%</script>
+<script>
+const D=%%DATA%%; const TOT=%%TOT%%;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+ document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on'));
+ b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on');
+ window.dispatchEvent(new Event('resize'));});
+function kpi(id,items){document.getElementById(id).innerHTML=items.map(i=>`<div class="kpi"><b>${i[1]}</b><span>${i[0]}</span></div>`).join('');}
+const k1=[['Classhot sessions (25M0+25M1)',TOT.hot_sessions],['Classhot units',TOT.hot_units],['Hot sessions with ILAS Vmin',TOT.hot_with_ilas],
+['Cold (CSM) sessions matched',TOT.cold_sessions_matched],['Paired sessions',TOT.paired],['Paired units',TOT.paired_units],['Lots (paired)',TOT.paired_lots+' / '+TOT.lots],
+['Paired points (hot+cold)',TOT.pair_points],['Hot duplicates dropped',TOT.dups],['Cold sessions with no hot match',TOT.cold_unmatched]];
+kpi('kpis',k1);kpi('kpis2',k1);
+const domSel=document.getElementById('dom'),instSel=document.getElementById('inst');
+Object.keys(D.VF).forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c+(D.MAP[c]?'  (model '+D.MAP[c]+')':'');domSel.appendChild(o);});
+function fillInst(){instSel.innerHTML='';Object.keys(D.VF[domSel.value]).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;instSel.appendChild(o);});}
+function f3(x,n){return x==null?'':x.toFixed(n);}
+function render(){
+ const c=domSel.value,o=instSel.value,v=D.VF[c][o];
+ const mk=(s,name,color,dash)=>({x:v.freq,y:s.mean,mode:'lines+markers',name:name,line:{color:color,dash:dash,width:2},marker:{size:7},
+  error_y:{type:'data',array:s.std,visible:true,thickness:1,width:3},text:s.n.map(n=>'n='+n),hovertemplate:'%{x} GHz<br>%{y:.4f} V<br>%{text}<extra>'+name+'</extra>'});
+ Plotly.react('vf',[mk(v.hot_all,'Classhot (all units)','#9e9e9e','dot'),mk(v.hot_pair,'Classhot (paired units)','#1f77b4','solid'),mk(v.cold_pair,'Classcold CSM -5C (paired units)','#d62728','solid')],
+  {title:'VF curve '+c+' ['+o+'] - Vmin vs frequency (mean +/- 1 sigma)',xaxis:{title:'Frequency (GHz)'},yaxis:{title:'Vmin (V)'},template:'plotly_white',margin:{t:50},legend:{orientation:'h',y:-0.2}});
+ // table
+ let t='<table class="tbl"><tr><th>Corner</th><th>Freq GHz</th><th>Hot all mean V</th><th>n</th><th>Hot paired mean V</th><th>Cold mean V</th><th>n paired</th><th>Delta mV</th><th>Delta/105C mV/C</th></tr>';
+ v.freq.forEach((f,i)=>{const hp=v.hot_pair.mean[i],cp=v.cold_pair.mean[i];const d=(hp!=null&&cp!=null)?(cp-hp)*1000:null;
+  t+=`<tr><td>${v.corner[i]}</td><td>${f}</td><td>${f3(v.hot_all.mean[i],4)}</td><td>${v.hot_all.n[i]}</td><td>${f3(hp,4)}</td><td>${f3(cp,4)}</td><td>${v.cold_pair.n[i]}</td><td>${f3(d,1)}</td><td>${d==null?'':(d/D.DT).toFixed(3)}</td></tr>`;});
+ document.getElementById('vtab').innerHTML=t+'</table>';
+ // model box
+ const mm=D.MAP[c];let mb='';
+ if(mm&&D.MODEL[mm]){const m=D.MODEL[mm];mb='<b>ITD model '+mm+'</b> (most common variant: '+m.units+' of '+m.total_units+' units; '+m.n_variants+' variant(s)): '+
+   m.segs.map((s,i)=>'line '+(i+1)+': vstart='+s.vstart+', slope='+s.slope+', vcutoff='+s.vcutoff+', tcutoff='+s.tcutoff+', allowNegativeItd='+s.allowNegativeItd).join(' | ');}
+ else mb='No ITD model mapped to ILAS domain '+c+' (mapping is an assumption; HUB has no confirmed ILAS domain).';
+ document.getElementById('modelbox').innerHTML=mb;
+ // delta plot
+ const dl=D.DELTA[c]&&D.DELTA[c][o];
+ if(!dl){Plotly.purge('dl');document.getElementById('fitbox').innerHTML='No paired points for this selection.';return;}
+ const x=dl.pts.map(p=>p[0]),y=dl.pts.map(p=>p[1]*1000);
+ const tr=[{x:x,y:y,mode:'markers',type:'scattergl',name:'unit-frequency points',marker:{size:4,opacity:.35,color:'#555'}}];
+ const f=dl.fit;
+ if(f.hinge_curve)tr.push({x:f.hinge_curve.map(p=>p[0]),y:f.hinge_curve.map(p=>p[1]*1000),mode:'lines',name:'two-segment fit',line:{color:'#d62728',width:3}});
+ const shapes=[],ann=[];
+ if(f.break_V!=null&&f.hinge_gain>0.1)shapes.push({type:'line',x0:f.break_V,x1:f.break_V,yref:'paper',y0:0,y1:1,line:{color:'#d62728',dash:'dash'}});
+ if(mm&&D.MODEL[mm]){D.MODEL[mm].segs.forEach((s,i)=>{const vc=parseFloat(s.vcutoff);if(!isNaN(vc))shapes.push({type:'line',x0:vc,x1:vc,yref:'paper',y0:0,y1:1,line:{color:'#2ca02c',dash:'dot'}});
+  const sl=parseFloat(s.slope)*D.DT*1000;if(!isNaN(sl))shapes.push({type:'line',xref:'paper',x0:0,x1:1,y0:sl,y1:sl,line:{color:'#2ca02c',dash:'dot',width:1}});});}
+ shapes.push({type:'line',xref:'paper',x0:0,x1:1,y0:0,y1:0,line:{color:'#000',width:1}});
+ Plotly.react('dl',tr,{title:'Delta Vmin (cold - hot, mV) vs Classhot Vmin (V); green dotted = model vcutoff / slope x 105C (slope units assumed V/C)',xaxis:{title:'Classhot Vmin (V)'},yaxis:{title:'Cold - Hot (mV)'},shapes:shapes,template:'plotly_white',margin:{t:60},legend:{orientation:'h',y:-0.2}});
+ let s='<b>Empirical estimate ('+f.n+' points):</b> ';
+ if(f.n<30)s+='too few points.';
+ else{s+='median delta '+f3(f.median_dV_mV,1)+' mV; slope (median delta / 105C) all '+f3(f.slope_all_V_per_C,5)+' V/C; negative share '+f3(f.frac_negative*100,0)+'%. ';
+  if(f.break_V!=null&&f.hinge_gain>0.1)s+='Cutoff (breakpoint) '+f3(f.break_V,3)+' V (hinge gain '+f3(f.hinge_gain*100,0)+'%); slope below '+f3(f.slope_low_V_per_C,5)+' V/C, above '+f3(f.slope_high_V_per_C,5)+' V/C'+(f.zero_cross_V!=null?'; fitted delta crosses 0 at '+f3(f.zero_cross_V,3)+' V':'')+'.';
+  else s+='No clear breakpoint (single regime; hinge gain '+f3((f.hinge_gain||0)*100,0)+'%).';}
+ document.getElementById('fitbox').innerHTML=s;
+}
+domSel.onchange=()=>{fillInst();render();};instSel.onchange=render;
+fillInst();render();
+</script></body></html>
