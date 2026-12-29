@@ -1,4 +1,4 @@
-# NVLAX_Parametric / Anlysis
+# NVLAX_Parametric / 10_Analysis
 
 Ad-hoc analyses built on the weekly By-Class-TP-final data. Scripts only; generated HTML and CSV outputs are not committed.
 
