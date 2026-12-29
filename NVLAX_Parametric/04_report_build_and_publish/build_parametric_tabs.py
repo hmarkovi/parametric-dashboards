@@ -1370,7 +1370,7 @@ def main() -> int:
         ok_s2t = np.isfinite(sys_v) & np.isfinite(tst_v) & (sys_v > 0) & (tst_v > 0)
         iv = np.flatnonzero(ok_s2t)
         ratio_all, prog_v = sys_v[iv] / tst_v[iv], prog_of_row[iv]
-        for pi, pos in exact_stats.group_index(prog_v[okq]):
+        for pi, pos in exact_stats.group_index(prog_v):
             ratio = ratio_all[pos]
             med, lo, hi = float(np.median(ratio)), float(ratio.min()), float(ratio.max())
             s2t_rows.append({"d": tok, "fam": sicc_family(tok), "p": pi, "n": int(ratio.size), "med": r(med, 5), "min": r(lo, 5),
